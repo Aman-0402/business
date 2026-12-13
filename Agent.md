@@ -47,7 +47,7 @@ backend, lead data kept in the browser.
 
 ## Commands
 
-- `npm run scrape -- coaching|clinics|hotels|shops [--limit N] [--headed]`
+- `npm run scrape -- coaching|clinics|hotels|shops [--near "Sector 4"] [--limit N] [--headed]`
 - `npm run dev` (always http://localhost:5180)
 - `npm test`, `npm run check`
 
@@ -107,3 +107,4 @@ another project's file layout. Do not follow their paths here.
 - Widened to 1600px and polished the layout.
 - Corrected the Status section: the dashboard is hosted on GitHub Pages.
 - Coaching scrape stopped at 244 leads when the session ended. Scraper now skips saved businesses.
+- Added `--near` to scrape around one locality. Owner asked to continue around Sector 4.

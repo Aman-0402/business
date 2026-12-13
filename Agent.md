@@ -35,6 +35,10 @@ in the browser, React dashboard.
   `.github/workflows/pages.yml` on each push to `main`). The live site holds no data: use
   Import to load `data/leads.json` or a backup. Never put lead data in the build or the repository.
 - The live site and the local dashboard keep separate browser data. Move it with Backup and Import.
+- Dashboard: pipeline tabs, no-website counts by area, filters and sort, lead detail panel (call,
+  directions, WhatsApp message, status, follow-up date, notes, delete), CSV export. Deleted
+  leads stay deleted on later imports. Light and dark follow the device.
+- Code: logic in `src/data.js` (tested), page in `src/App.tsx`, detail panel in `src/LeadPanel.tsx`.
 - Not collected: email (not on Maps listings) and review count (hidden when signed out).
 
 ## Commands
@@ -91,3 +95,4 @@ another project's file layout. Do not follow their paths here.
 - Built scraper and dashboard. Test scrape of five coaching listings worked.
 - Owner asked for commit and push after every change, with no co-author. First commit.
 - Owner asked for the dashboard to be live on GitHub. Added GitHub Pages deploy and Import.
+- Rebuilt the dashboard for daily lead work, on laptop and phone.

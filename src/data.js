@@ -1,29 +1,101 @@
-// Browser-side data: merge scraped leads, keep call status and notes, export.
+// Browser-side data: import leads, keep call status and notes, filter, export.
 
 export const STATUSES = ["new", "contacted", "interested", "not interested", "won", "do not contact"];
+export const WEBSITE = { none: "No website", social: "Social page only", website: "Has website" };
+export const DEFAULT_MESSAGE =
+  "Namaste, I build websites for businesses in Bokaro. May I show you a sample website for {name}?";
 
-export const EMPTY = { leads: {}, crm: {} };
+export const EMPTY = { leads: {}, crm: {}, removed: {} };
 
-/** Adds or refreshes leads by id. Status and notes live in `crm` and stay untouched. */
+const TEXT = [
+  "id", "name", "category", "type", "area", "address", "phone", "mobile", "website",
+  "websiteStatus", "sourceUrl", "collectedAt",
+];
+
+/** Forces imported values into the shapes the dashboard renders. */
+function clean(lead) {
+  const out = Object.fromEntries(TEXT.map((k) => [k, String(lead[k] ?? "")]));
+  if (!(out.websiteStatus in WEBSITE)) out.websiteStatus = "none";
+  out.rating = Number(lead.rating) || null;
+  return out;
+}
+
+/** Adds or refreshes leads by id. Deleted leads stay deleted. */
 export function mergeLeads(store, incoming) {
   const leads = { ...store.leads };
+  const removed = store.removed ?? {};
   for (const lead of incoming) {
-    if (lead && typeof lead.id === "string" && typeof lead.name === "string") leads[lead.id] = lead;
+    if (lead && typeof lead.id === "string" && typeof lead.name === "string" && !removed[lead.id]) {
+      leads[lead.id] = clean(lead);
+    }
   }
-  return { leads, crm: store.crm };
+  return { leads, crm: store.crm, removed };
 }
 
 /** Accepts the scraper's leads.json (an array) or a dashboard backup. */
 export function importInto(store, file) {
   if (Array.isArray(file)) return mergeLeads(store, file);
   if (!file || typeof file.leads !== "object" || !file.leads) throw new Error("unknown file");
-  const merged = mergeLeads(store, Object.values(file.leads));
-  return { leads: merged.leads, crm: { ...store.crm, ...file.crm } };
+  const removed = { ...store.removed, ...file.removed };
+  const merged = mergeLeads({ ...store, removed }, Object.values(file.leads));
+  for (const id of Object.keys(removed)) delete merged.leads[id];
+  return { leads: merged.leads, crm: { ...store.crm, ...file.crm }, removed };
 }
+
+export function removeLead(store, id) {
+  const leads = { ...store.leads };
+  const crm = { ...store.crm };
+  delete leads[id];
+  delete crm[id];
+  return { leads, crm, removed: { ...store.removed, [id]: true } };
+}
+
+/** Today as YYYY-MM-DD in local time. */
+export const today = () => new Date().toLocaleDateString("en-CA");
+
+export const isDue = (row, day = today()) =>
+  Boolean(row.followUp) && row.followUp <= day && !["won", "not interested", "do not contact"].includes(row.status);
+
+export function toRows(store) {
+  return Object.values(store.leads).map((l) => ({
+    ...l,
+    status: store.crm[l.id]?.status ?? "new",
+    notes: store.crm[l.id]?.notes ?? "",
+    followUp: store.crm[l.id]?.followUp ?? "",
+  }));
+}
+
+const RANK = { none: 0, social: 1, website: 2 };
+
+const SORTS = {
+  best: (a, b) => RANK[a.websiteStatus] - RANK[b.websiteStatus] || (b.rating ?? 0) - (a.rating ?? 0),
+  name: (a, b) => a.name.localeCompare(b.name),
+  area: (a, b) => a.area.localeCompare(b.area, "en", { numeric: true }) || a.name.localeCompare(b.name),
+  followUp: (a, b) => (a.followUp || "9999").localeCompare(b.followUp || "9999"),
+};
+
+export function selectRows(rows, { search = "", category = "", area = "", website = "", status = "", due = false }, sort = "best") {
+  const q = search.trim().toLowerCase();
+  return rows
+    .filter((r) =>
+      (!q || `${r.name} ${r.address} ${r.phone} ${r.notes}`.toLowerCase().includes(q)) &&
+      (!category || r.category === category) &&
+      (!area || r.area === area) &&
+      (!website || r.websiteStatus === website) &&
+      (!status || r.status === status) &&
+      (!due || isDue(r)))
+    .sort(SORTS[sort] ?? SORTS.best);
+}
+
+export const whatsappUrl = (row, template) =>
+  `https://wa.me/91${row.mobile.replace(/\D/g, "")}?text=${encodeURIComponent(template.replaceAll("{name}", () => row.name))}`;
+
+export const directionsUrl = (row) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${row.name}, ${row.address}`)}`;
 
 const COLUMNS = [
   "name", "category", "type", "area", "address", "phone", "mobile", "website",
-  "websiteStatus", "rating", "status", "notes",
+  "websiteStatus", "rating", "status", "followUp", "notes",
 ];
 
 function cell(value) {

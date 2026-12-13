@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { areaOf, inBokaro, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
-import { importInto, mergeLeads, toCsv } from "../src/data.js";
+import { importInto, mergeLeads, removeLead, selectRows, toCsv, whatsappUrl } from "../src/data.js";
 
 test("toMobile keeps mobiles and drops landlines", () => {
   assert.equal(toMobile("090000 12345"), "9000012345");
@@ -47,4 +47,24 @@ test("importInto takes scraper output or a backup and rejects other files", () =
   const restored = importInto(empty, { leads: { a: lead }, crm: { a: { status: "won" } } });
   assert.equal(restored.crm.a.status, "won");
   assert.throws(() => importInto(empty, { hello: 1 }));
+});
+
+test("deleted leads stay deleted across imports", () => {
+  const lead = { id: "a", name: "A" };
+  const gone = removeLead(mergeLeads({ leads: {}, crm: {} }, [lead]), "a");
+  assert.equal(mergeLeads(gone, [lead]).leads.a, undefined);
+  assert.equal(importInto(gone, { leads: { a: lead }, crm: {} }).leads.a, undefined);
+});
+
+test("selectRows filters and puts leads without a website first", () => {
+  const row = (name, websiteStatus, extra) =>
+    ({ name, websiteStatus, address: "", phone: "", notes: "", status: "new", followUp: "", area: "Chas", ...extra });
+  const rows = [row("Has", "website"), row("Lacks", "none"), row("Due", "social", { followUp: "2000-01-01" })];
+  assert.deepEqual(selectRows(rows, {}).map((r) => r.name), ["Lacks", "Due", "Has"]);
+  assert.deepEqual(selectRows(rows, { due: true }).map((r) => r.name), ["Due"]);
+});
+
+test("whatsappUrl fills the business name and encodes it", () => {
+  assert.equal(whatsappUrl({ mobile: "9000012345", name: "A&B $&" }, "Hi {name}"),
+    "https://wa.me/919000012345?text=Hi%20A%26B%20%24%26");
 });

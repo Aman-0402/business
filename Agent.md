@@ -44,7 +44,7 @@ in the browser, React dashboard.
 ## Commands
 
 - `npm run scrape -- coaching|clinics|hotels|shops [--limit N] [--headed]`
-- `npm run dev -- --port 5180 --strictPort`
+- `npm run dev` (always http://localhost:5180)
 - `npm test`, `npm run check`
 
 ## Rules
@@ -96,3 +96,4 @@ another project's file layout. Do not follow their paths here.
 - Owner asked for commit and push after every change, with no co-author. First commit.
 - Owner asked for the dashboard to be live on GitHub. Added GitHub Pages deploy and Import.
 - Rebuilt the dashboard for daily lead work, on laptop and phone.
+- Fixed the local port at 5180 so browser data is kept. Verified the live site.

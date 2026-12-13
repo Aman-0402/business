@@ -22,4 +22,6 @@ export default defineConfig(({ command }) => ({
   // GitHub Pages serves the site under /business/.
   base: command === "build" ? "/business/" : "/",
   plugins: [react(), tailwindcss(), leads()],
+  // Browser data is tied to the address, so the port must not change.
+  server: { port: 5180, strictPort: true },
 }));

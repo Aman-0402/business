@@ -122,3 +122,5 @@ another project's file layout. Do not follow their paths here.
 - Owner approved a full gosom run. Added `npm run reviews` to merge review counts.
 - First full gosom run: browser crashed and 29 of 48 searches failed. 246 leads got a review
   count. No block seen. Rerunning the failed searches in small paused batches.
+- Rerun of the failed gosom searches: all succeeded, no block. 646 of 1712 leads now have a
+  review count. Run gosom in small batches (4 searches, 90-second pauses) to avoid the crash.

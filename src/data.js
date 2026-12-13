@@ -62,12 +62,17 @@ export function toRows(store) {
     status: store.crm[l.id]?.status ?? "new",
     notes: store.crm[l.id]?.notes ?? "",
     followUp: store.crm[l.id]?.followUp ?? "",
+    reviewCount: store.crm[l.id]?.reviewCount ?? "",
   }));
 }
 
 const RANK = { none: 0, social: 1, website: 2 };
 
+// Typed in by hand, so a lead without a count sorts after one with zero.
+const reviews = (row) => (/^\d+$/.test(row.reviewCount) ? Number(row.reviewCount) : -1);
+
 const SORTS = {
+  reviews: (a, b) => reviews(b) - reviews(a) || SORTS.best(a, b),
   best: (a, b) => RANK[a.websiteStatus] - RANK[b.websiteStatus] || (b.rating ?? 0) - (a.rating ?? 0),
   name: (a, b) => a.name.localeCompare(b.name),
   area: (a, b) => a.area.localeCompare(b.area, "en", { numeric: true }) || a.name.localeCompare(b.name),
@@ -95,7 +100,7 @@ export const directionsUrl = (row) =>
 
 const COLUMNS = [
   "name", "category", "type", "area", "address", "phone", "mobile", "website",
-  "websiteStatus", "rating", "status", "followUp", "notes",
+  "websiteStatus", "rating", "reviewCount", "status", "followUp", "notes",
 ];
 
 function cell(value) {

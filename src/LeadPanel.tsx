@@ -56,6 +56,10 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
             {STATUSES.map((s: string) => <option key={s}>{s}</option>)}
           </select>
         </label>
+        <label className="grid gap-1 text-sm font-medium">Google review count
+          <input className="control" inputMode="numeric" placeholder="From the Google Maps page" value={row.reviewCount}
+            onChange={(e) => onChange({ reviewCount: e.target.value.replace(/\D/g, "") })} />
+        </label>
         <label className="grid gap-1 text-sm font-medium">Follow up on
           <input type="date" className="control" value={row.followUp} onChange={(e) => onChange({ followUp: e.target.value })} />
         </label>

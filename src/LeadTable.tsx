@@ -11,7 +11,7 @@ type Props = {
   onChange: (id: string, change: Crm) => void;
 };
 
-const GRID = "lg:grid lg:grid-cols-[minmax(0,1fr)_7rem_10rem_4rem_11rem_10rem] lg:items-center lg:gap-3";
+const GRID = "lg:grid lg:grid-cols-[minmax(0,1fr)_6rem_9rem_6.5rem_11rem_10rem] lg:items-center lg:gap-3";
 const initials = (name: string) =>
   name.split(/\s+/).map((w) => w.match(/[\p{L}\p{N}]/u)?.[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
 
@@ -50,6 +50,7 @@ export default function LeadTable({ rows, message, onOpen, onChange }: Props) {
               </span>
               <span className="hidden items-center gap-1 text-sm tabular-nums lg:flex">
                 {row.rating ? <><Star size={14} className="fill-current text-warn" aria-hidden />{row.rating.toFixed(1)}</> : "-"}
+                {row.reviewCount && <span className="text-muted" title="Google reviews">({row.reviewCount})</span>}
               </span>
               <div className="col-span-2 flex flex-wrap gap-2 lg:col-span-1">
                 {row.phone && !blocked && (

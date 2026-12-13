@@ -193,6 +193,7 @@ export default function App() {
               </select>
               <select className="control" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
                 <option value="best">Sort: best leads</option>
+                <option value="reviews">Sort: most reviews</option>
                 <option value="area">Sort: area</option>
                 <option value="name">Sort: name</option>
                 <option value="followUp">Sort: follow-up date</option>

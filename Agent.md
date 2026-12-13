@@ -40,7 +40,7 @@ backend, lead data kept in the browser.
 - The live site and the local dashboard keep separate browser data. Move it with Backup and Import.
 - Dashboard: max width 1600px, sidebar (pipeline, categories, data actions; a drawer on phones),
   overview with website gap and top areas, paged table, filters and sort, light mode by default with a saved toggle, website visit button, lead detail panel (call,
-  directions, WhatsApp message, status, follow-up date, notes, delete), CSV export. Deleted
+  directions, WhatsApp message, status, review count typed by hand, follow-up date, notes, delete), CSV export. Deleted
   leads stay deleted on later imports.
 - Code: logic in `src/data.js` (tested), page in `src/App.tsx`, detail panel in `src/LeadPanel.tsx`,
   `src/Sidebar.tsx`, `src/Overview.tsx`, `src/LeadTable.tsx`. Icons: lucide-react.
@@ -112,3 +112,4 @@ another project's file layout. Do not follow their paths here.
 - Internet dropped during the Sector 4 run and it still reported success. A lost connection now stops the scraper.
 - Local dashboard now updates itself as leads are scraped and keeps open tabs in step.
 - Added a Google Maps button on each lead to check its reviews.
+- Added a hand-typed Google review count and a sort by it.

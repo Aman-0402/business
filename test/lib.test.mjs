@@ -64,6 +64,12 @@ test("selectRows filters and puts leads without a website first", () => {
   assert.deepEqual(selectRows(rows, { due: true }).map((r) => r.name), ["Due"]);
 });
 
+test("sorting by reviews puts uncounted leads last", () => {
+  const row = (name, reviewCount) => ({ name, reviewCount, websiteStatus: "none", rating: 5 });
+  const sorted = selectRows([row("blank", ""), row("few", "3"), row("zero", "0"), row("many", "120")], {}, "reviews");
+  assert.deepEqual(sorted.map((r) => r.name), ["many", "few", "zero", "blank"]);
+});
+
 test("whatsappUrl fills the business name and encodes it", () => {
   assert.equal(whatsappUrl({ mobile: "9000012345", name: "A&B $&" }, "Hi {name}"),
     "https://wa.me/919000012345?text=Hi%20A%26B%20%24%26");

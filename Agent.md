@@ -1,0 +1,89 @@
+# Agent rules and project notes
+
+Any agent working in this repository reads this file first and keeps it up to date.
+
+## Goal
+
+Collect local business data and turn it into website sales leads. The owner is a developer
+who builds websites for businesses.
+
+- First area: Bokaro Steel City, Jharkhand (city sectors, City Centre, Chas).
+- Priority leads: businesses with no website or a weak one.
+
+## Decisions (2026-12-13)
+
+| Topic | Decision |
+|---|---|
+| Categories | Coaching and schools; clinics and hospitals; hotels and events; shops and showrooms |
+| Source | Scraping Google Maps or Justdial |
+| Output | Small web dashboard |
+| Outreach | In-person visit, phone, WhatsApp, email |
+
+Scraping is against the terms of Google Maps and Justdial, so expect blocks and breakage.
+
+## Status
+
+Built and running locally. The owner changed the design: no database, no hosting, data kept
+in the browser, React dashboard.
+
+## Design
+
+- `scraper/scrape.mjs`: Playwright with installed Chrome, signed out, writes `data/leads.json`.
+- `src/`: React dashboard. Loads that file into `localStorage`. Status and notes live only in
+  the browser, so use the Backup button regularly. Keep the same address (port) each time.
+- Dev server only. No build or deploy.
+- Not collected: email (not on Maps listings) and review count (hidden when signed out).
+
+## Commands
+
+- `npm run scrape -- coaching|clinics|hotels|shops [--limit N] [--headed]`
+- `npm run dev -- --port 5180 --strictPort`
+- `npm test`, `npm run check`
+
+## Rules
+
+### Scraping
+
+- Slow and rate limited, one browser at a time.
+- No logged-in personal accounts, no CAPTCHA bypass, no proxy rotation.
+- If a site blocks the scraper, stop and tell the owner.
+- Collect business listing details only, nothing about private individuals.
+
+### Data and privacy
+
+- This repository has a GitHub remote. Never commit lead data, exports, database dumps,
+  `.env` files or browser session files. Keep them in `data/`, which is ignored.
+- Mark opt-outs `do not contact` and never message them again.
+- WhatsApp and email: send by hand, no bulk sending.
+- The dashboard runs on the local machine only.
+
+### Code and git
+
+- After every update or change, commit and push to `origin/main` without waiting to be asked.
+- Commit directly on `main`.
+- Do not add a `Co-Authored-By` line or any other co-author or tool attribution to commits.
+- Stage only files changed for the task. Never commit secrets or lead data.
+- Do not commit `.vscode/settings.json`.
+- With every change, add an entry to the log below, in the same commit.
+- Before building or shipping, check the website checklist
+  (`claude-toolkit/website-checklist.md` in the owner's Skills repository).
+
+## Skills
+
+| Skill | Where | Use |
+|---|---|---|
+| playwright-cli | project (`.claude/skills/`) | Inspect pages and selectors for the scraper |
+| superpowers | global | Brainstorm, plan, debug, test |
+| frontend-design, design-taste | global | Dashboard UI |
+
+The `express-api`, `react-frontend` and `innolance-lms-fullstack` skills are written around
+another project's file layout. Do not follow their paths here.
+
+## Log
+
+### 2026-12-13
+
+- Recorded goal, area and decisions. Added the proposed design.
+- Installed the `playwright-cli` skill in the project.
+- Built scraper and dashboard. Test scrape of five coaching listings worked.
+- Owner asked for commit and push after every change, with no co-author. First commit.

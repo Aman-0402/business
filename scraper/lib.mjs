@@ -1,0 +1,57 @@
+// Pure helpers for cleaning scraped listing data.
+
+export const CATEGORIES = {
+  coaching: ["coaching centre", "tuition classes", "private school", "computer training institute"],
+  clinics: ["clinic", "hospital", "dentist", "diagnostic centre"],
+  hotels: ["hotel", "restaurant", "marriage hall", "caterers"],
+  shops: ["furniture showroom", "electronics shop", "jewellery shop", "clothing store"],
+};
+
+export const AREAS = ["Bokaro Steel City", "Chas Bokaro"];
+
+/** 10-digit Indian mobile number, or "" for landlines and anything else. */
+export function toMobile(phone) {
+  let digits = String(phone ?? "").replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  // 06542 is the Bokaro landline code; without the 0 it looks like a mobile.
+  if (digits.startsWith("6542")) return "";
+  return /^[6-9]\d{9}$/.test(digits) ? digits : "";
+}
+
+const LISTING_HOSTS = [
+  "facebook.com", "instagram.com", "youtube.com", "wa.me", "whatsapp.com", "linktr.ee",
+  "justdial.com", "indiamart.com", "sulekha.com", "practo.com", "business.site",
+  "sites.google.com", "zomato.com", "swiggy.com",
+];
+
+/** "none" = no link, "social" = only a social or directory page, "website" = own site. */
+export function websiteStatus(url) {
+  if (!url) return "none";
+  let host;
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return "none";
+  }
+  const listed = LISTING_HOSTS.some((h) => host === h || host.endsWith(`.${h}`));
+  return listed ? "social" : "website";
+}
+
+export function areaOf(address) {
+  const text = String(address ?? "");
+  const sector = text.match(/\bsec(?:tor)?[\s.\-/]*(1[0-2]|[1-9])(?!\d)/i);
+  if (sector) return `Sector ${sector[1]}`;
+  if (/city cent(re|er)/i.test(text)) return "City Centre";
+  if (/\bchas\b/i.test(text)) return "Chas";
+  return "Other";
+}
+
+export function inBokaro(address) {
+  return /bokaro|\bchas\b|\b827\d{3}\b/i.test(String(address ?? ""));
+}
+
+/** Stable id from a Google Maps place URL. */
+export function placeId(url) {
+  return url.match(/!1s(0x[0-9a-f]+:0x[0-9a-f]+)/i)?.[1] ?? url.split("?")[0];
+}

@@ -1,0 +1,128 @@
+// Scrapes Google Maps listings into data/leads.json.
+// Usage: npm run scrape -- coaching [--limit 20] [--headed]
+import { mkdirSync, readFileSync, renameSync, writeFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { chromium } from "playwright";
+import { AREAS, CATEGORIES, areaOf, inBokaro, placeId, toMobile, websiteStatus } from "./lib.mjs";
+
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { limit: { type: "string" }, headed: { type: "boolean" } },
+});
+const category = positionals[0];
+const limit = values.limit ? Number(values.limit) : Infinity;
+if (!Object.hasOwn(CATEGORIES, category ?? "") || !(limit > 0)) {
+  console.error(`Usage: npm run scrape -- <${Object.keys(CATEGORIES).join("|")}> [--limit N] [--headed]`);
+  process.exit(1);
+}
+
+const dataDir = fileURLToPath(new URL("../data/", import.meta.url));
+const file = `${dataDir}leads.json`;
+mkdirSync(dataDir, { recursive: true });
+const leads = new Map(
+  (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : []).map((l) => [l.id, l]),
+);
+
+function save() {
+  writeFileSync(`${file}.tmp`, JSON.stringify([...leads.values()], null, 2));
+  renameSync(`${file}.tmp`, file);
+}
+
+const pause = () => new Promise((r) => setTimeout(r, 2000 + Math.random() * 2000));
+
+async function open(page, url) {
+  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+  if (/\/sorry\/|consent\.google/.test(page.url())) {
+    throw new Error(`Google blocked or interrupted the scraper at ${page.url()}. Stopping.`);
+  }
+}
+
+/** Place URLs for one search, scrolling the result list to its end. */
+async function search(page, query) {
+  await open(page, `https://www.google.com/maps/search/${encodeURIComponent(query)}?hl=en`);
+  const feed = page.locator('div[role="feed"]');
+  await feed.waitFor({ timeout: 20000 });
+  const links = page.locator('a[href*="/maps/place/"]');
+  let last = 0;
+  let still = 0;
+  while (still < 3 && last < limit) {
+    await feed.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    await pause();
+    const count = await links.count();
+    still = count === last ? still + 1 : 0;
+    last = count;
+  }
+  return links.evaluateAll((els) => els.map((a) => a.href));
+}
+
+async function readPlace(page, url) {
+  await open(page, url);
+  await page.locator("h1.DUwDvf").waitFor({ timeout: 20000 });
+  await page.locator('[data-item-id="address"]').waitFor({ timeout: 8000 }).catch(() => {});
+  return page.evaluate(() => {
+    const text = (sel) => document.querySelector(sel)?.textContent?.trim() ?? "";
+    const label = (sel) =>
+      document.querySelector(sel)?.getAttribute("aria-label")?.replace(/^[^:]+:\s*/, "").trim() ?? "";
+    return {
+      name: text("h1.DUwDvf"),
+      type: text('button[jsaction*="category"]'),
+      address: label('[data-item-id="address"]'),
+      phone: label('[data-item-id^="phone:tel:"]'),
+      website: document.querySelector('a[data-item-id="authority"]')?.href ?? "",
+      rating: Number(text('div.F7nice span[aria-hidden="true"]')) || null,
+    };
+  });
+}
+
+const browser = await chromium.launch({ channel: "chrome", headless: !values.headed });
+let added = 0;
+try {
+  const page = await browser.newPage({ locale: "en-IN" });
+  const seen = new Set();
+  for (const term of CATEGORIES[category]) {
+    for (const area of AREAS) {
+      if (added >= limit) break;
+      const query = `${term} in ${area}, Jharkhand`;
+      let urls;
+      try {
+        urls = await search(page, query);
+      } catch (err) {
+        if (err.message.includes("Stopping")) throw err;
+        console.warn(`Search failed: ${query}: ${err.message.split("\n")[0]}`);
+        continue;
+      }
+      console.log(`${query}: ${urls.length} results`);
+      for (const url of urls) {
+        if (added >= limit) break;
+        const id = placeId(url);
+        if (seen.has(id)) continue;
+        seen.add(id);
+        await pause();
+        try {
+          const place = await readPlace(page, url);
+          if (!place.name || !inBokaro(place.address)) continue;
+          leads.set(id, {
+            id,
+            ...place,
+            category,
+            area: areaOf(place.address),
+            mobile: toMobile(place.phone),
+            websiteStatus: websiteStatus(place.website),
+            sourceUrl: url,
+            collectedAt: new Date().toISOString(),
+          });
+          added++;
+          save();
+          console.log(`  ${added}. ${place.name}`);
+        } catch (err) {
+          if (err.message.includes("Stopping")) throw err;
+          console.warn(`  skipped one listing: ${err.message.split("\n")[0]}`);
+        }
+      }
+    }
+  }
+} finally {
+  await browser.close();
+  console.log(`Saved ${added} this run, ${leads.size} total in data/leads.json`);
+}

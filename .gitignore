@@ -1,0 +1,12 @@
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+# lead data and secrets
+data/
+*.csv
+*.xlsx
+.env
+.env.*
+
+# dependencies
+node_modules/

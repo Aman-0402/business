@@ -113,3 +113,7 @@ another project's file layout. Do not follow their paths here.
 - Local dashboard now updates itself as leads are scraped and keeps open tabs in step.
 - Added a Google Maps button on each lead to check its reviews.
 - Added a hand-typed Google review count and a sort by it.
+- Full city scrape finished: 1712 leads, 1326 without their own website.
+- Tested gosom/google-maps-scraper v1.30.1 (one search, signed out, telemetry off, kept outside
+  the repository). Review count came back for 9 of 20 listings, empty for the rest. All 20
+  matched saved leads by place id. Nothing merged yet: waiting for the owner.

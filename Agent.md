@@ -136,3 +136,5 @@ another project's file layout. Do not follow their paths here.
   Restaurant demo is next.
 - Restaurant demo is in `Aman-0402/SwaadGhar`, live at https://aman-0402.github.io/SwaadGhar/.
   All three demos still need the developer name and WhatsApp number.
+- Hotel and marriage hall demo is in `Aman-0402/AanganUtsav`, live at
+  https://aman-0402.github.io/AanganUtsav/. Shop demo is the one category left.

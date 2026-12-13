@@ -1,4 +1,4 @@
-import { Globe, MessageCircle, Phone, Star } from "lucide-react";
+import { Globe, MapPin, MessageCircle, Phone, Star } from "lucide-react";
 import { STATUSES, WEBSITE, isDue, whatsappUrl } from "./data.js";
 import { safeHref, telHref } from "./LeadPanel";
 import type { Crm, Row } from "./types";
@@ -11,7 +11,7 @@ type Props = {
   onChange: (id: string, change: Crm) => void;
 };
 
-const GRID = "lg:grid lg:grid-cols-[minmax(0,1fr)_7rem_10rem_4rem_9rem_10rem] lg:items-center lg:gap-3";
+const GRID = "lg:grid lg:grid-cols-[minmax(0,1fr)_7rem_10rem_4rem_11rem_10rem] lg:items-center lg:gap-3";
 const initials = (name: string) =>
   name.split(/\s+/).map((w) => w.match(/[\p{L}\p{N}]/u)?.[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
 
@@ -51,7 +51,7 @@ export default function LeadTable({ rows, message, onOpen, onChange }: Props) {
               <span className="hidden items-center gap-1 text-sm tabular-nums lg:flex">
                 {row.rating ? <><Star size={14} className="fill-current text-warn" aria-hidden />{row.rating.toFixed(1)}</> : "-"}
               </span>
-              <div className="flex gap-2">
+              <div className="col-span-2 flex flex-wrap gap-2 lg:col-span-1">
                 {row.phone && !blocked && (
                   <a className="btn size-11 px-0 lg:size-9" href={telHref(row.phone)} title={row.phone}
                     aria-label={`Call ${row.name}`}><Phone size={16} aria-hidden /></a>
@@ -65,6 +65,12 @@ export default function LeadTable({ rows, message, onOpen, onChange }: Props) {
                     title={row.website}
                     aria-label={`Visit ${row.websiteStatus === "social" ? "social page" : "website"} of ${row.name}`}>
                     <Globe size={16} aria-hidden />
+                  </a>
+                )}
+                {safeHref(row.sourceUrl) && (
+                  <a className="btn size-11 px-0 lg:size-9" href={row.sourceUrl} target="_blank" rel="noreferrer"
+                    title="Reviews on Google Maps" aria-label={`Reviews of ${row.name} on Google Maps`}>
+                    <MapPin size={16} aria-hidden />
                   </a>
                 )}
               </div>

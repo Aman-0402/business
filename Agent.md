@@ -111,3 +111,4 @@ another project's file layout. Do not follow their paths here.
 - Added `--near` to scrape around one locality. Owner asked to continue around Sector 4.
 - Internet dropped during the Sector 4 run and it still reported success. A lost connection now stops the scraper.
 - Local dashboard now updates itself as leads are scraped and keeps open tabs in step.
+- Added a Google Maps button on each lead to check its reviews.

@@ -48,7 +48,7 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
             </a>
           )}
           <a className="btn" href={directionsUrl(row)} target="_blank" rel="noreferrer">Get directions</a>
-          {safeHref(row.sourceUrl) && <a className="btn" href={row.sourceUrl} target="_blank" rel="noreferrer">Open listing</a>}
+          {safeHref(row.sourceUrl) && <a className="btn" href={row.sourceUrl} target="_blank" rel="noreferrer">Reviews on Google Maps</a>}
         </div>
 
         <label className="grid gap-1 text-sm font-medium">Status

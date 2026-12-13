@@ -50,6 +50,8 @@ backend, lead data kept in the browser.
 
 - `npm run scrape -- coaching|clinics|hotels|shops [--near "Sector 4"] [--limit N] [--headed]`
 - `npm run dev` (always http://localhost:5180)
+- `npm run reviews -- <results.jsonl>`: add review counts from a gosom/google-maps-scraper
+  `-json` run (kept outside the repository, telemetry off with `DISABLE_TELEMETRY=1`).
 - `npm test`, `npm run check`
 
 ## Rules
@@ -117,3 +119,4 @@ another project's file layout. Do not follow their paths here.
 - Tested gosom/google-maps-scraper v1.30.1 (one search, signed out, telemetry off, kept outside
   the repository). Review count came back for 9 of 20 listings, empty for the rest. All 20
   matched saved leads by place id. Nothing merged yet: waiting for the owner.
+- Owner approved a full gosom run. Added `npm run reviews` to merge review counts.

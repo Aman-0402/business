@@ -55,3 +55,19 @@ export function inBokaro(address) {
 export function placeId(url) {
   return url.match(/!1s(0x[0-9a-f]+:0x[0-9a-f]+)/i)?.[1] ?? url.split("?")[0];
 }
+
+/**
+ * Sets `reviews` on leads matched by place id, and returns how many leads have one.
+ * gosom reports 0 when it could not read the count, so only positive numbers are kept.
+ */
+export function addReviews(leads, results) {
+  const counts = new Map();
+  for (const r of results) {
+    const count = Number(r?.review_count);
+    if (count > 0) counts.set(placeId(String(r.link ?? "")), count);
+  }
+  for (const lead of leads) {
+    if (counts.has(lead.id)) lead.reviews = counts.get(lead.id);
+  }
+  return leads.filter((l) => l.reviews > 0).length;
+}

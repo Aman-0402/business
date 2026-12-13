@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "scrape": "node scraper/scrape.mjs",
+    "reviews": "node scraper/merge-reviews.mjs",
     "dev": "vite",
     "build": "vite build",
     "check": "tsc --noEmit",

@@ -17,6 +17,7 @@ function clean(lead) {
   const out = Object.fromEntries(TEXT.map((k) => [k, String(lead[k] ?? "")]));
   if (!(out.websiteStatus in WEBSITE)) out.websiteStatus = "none";
   out.rating = Number(lead.rating) || null;
+  out.reviews = Number(lead.reviews) || null;
   return out;
 }
 
@@ -62,7 +63,8 @@ export function toRows(store) {
     status: store.crm[l.id]?.status ?? "new",
     notes: store.crm[l.id]?.notes ?? "",
     followUp: store.crm[l.id]?.followUp ?? "",
-    reviewCount: store.crm[l.id]?.reviewCount ?? "",
+    // A number typed by hand wins over the scraped one.
+    reviewCount: store.crm[l.id]?.reviewCount || String(l.reviews ?? ""),
   }));
 }
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { areaOf, inBokaro, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
-import { importInto, mergeLeads, removeLead, selectRows, toCsv, whatsappUrl } from "../src/data.js";
+import { addReviews, areaOf, inBokaro, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
+import { importInto, mergeLeads, removeLead, selectRows, toCsv, toRows, whatsappUrl } from "../src/data.js";
 
 test("toMobile keeps mobiles and drops landlines", () => {
   assert.equal(toMobile("090000 12345"), "9000012345");
@@ -73,4 +73,21 @@ test("sorting by reviews puts uncounted leads last", () => {
 test("whatsappUrl fills the business name and encodes it", () => {
   assert.equal(whatsappUrl({ mobile: "9000012345", name: "A&B $&" }, "Hi {name}"),
     "https://wa.me/919000012345?text=Hi%20A%26B%20%24%26");
+});
+
+test("addReviews matches by place id and ignores missing counts", () => {
+  const leads = [{ id: "0x1:0xa" }, { id: "0x2:0xb", reviews: 7 }];
+  const link = (id) => `https://x/maps/place/A/data=!1s${id}!8m2`;
+  const counted = addReviews(leads, [
+    { link: link("0x1:0xa"), review_count: 12 },
+    { link: link("0x2:0xb"), review_count: 0 },
+  ]);
+  assert.equal(counted, 2);
+  assert.deepEqual(leads.map((l) => l.reviews), [12, 7]);
+});
+
+test("a typed review count wins over the scraped one", () => {
+  const store = mergeLeads({ leads: {}, crm: { a: { reviewCount: "50" } } },
+    [{ id: "a", name: "A", reviews: 12 }, { id: "b", name: "B", reviews: 9 }]);
+  assert.deepEqual(toRows(store).map((r) => r.reviewCount), ["50", "9"]);
 });

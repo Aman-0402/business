@@ -1,15 +1,18 @@
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { ChevronLeft, ChevronRight, Menu, Moon, Search, Sun, Upload } from "lucide-react";
 import {
-  DEFAULT_MESSAGE, EMPTY, STATUSES, WEBSITE, importInto, isDue, mergeLeads,
-  removeLead, selectRows, toCsv, toRows,
+  DEFAULT_MESSAGE, EMPTY, WEBSITE, importInto, mergeLeads, removeLead, selectRows, toCsv, toRows,
 } from "./data.js";
-import LeadPanel, { telHref } from "./LeadPanel";
+import LeadPanel from "./LeadPanel";
+import LeadTable from "./LeadTable";
+import Overview from "./Overview";
+import Sidebar from "./Sidebar";
 import type { Crm, Row, Store } from "./types";
+import { CATEGORY_LABELS, NO_FILTER, STATUS_LABELS, type Filter } from "./ui";
 
 const KEY = "bokaro-leads";
 const MESSAGE_KEY = "bokaro-leads-message";
-const PAGE = 50;
-const NO_FILTER = { search: "", category: "", area: "", website: "", status: "", due: false };
+const PAGE = 25;
 
 function load(): Store {
   try {
@@ -32,7 +35,17 @@ export default function App() {
   const [message, setMessage] = useState(() => localStorage.getItem(MESSAGE_KEY) ?? DEFAULT_MESSAGE);
   const [filter, setFilter] = useState(NO_FILTER);
   const [sort, setSort] = useState("best");
-  const [shown, setShown] = useState(PAGE);
+  const [page, setPage] = useState(0);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? "light");
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("bokaro-leads-theme", theme);
+    } catch {
+      // Storage full: the theme just resets next visit.
+    }
+  }, [theme]);
   const [openId, setOpenId] = useState("");
   const [notice, setNotice] = useState({ text: "", bad: false });
 
@@ -74,156 +87,123 @@ export default function App() {
 
   const change = (id: string, next: Crm) =>
     setStore((s) => ({ ...s, crm: { ...s.crm, [id]: { ...s.crm[id], ...next } } }));
-  const apply = (next: Partial<typeof NO_FILTER>) => {
+  const apply = (next: Partial<Filter>) => {
     setFilter((f) => ({ ...f, ...next }));
-    setShown(PAGE);
+    setPage(0);
+    drawer.current?.close();
   };
 
   const all = toRows(store) as Row[];
   const rows = selectRows(all, filter, sort) as Row[];
   const open = all.find((r) => r.id === openId);
-  const noSite = all.filter((r) => r.websiteStatus !== "website");
-  const due = all.filter((r) => isDue(r)).length;
-  const areas = Object.entries(noSite.reduce<Record<string, number>>(
-    (acc, r) => ({ ...acc, [r.area]: (acc[r.area] ?? 0) + 1 }), {},
-  )).sort((a, b) => b[1] - a[1]);
-  const unique = (key: "category" | "area") =>
-    [...new Set(all.map((r) => r[key]))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  const scope = filter.category ? all.filter((r) => r.category === filter.category) : all;
+  const areas = [...new Set(scope.map((r) => r.area))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
+  const current = Math.min(page, pages - 1);
   const filtered = JSON.stringify(filter) !== JSON.stringify(NO_FILTER);
+  const title = filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
 
-  const select = (key: "category" | "area" | "website", label: string, options: [string, string][]) => (
-    <select className="control" aria-label={label} value={filter[key]} onChange={(e) => apply({ [key]: e.target.value })}>
-      <option value="">{label}: all</option>
-      {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-    </select>
-  );
-
-  const importButton = (className: string, label: string) => (
-    <label className={`${className} focus-within:outline-2 focus-within:outline-accent`}>
-      {label}<input type="file" accept=".json" className="sr-only" onChange={importFile} />
-    </label>
-  );
-
-  const tab = (status: string, label: string, count: number) => (
-    <button key={label} aria-pressed={filter.status === status && !filter.due}
-      onClick={() => apply({ status, due: false })}
-      className="min-h-11 shrink-0 cursor-pointer border-b-2 border-transparent px-3 text-sm text-muted first-letter:uppercase aria-pressed:border-accent aria-pressed:font-semibold aria-pressed:text-ink">
-      {label} <span className="tabular-nums">{count}</span>
-    </button>
-  );
-
-  const statusSelect = (row: Row) => (
-    <select className="control" aria-label={`Status of ${row.name}`} value={row.status}
-      onChange={(e) => change(row.id, { status: e.target.value })}>
-      {STATUSES.map((s: string) => <option key={s}>{s}</option>)}
-    </select>
+  const sidebar = (
+    <Sidebar all={all} filter={filter} apply={apply} canExport={rows.length > 0}
+      onImport={importFile}
+      onExport={() => download("leads.csv", "\uFEFF" + toCsv(rows), "text/csv")}
+      onBackup={() => download("leads-backup.json", JSON.stringify(store), "application/json")}
+      onReload={import.meta.env.DEV ? () => void sync() : undefined} />
   );
 
   return (
-    <main className="mx-auto max-w-6xl px-4 pb-12">
-      <header className="flex flex-wrap items-center justify-between gap-3 py-4">
-        <div>
-          <h1 className="text-xl font-semibold">Bokaro leads</h1>
-          <p className="text-sm text-muted">
-            {all.length} businesses, {noSite.length} without their own website
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {import.meta.env.DEV && <button className="btn" onClick={() => void sync()}>Reload data</button>}
-          {importButton("btn", "Import")}
-          <button className="btn" disabled={!rows.length}
-            onClick={() => download("leads.csv", "﻿" + toCsv(rows), "text/csv")}>Export CSV</button>
-          <button className="btn" disabled={!all.length}
-            onClick={() => download("leads-backup.json", JSON.stringify(store), "application/json")}>Back up</button>
-        </div>
-      </header>
+    <div className="mx-auto max-w-[1600px] lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <aside className="sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-side text-side-ink lg:block">{sidebar}</aside>
+      <dialog ref={drawer} className="drawer lg:hidden" aria-label="Menu"
+        onClick={(e) => e.target === drawer.current && drawer.current.close()}>
+        {sidebar}
+      </dialog>
 
-      <p role="status" className={`text-sm ${notice.bad ? "text-warn" : "text-muted"}`}>{notice.text}</p>
-
-      {all.length === 0 ? (
-        <section className="mt-6 rounded-xl border border-line bg-surface p-8">
-          <h2 className="text-lg font-semibold">No leads in this browser yet</h2>
-          <p className="mt-2 max-w-prose text-sm text-muted">
-            Run <code>npm run scrape -- coaching</code> on your computer, then import
-            the <code>data/leads.json</code> file it writes. The file stays in this browser and is not uploaded.
-          </p>
-          <div className="mt-4">{importButton("btn-primary", "Import leads")}</div>
-        </section>
-      ) : (
-        <>
-          <nav aria-label="Pipeline" className="flex overflow-x-auto border-b border-line">
-            {tab("", "All", all.length)}
-            {STATUSES.map((s: string) => tab(s, s, all.filter((r) => r.status === s).length))}
-            <button aria-pressed={filter.due} onClick={() => apply({ due: !filter.due, status: "" })}
-              className="ml-auto min-h-11 shrink-0 cursor-pointer border-b-2 border-transparent px-3 text-sm text-warn aria-pressed:border-warn aria-pressed:font-semibold">
-              Follow-ups due <span className="tabular-nums">{due}</span>
-            </button>
-          </nav>
-
-          <section aria-label="Leads without own website by area" className="flex items-center gap-2 overflow-x-auto py-3">
-            <span className="shrink-0 text-sm text-muted">No website, by area:</span>
-            {areas.map(([area, count]) => (
-              <button key={area} className="btn shrink-0 aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
-                aria-pressed={filter.area === area}
-                onClick={() => apply({ area: filter.area === area ? "" : area })}>
-                {area} <span className="tabular-nums">{count}</span>
-              </button>
-            ))}
-          </section>
-
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            <input className="control col-span-2 sm:w-64" type="search" aria-label="Search" placeholder="Search name, phone, notes"
-              value={filter.search} onChange={(e) => apply({ search: e.target.value })} />
-            {select("category", "Category", unique("category").map((c) => [c, c]))}
-            {select("area", "Area", unique("area").map((a) => [a, a]))}
-            {select("website", "Website", Object.entries(WEBSITE) as [string, string][])}
-            <select className="control" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
-              <option value="best">Sort: best leads</option>
-              <option value="area">Sort: area</option>
-              <option value="name">Sort: name</option>
-              <option value="followUp">Sort: follow-up date</option>
-            </select>
-            {filtered && <button className="btn" onClick={() => apply(NO_FILTER)}>Clear filters</button>}
+      <main className="grid min-w-0 content-start gap-4 px-4 pb-8 lg:px-6">
+        <header className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-b border-line bg-bg px-4 py-3 lg:-mx-6 lg:px-6">
+          <button className="btn size-11 px-0 lg:hidden" aria-label="Open menu"
+            onClick={() => drawer.current?.showModal()}><Menu size={18} aria-hidden /></button>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-2xl font-semibold leading-tight">{title}</h1>
+            <p className="text-sm text-muted">
+              {filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, Bokaro Steel City and Chas
+            </p>
           </div>
+          <label className="control order-last flex w-full items-center gap-2 focus-within:border-accent sm:order-none sm:w-80">
+            <Search size={16} className="text-muted" aria-hidden />
+            <input className="w-full bg-transparent outline-none" type="search" aria-label="Search"
+              placeholder="Search name, phone, notes" value={filter.search}
+              onChange={(e) => apply({ search: e.target.value })} />
+          </label>
+          <button className="btn size-11 px-0 md:size-9" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Light mode" : "Dark mode"}>
+            {theme === "dark" ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
+          </button>
+        </header>
 
-          <p className="py-3 text-sm text-muted">Showing {Math.min(shown, rows.length)} of {rows.length}</p>
+        <p role="status" className={`text-sm empty:hidden ${notice.bad ? "text-warn" : "text-muted"}`}>{notice.text}</p>
 
-          {rows.length === 0 ? (
-            <p className="rounded-xl border border-line bg-surface p-6 text-sm">No leads match these filters.</p>
-          ) : (
-            <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-              {rows.slice(0, shown).map((row) => (
-                <li key={row.id} className="grid gap-2 p-3 md:grid-cols-[minmax(0,1fr)_9rem_14rem_11rem] md:items-center md:gap-4">
-                  <div className="min-w-0">
-                    <button className="block max-w-full cursor-pointer text-left font-medium hover:text-accent"
-                      onClick={() => setOpenId(row.id)}>{row.name}</button>
-                    <p className="truncate text-sm text-muted">{row.type || row.category}, {row.area}</p>
-                    {(row.followUp || row.notes) && (
-                      <p className="truncate text-sm">
-                        {row.followUp && <span className={isDue(row) ? "text-warn" : "text-muted"}>Follow up {row.followUp}. </span>}
-                        {row.notes}
-                      </p>
-                    )}
-                  </div>
-                  <p className={`text-sm ${row.websiteStatus === "website" ? "text-muted" : "font-medium"}`}>
-                    {WEBSITE[row.websiteStatus]}
+        {all.length === 0 ? (
+          <section className="panel p-8">
+            <h2 className="text-lg font-semibold">No leads in this browser yet</h2>
+            <p className="mt-2 max-w-prose text-sm text-muted">
+              Run <code>npm run scrape -- coaching</code> on your computer, then import
+              the <code>data/leads.json</code> file it writes. The file stays in this browser and is not uploaded.
+            </p>
+            <label className="btn-primary mt-4 focus-within:outline-2">
+              <Upload size={16} aria-hidden />Import leads
+              <input type="file" accept=".json" className="sr-only" onChange={importFile} />
+            </label>
+          </section>
+        ) : (
+          <>
+            <Overview scope={scope} filter={filter} apply={apply} />
+
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+              <select className="control" aria-label="Area" value={filter.area}
+                onChange={(e) => apply({ area: e.target.value })}>
+                <option value="">Area: all</option>
+                {areas.map((a) => <option key={a}>{a}</option>)}
+              </select>
+              <select className="control" aria-label="Website" value={filter.website}
+                onChange={(e) => apply({ website: e.target.value })}>
+                <option value="">Website: all</option>
+                {Object.entries(WEBSITE as Record<string, string>).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              </select>
+              <select className="control" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
+                <option value="best">Sort: best leads</option>
+                <option value="area">Sort: area</option>
+                <option value="name">Sort: name</option>
+                <option value="followUp">Sort: follow-up date</option>
+              </select>
+              {filtered && <button className="btn" onClick={() => apply(NO_FILTER)}>Clear filters</button>}
+            </div>
+
+            {rows.length === 0 ? (
+              <p className="panel p-6 text-sm">No leads match these filters.</p>
+            ) : (
+              <>
+                <LeadTable rows={rows.slice(current * PAGE, (current + 1) * PAGE)} message={message}
+                  onOpen={setOpenId} onChange={change} />
+                <nav aria-label="Pages" className="flex items-center justify-between gap-3">
+                  <p className="text-sm text-muted">
+                    {current * PAGE + 1} to {Math.min((current + 1) * PAGE, rows.length)} of {rows.length}
                   </p>
-                  <div className="flex flex-wrap items-center gap-2 text-sm">
-                    {row.phone && row.status !== "do not contact"
-                      ? <a className="link py-2 tabular-nums" href={telHref(row.phone)}>{row.phone}</a>
-                      : <span className="text-muted">{row.phone || "No phone"}</span>}
-                    <button className="btn" onClick={() => setOpenId(row.id)}>Details</button>
+                  <div className="flex gap-2">
+                    <button className="btn" disabled={current === 0} onClick={() => setPage(current - 1)}>
+                      <ChevronLeft size={16} aria-hidden />Previous
+                    </button>
+                    <button className="btn" disabled={current >= pages - 1} onClick={() => setPage(current + 1)}>
+                      Next<ChevronRight size={16} aria-hidden />
+                    </button>
                   </div>
-                  {statusSelect(row)}
-                </li>
-              ))}
-            </ul>
-          )}
-          {shown < rows.length && (
-            <button className="btn mt-4" onClick={() => setShown(shown + PAGE)}>Show more leads</button>
-          )}
-        </>
-      )}
+                </nav>
+              </>
+            )}
+          </>
+        )}
+      </main>
 
       {open && (
         <LeadPanel key={open.id} row={open} message={message} onMessage={setMessage}
@@ -231,6 +211,6 @@ export default function App() {
           onRemove={() => { setStore((s) => removeLead(s, open.id) as Store); setOpenId(""); }}
           onClose={() => setOpenId("")} />
       )}
-    </main>
+    </div>
   );
 }

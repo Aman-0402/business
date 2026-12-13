@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* One accent, neutrals tinted toward it, light and dark from the same names. */
+/* One accent, neutrals tinted toward it. Light by default, dark by choice. */
 :root {
   --bg: oklch(97.5% 0.006 190);
   --surface: oklch(99.4% 0.003 190);
@@ -10,20 +10,25 @@
   --accent: oklch(47% 0.09 190);
   --on-accent: oklch(98% 0.01 190);
   --warn: oklch(50% 0.13 50);
-  color-scheme: light dark;
+  --side: oklch(25% 0.035 200);
+  --side-ink: oklch(95% 0.01 190);
+  --side-muted: oklch(75% 0.025 190);
+  --side-line: oklch(37% 0.035 200);
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: oklch(18% 0.012 200);
-    --surface: oklch(22% 0.015 200);
-    --line: oklch(33% 0.018 200);
-    --ink: oklch(93% 0.008 190);
-    --muted: oklch(72% 0.018 190);
-    --accent: oklch(76% 0.1 185);
-    --on-accent: oklch(19% 0.03 200);
-    --warn: oklch(80% 0.12 65);
-  }
+:root[data-theme="dark"] {
+  --bg: oklch(18% 0.012 200);
+  --surface: oklch(22% 0.015 200);
+  --line: oklch(33% 0.018 200);
+  --ink: oklch(93% 0.008 190);
+  --muted: oklch(72% 0.018 190);
+  --accent: oklch(76% 0.1 185);
+  --on-accent: oklch(19% 0.03 200);
+  --warn: oklch(80% 0.12 65);
+  --side: oklch(14% 0.015 200);
+  --side-line: oklch(30% 0.02 200);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -35,6 +40,10 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-warn: var(--warn);
+  --color-side: var(--side);
+  --color-side-ink: var(--side-ink);
+  --color-side-muted: var(--side-muted);
+  --color-side-line: var(--side-line);
 }
 
 body {
@@ -57,6 +66,40 @@ body {
 @utility link {
   @apply text-accent underline underline-offset-2;
 }
+
+@utility panel {
+  @apply rounded-xl border border-line bg-surface;
+}
+
+@utility chip {
+  @apply gap-2 aria-pressed:border-accent aria-pressed:bg-bg aria-pressed:font-semibold;
+}
+
+@utility side-item {
+  @apply flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-sm hover:bg-side-line/60 aria-pressed:bg-side-line aria-pressed:font-semibold disabled:cursor-default disabled:opacity-40 lg:min-h-9;
+}
+
+@utility side-heading {
+  @apply px-2 pb-1 text-sm font-medium text-side-muted;
+}
+
+.bg-side :focus-visible,
+dialog.drawer :focus-visible {
+  outline-color: var(--side-ink);
+}
+
+/* Phone menu: the sidebar as a left sheet. */
+dialog.drawer {
+  margin: 0 auto 0 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(17rem, 85vw);
+  border: 0;
+  background: var(--side);
+  color: var(--side-ink);
+}
+
+dialog.drawer::backdrop,
 
 :focus-visible {
   outline: 2px solid var(--accent);

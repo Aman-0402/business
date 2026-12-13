@@ -42,6 +42,11 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
 
         <div className="flex flex-wrap gap-2">
           {row.phone && !blocked && <a className="btn-primary" href={telHref(row.phone)}>Call</a>}
+          {safeHref(row.website) && (
+            <a className="btn" href={row.website} target="_blank" rel="noreferrer">
+              {row.websiteStatus === "social" ? "Visit social page" : "Visit website"}
+            </a>
+          )}
           <a className="btn" href={directionsUrl(row)} target="_blank" rel="noreferrer">Get directions</a>
           {safeHref(row.sourceUrl) && <a className="btn" href={row.sourceUrl} target="_blank" rel="noreferrer">Open listing</a>}
         </div>

@@ -35,10 +35,12 @@ in the browser, React dashboard.
   `.github/workflows/pages.yml` on each push to `main`). The live site holds no data: use
   Import to load `data/leads.json` or a backup. Never put lead data in the build or the repository.
 - The live site and the local dashboard keep separate browser data. Move it with Backup and Import.
-- Dashboard: pipeline tabs, no-website counts by area, filters and sort, lead detail panel (call,
+- Dashboard: max width 1600px, sidebar (pipeline, categories, data actions; a drawer on phones),
+  overview with website gap and top areas, paged table, filters and sort, light mode by default with a saved toggle, website visit button, lead detail panel (call,
   directions, WhatsApp message, status, follow-up date, notes, delete), CSV export. Deleted
-  leads stay deleted on later imports. Light and dark follow the device.
-- Code: logic in `src/data.js` (tested), page in `src/App.tsx`, detail panel in `src/LeadPanel.tsx`.
+  leads stay deleted on later imports.
+- Code: logic in `src/data.js` (tested), page in `src/App.tsx`, detail panel in `src/LeadPanel.tsx`,
+  `src/Sidebar.tsx`, `src/Overview.tsx`, `src/LeadTable.tsx`. Icons: lucide-react.
 - Not collected: email (not on Maps listings) and review count (hidden when signed out).
 
 ## Commands
@@ -97,3 +99,7 @@ another project's file layout. Do not follow their paths here.
 - Owner asked for the dashboard to be live on GitHub. Added GitHub Pages deploy and Import.
 - Rebuilt the dashboard for daily lead work, on laptop and phone.
 - Fixed the local port at 5180 so browser data is kept. Verified the live site.
+- Owner asked for a better layout with a sidebar and 1450px max width. Done.
+- Owner asked for light mode by default with a toggle. Done.
+- Added a button to visit a lead's website or social page.
+- Widened to 1600px and polished the layout.

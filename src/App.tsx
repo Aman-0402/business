@@ -58,18 +58,38 @@ export default function App() {
     }
   }, [store, message]);
 
-  async function sync() {
+  const lastFile = useRef("");
+  async function sync(force = false) {
     try {
       const res = await fetch("/leads.json", { cache: "no-store" });
       if (!res.ok) throw new Error();
-      const incoming = await res.json();
+      const text = await res.text();
+      if (!force && text === lastFile.current) return;
+      const incoming = JSON.parse(text);
+      lastFile.current = text;
       setStore((s) => mergeLeads(s, incoming) as Store);
     } catch {
       setNotice({ text: "Could not read data/leads.json.", bad: true });
     }
   }
   // data/leads.json is only served by the local dev server, never by the live site.
-  useEffect(() => { if (import.meta.env.DEV) void sync(); }, []);
+  // Picks up new leads while the scraper is still running.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    void sync();
+    const timer = setInterval(() => void sync(), 10_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Keeps a second tab from overwriting changes made in this one, and the reverse.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === KEY) setStore(load());
+      if (e.key === MESSAGE_KEY && e.newValue !== null) setMessage(e.newValue);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
 
   async function importFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -108,7 +128,7 @@ export default function App() {
       onImport={importFile}
       onExport={() => download("leads.csv", "\uFEFF" + toCsv(rows), "text/csv")}
       onBackup={() => download("leads-backup.json", JSON.stringify(store), "application/json")}
-      onReload={import.meta.env.DEV ? () => void sync() : undefined} />
+      onReload={import.meta.env.DEV ? () => void sync(true) : undefined} />
   );
 
   return (

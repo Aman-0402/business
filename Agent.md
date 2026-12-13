@@ -31,7 +31,8 @@ backend, lead data kept in the browser.
 - `scraper/scrape.mjs`: Playwright with installed Chrome, signed out, writes `data/leads.json`.
   Businesses already in that file are not opened again, so a stopped run resumes quickly and
   saved details do not refresh. To refresh, move the file aside and scrape again.
-- `src/`: React dashboard. Loads that file into `localStorage`. Status and notes live only in
+- `src/`: React dashboard. Loads that file into `localStorage`, rechecking it every
+  10 seconds on the local dashboard. Open tabs stay in step. Status and notes live only in
   the browser, so use the Backup button regularly. Keep the same address (port) each time.
 - Live at https://aman-0402.github.io/business/ (GitHub Pages, deployed by
   `.github/workflows/pages.yml` on each push to `main`). The live site holds no data: use
@@ -109,3 +110,4 @@ another project's file layout. Do not follow their paths here.
 - Coaching scrape stopped at 244 leads when the session ended. Scraper now skips saved businesses.
 - Added `--near` to scrape around one locality. Owner asked to continue around Sector 4.
 - Internet dropped during the Sector 4 run and it still reported success. A lost connection now stops the scraper.
+- Local dashboard now updates itself as leads are scraped and keeps open tabs in step.

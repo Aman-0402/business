@@ -132,3 +132,5 @@ another project's file layout. Do not follow their paths here.
 - Demo sites: one repository each, with its own brand name. English. Owner reviews the clinic
   demo before coaching and restaurant are built. Clinic demo is in `Aman-0402/CareUHere`,
   live at https://aman-0402.github.io/CareUHere/.
+- Coaching demo is in `Aman-0402/PadhaiPoint`, live at https://aman-0402.github.io/PadhaiPoint/.
+  Restaurant demo is next.

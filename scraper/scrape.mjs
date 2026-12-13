@@ -33,7 +33,12 @@ function save() {
 const pause = () => new Promise((r) => setTimeout(r, 2000 + Math.random() * 2000));
 
 async function open(page, url) {
-  await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+  try {
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+  } catch (err) {
+    if (!/ERR_(INTERNET_DISCONNECTED|NETWORK_CHANGED|NAME_NOT_RESOLVED)/.test(err.message)) throw err;
+    throw new Error("No internet connection. Stopping. Run the same command again to resume.");
+  }
   if (/\/sorry\/|consent\.google/.test(page.url())) {
     throw new Error(`Google blocked or interrupted the scraper at ${page.url()}. Stopping.`);
   }

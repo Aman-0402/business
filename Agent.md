@@ -108,3 +108,4 @@ another project's file layout. Do not follow their paths here.
 - Corrected the Status section: the dashboard is hosted on GitHub Pages.
 - Coaching scrape stopped at 244 leads when the session ended. Scraper now skips saved businesses.
 - Added `--near` to scrape around one locality. Owner asked to continue around Sector 4.
+- Internet dropped during the Sector 4 run and it still reported success. A lost connection now stops the scraper.

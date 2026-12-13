@@ -52,7 +52,7 @@ body {
 }
 
 @utility control {
-  @apply min-h-11 rounded-lg border border-line bg-surface px-3 text-sm text-ink md:min-h-9;
+  @apply min-h-11 rounded-lg border border-line bg-surface px-3 text-base text-ink md:min-h-9 md:text-sm;
 }
 
 @utility btn {

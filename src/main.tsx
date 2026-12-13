@@ -6,3 +6,8 @@ import "./index.css";
 document.documentElement.dataset.theme = localStorage.getItem("bokaro-leads-theme") === "dark" ? "dark" : "light";
 
 createRoot(document.getElementById("root")!).render(<App />);
+
+// Live site only: lets the installed app open without a signal.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+}

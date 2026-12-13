@@ -37,6 +37,8 @@ backend, lead data kept in the browser.
 - Live at https://aman-0402.github.io/business/ (GitHub Pages, deployed by
   `.github/workflows/pages.yml` on each push to `main`). The live site holds no data: use
   Import to load `data/leads.json` or a backup. Never put lead data in the build or the repository.
+- Phone: the live site installs to the home screen and opens without a signal
+  (`public/sw.js`, `public/manifest.webmanifest`). Bump the cache name there if caching changes.
 - The live site and the local dashboard keep separate browser data. Move it with Backup and Import.
 - Dashboard: max width 1600px, sidebar (pipeline, categories, data actions; a drawer on phones),
   overview with website gap and top areas, paged table, filters and sort, light mode by default with a saved toggle, website visit button, lead detail panel (call,
@@ -124,3 +126,4 @@ another project's file layout. Do not follow their paths here.
   count. No block seen. Rerunning the failed searches in small paused batches.
 - Rerun of the failed gosom searches: all succeeded, no block. 646 of 1712 leads now have a
   review count. Run gosom in small batches (4 searches, 90-second pauses) to avoid the crash.
+- Made the live site easier on phones: list first, labelled buttons, home screen install, offline.

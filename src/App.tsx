@@ -37,6 +37,7 @@ export default function App() {
   const [sort, setSort] = useState("best");
   const [page, setPage] = useState(0);
   const drawer = useRef<HTMLDialogElement>(null);
+  const [summary, setSummary] = useState(false);
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? "light");
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -145,7 +146,7 @@ export default function App() {
             onClick={() => drawer.current?.showModal()}><Menu size={18} aria-hidden /></button>
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold leading-tight">{title}</h1>
-            <p className="text-sm text-muted">
+            <p className="hidden text-sm text-muted sm:block">
               {filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, Bokaro Steel City and Chas
             </p>
           </div>
@@ -178,7 +179,13 @@ export default function App() {
           </section>
         ) : (
           <>
-            <Overview scope={scope} filter={filter} apply={apply} />
+            <button className="btn justify-between lg:hidden" aria-expanded={summary} onClick={() => setSummary(!summary)}>
+              <span>{scope.filter((r) => r.websiteStatus !== "website").length} of {scope.length} have no website</span>
+              <span className="text-accent">{summary ? "Hide summary" : "Summary"}</span>
+            </button>
+            <div className={summary ? "" : "hidden lg:block"}>
+              <Overview scope={scope} filter={filter} apply={apply} />
+            </div>
 
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
               <select className="control" aria-label="Area" value={filter.area}

@@ -120,3 +120,5 @@ another project's file layout. Do not follow their paths here.
   the repository). Review count came back for 9 of 20 listings, empty for the rest. All 20
   matched saved leads by place id. Nothing merged yet: waiting for the owner.
 - Owner approved a full gosom run. Added `npm run reviews` to merge review counts.
+- First full gosom run: browser crashed and 29 of 48 searches failed. 246 leads got a review
+  count. No block seen. Rerunning the failed searches in small paused batches.

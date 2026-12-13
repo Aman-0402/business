@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { areaOf, inBokaro, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
-import { mergeLeads, toCsv } from "../src/data.js";
+import { importInto, mergeLeads, toCsv } from "../src/data.js";
 
 test("toMobile keeps mobiles and drops landlines", () => {
   assert.equal(toMobile("090000 12345"), "9000012345");
@@ -38,4 +38,13 @@ test("toCsv quotes text and blocks formulas", () => {
   const csv = toCsv([{ name: '=HYPERLINK("x")', address: "a, b" }]);
   assert.ok(csv.includes(`"'=HYPERLINK(""x"")"`));
   assert.ok(csv.includes('"a, b"'));
+});
+
+test("importInto takes scraper output or a backup and rejects other files", () => {
+  const empty = { leads: {}, crm: {} };
+  const lead = { id: "a", name: "A" };
+  assert.equal(importInto(empty, [lead]).leads.a.name, "A");
+  const restored = importInto(empty, { leads: { a: lead }, crm: { a: { status: "won" } } });
+  assert.equal(restored.crm.a.status, "won");
+  assert.throws(() => importInto(empty, { hello: 1 }));
 });

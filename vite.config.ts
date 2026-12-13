@@ -18,4 +18,8 @@ const leads = (): Plugin => ({
   },
 });
 
-export default defineConfig({ plugins: [react(), tailwindcss(), leads()] });
+export default defineConfig(({ command }) => ({
+  // GitHub Pages serves the site under /business/.
+  base: command === "build" ? "/business/" : "/",
+  plugins: [react(), tailwindcss(), leads()],
+}));

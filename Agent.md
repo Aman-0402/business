@@ -31,7 +31,10 @@ in the browser, React dashboard.
 - `scraper/scrape.mjs`: Playwright with installed Chrome, signed out, writes `data/leads.json`.
 - `src/`: React dashboard. Loads that file into `localStorage`. Status and notes live only in
   the browser, so use the Backup button regularly. Keep the same address (port) each time.
-- Dev server only. No build or deploy.
+- Live at https://aman-0402.github.io/business/ (GitHub Pages, deployed by
+  `.github/workflows/pages.yml` on each push to `main`). The live site holds no data: use
+  Import to load `data/leads.json` or a backup. Never put lead data in the build or the repository.
+- The live site and the local dashboard keep separate browser data. Move it with Backup and Import.
 - Not collected: email (not on Maps listings) and review count (hidden when signed out).
 
 ## Commands
@@ -55,7 +58,7 @@ in the browser, React dashboard.
   `.env` files or browser session files. Keep them in `data/`, which is ignored.
 - Mark opt-outs `do not contact` and never message them again.
 - WhatsApp and email: send by hand, no bulk sending.
-- The dashboard runs on the local machine only.
+- The public site ships the dashboard only, never lead data.
 
 ### Code and git
 
@@ -87,3 +90,4 @@ another project's file layout. Do not follow their paths here.
 - Installed the `playwright-cli` skill in the project.
 - Built scraper and dashboard. Test scrape of five coaching listings worked.
 - Owner asked for commit and push after every change, with no co-author. First commit.
+- Owner asked for the dashboard to be live on GitHub. Added GitHub Pages deploy and Import.

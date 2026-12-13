@@ -13,6 +13,14 @@ export function mergeLeads(store, incoming) {
   return { leads, crm: store.crm };
 }
 
+/** Accepts the scraper's leads.json (an array) or a dashboard backup. */
+export function importInto(store, file) {
+  if (Array.isArray(file)) return mergeLeads(store, file);
+  if (!file || typeof file.leads !== "object" || !file.leads) throw new Error("unknown file");
+  const merged = mergeLeads(store, Object.values(file.leads));
+  return { leads: merged.leads, crm: { ...store.crm, ...file.crm } };
+}
+
 const COLUMNS = [
   "name", "category", "type", "area", "address", "phone", "mobile", "website",
   "websiteStatus", "rating", "status", "notes",

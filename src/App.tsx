@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from "react";
-import { EMPTY, STATUSES, mergeLeads, toCsv } from "./data.js";
+import { EMPTY, STATUSES, importInto, mergeLeads, toCsv } from "./data.js";
 
 type Lead = {
   id: string; name: string; category: string; type: string; area: string; address: string;
@@ -57,20 +57,20 @@ export default function App() {
       setError("Could not read data/leads.json.");
     }
   }
-  useEffect(() => { void sync(); }, []);
+  // data/leads.json is only served by the local dev server, never by the live site.
+  useEffect(() => { if (import.meta.env.DEV) void sync(); }, []);
 
-  async function restore(e: ChangeEvent<HTMLInputElement>) {
+  async function importFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
     try {
-      const backup = JSON.parse(await file.text());
-      setStore((s) => {
-        const merged = mergeLeads(s, Object.values(backup.leads)) as Store;
-        return { leads: merged.leads, crm: { ...s.crm, ...backup.crm } };
-      });
+      const data = JSON.parse(await file.text());
+      importInto(EMPTY, data); // throws on a wrong file before state changes
+      setStore((s) => importInto(s, data) as Store);
+      setError("");
     } catch {
-      setError("That file is not a backup from this dashboard.");
+      setError("Choose leads.json or a backup from this dashboard.");
     }
   }
 
@@ -107,13 +107,13 @@ export default function App() {
           </span>
         </h1>
         <div className="flex flex-wrap gap-2">
-          <button className={field} onClick={() => void sync()}>Reload data</button>
+          {import.meta.env.DEV && <button className={field} onClick={() => void sync()}>Reload data</button>}
           <button className={field}
             onClick={() => download("leads.csv", "﻿" + toCsv(rows), "text/csv")}>Export CSV</button>
           <button className={field}
             onClick={() => download("leads-backup.json", JSON.stringify(store), "application/json")}>Backup</button>
           <label className={`${field} cursor-pointer`}>
-            Restore<input type="file" accept=".json" className="sr-only" onChange={restore} />
+            Import<input type="file" accept=".json" className="sr-only" onChange={importFile} />
           </label>
         </div>
       </header>
@@ -130,7 +130,7 @@ export default function App() {
       </div>
 
       {all.length === 0 ? (
-        <p>No data yet. Run <code>npm run scrape -- coaching</code>, then press Reload data.</p>
+        <p>No data yet. Run <code>npm run scrape -- coaching</code>, then press Import and choose <code>data/leads.json</code>.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">

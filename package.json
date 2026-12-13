@@ -5,6 +5,7 @@
   "scripts": {
     "scrape": "node scraper/scrape.mjs",
     "dev": "vite",
+    "build": "vite build",
     "check": "tsc --noEmit",
     "test": "node --test"
   },

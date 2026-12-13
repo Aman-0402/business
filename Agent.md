@@ -129,3 +129,6 @@ another project's file layout. Do not follow their paths here.
 - Made the live site easier on phones: list first, labelled buttons, home screen install, offline.
 - Touch test of the live site: fixed menu staying open after data actions and small tap targets.
   Not tested on a physical phone.
+- Demo sites: one repository each, with its own brand name. English. Owner reviews the clinic
+  demo before coaching and restaurant are built. Clinic demo is in `Aman-0402/CareUHere`,
+  live at https://aman-0402.github.io/CareUHere/.

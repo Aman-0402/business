@@ -134,3 +134,5 @@ another project's file layout. Do not follow their paths here.
   live at https://aman-0402.github.io/CareUHere/.
 - Coaching demo is in `Aman-0402/PadhaiPoint`, live at https://aman-0402.github.io/PadhaiPoint/.
   Restaurant demo is next.
+- Restaurant demo is in `Aman-0402/SwaadGhar`, live at https://aman-0402.github.io/SwaadGhar/.
+  All three demos still need the developer name and WhatsApp number.

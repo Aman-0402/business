@@ -23,8 +23,8 @@ Scraping is against the terms of Google Maps and Justdial, so expect blocks and 
 
 ## Status
 
-Built and running locally. The owner changed the design: no database, no hosting, data kept
-in the browser, React dashboard.
+Built and live. React dashboard hosted on GitHub Pages (also runs locally), no database or
+backend, lead data kept in the browser.
 
 ## Design
 
@@ -103,3 +103,4 @@ another project's file layout. Do not follow their paths here.
 - Owner asked for light mode by default with a toggle. Done.
 - Added a button to visit a lead's website or social page.
 - Widened to 1600px and polished the layout.
+- Corrected the Status section: the dashboard is hosted on GitHub Pages.

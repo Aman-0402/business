@@ -127,3 +127,5 @@ another project's file layout. Do not follow their paths here.
 - Rerun of the failed gosom searches: all succeeded, no block. 646 of 1712 leads now have a
   review count. Run gosom in small batches (4 searches, 90-second pauses) to avoid the crash.
 - Made the live site easier on phones: list first, labelled buttons, home screen install, offline.
+- Touch test of the live site: fixed menu staying open after data actions and small tap targets.
+  Not tested on a physical phone.

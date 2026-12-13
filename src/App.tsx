@@ -96,6 +96,7 @@ export default function App() {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    drawer.current?.close(); // so the result message is visible
     try {
       const data = JSON.parse(await file.text());
       const count = Object.keys(importInto(EMPTY, data).leads).length; // throws on a wrong file
@@ -127,8 +128,8 @@ export default function App() {
   const sidebar = (
     <Sidebar all={all} filter={filter} apply={apply} canExport={rows.length > 0}
       onImport={importFile}
-      onExport={() => download("leads.csv", "\uFEFF" + toCsv(rows), "text/csv")}
-      onBackup={() => download("leads-backup.json", JSON.stringify(store), "application/json")}
+      onExport={() => { download("leads.csv", "\uFEFF" + toCsv(rows), "text/csv"); drawer.current?.close(); }}
+      onBackup={() => { download("leads-backup.json", JSON.stringify(store), "application/json"); drawer.current?.close(); }}
       onReload={import.meta.env.DEV ? () => void sync(true) : undefined} />
   );
 
@@ -156,7 +157,7 @@ export default function App() {
               placeholder="Search name, phone, notes" value={filter.search}
               onChange={(e) => apply({ search: e.target.value })} />
           </label>
-          <button className="btn size-11 px-0 md:size-9" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          <button className="btn size-11 px-0 pointer-fine:size-9" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             title={theme === "dark" ? "Light mode" : "Dark mode"}>
             {theme === "dark" ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}

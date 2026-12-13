@@ -34,15 +34,15 @@ export default function LeadTable({ rows, message, onOpen, onChange }: Props) {
                 <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent/12 text-sm font-semibold text-accent" aria-hidden>
                   {initials(row.name)}
                 </span>
-                <div className="min-w-0">
-                  <button className="block max-w-full cursor-pointer truncate text-left font-medium hover:text-accent"
-                    title={row.name} onClick={() => onOpen(row.id)}>{row.name}</button>
-                  <p className="truncate text-sm text-muted">
+                <button className="group min-h-11 min-w-0 flex-1 cursor-pointer text-left" title={row.name}
+                  onClick={() => onOpen(row.id)}>
+                  <span className="block truncate font-medium group-hover:text-accent">{row.name}</span>
+                  <span className="block truncate text-sm text-muted">
                     {row.followUp
                       ? <span className={isDue(row) ? "font-medium text-warn" : ""}>Follow up {row.followUp}</span>
                       : row.notes || row.type}
-                  </p>
-                </div>
+                  </span>
+                </button>
               </div>
               <span className="text-sm">{row.area}</span>
               <span className="justify-self-start">

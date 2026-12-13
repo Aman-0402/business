@@ -29,6 +29,8 @@ backend, lead data kept in the browser.
 ## Design
 
 - `scraper/scrape.mjs`: Playwright with installed Chrome, signed out, writes `data/leads.json`.
+  Businesses already in that file are not opened again, so a stopped run resumes quickly and
+  saved details do not refresh. To refresh, move the file aside and scrape again.
 - `src/`: React dashboard. Loads that file into `localStorage`. Status and notes live only in
   the browser, so use the Backup button regularly. Keep the same address (port) each time.
 - Live at https://aman-0402.github.io/business/ (GitHub Pages, deployed by
@@ -104,3 +106,4 @@ another project's file layout. Do not follow their paths here.
 - Added a button to visit a lead's website or social page.
 - Widened to 1600px and polished the layout.
 - Corrected the Status section: the dashboard is hosted on GitHub Pages.
+- Coaching scrape stopped at 244 leads when the session ended. Scraper now skips saved businesses.

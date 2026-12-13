@@ -92,11 +92,13 @@ try {
         console.warn(`Search failed: ${query}: ${err.message.split("\n")[0]}`);
         continue;
       }
-      console.log(`${query}: ${urls.length} results`);
+      const known = urls.filter((url) => leads.has(placeId(url))).length;
+      console.log(`${query}: ${urls.length} results, ${known} already saved`);
       for (const url of urls) {
         if (added >= limit) break;
         const id = placeId(url);
-        if (seen.has(id)) continue;
+        // Saved on an earlier run: do not open it again.
+        if (seen.has(id) || leads.has(id)) continue;
         seen.add(id);
         await pause();
         try {

@@ -80,11 +80,11 @@ export function inDhanbad(address) {
 
 export const DISTRICTS = {
   bokaro: {
-    name: "Bokaro", city: "Bokaro Steel City", areas: ["Bokaro Steel City", "Chas Bokaro"],
+    name: "Bokaro", state: "Jharkhand", city: "Bokaro Steel City", areas: ["Bokaro Steel City", "Chas Bokaro"],
     has: inBokaro, areaOf,
   },
   dhanbad: {
-    name: "Dhanbad", city: "Dhanbad", areas: ["Dhanbad", "Jharia Dhanbad", "Katras Dhanbad", "Sindri Dhanbad"],
+    name: "Dhanbad", state: "Jharkhand", city: "Dhanbad", areas: ["Dhanbad", "Jharia Dhanbad", "Katras Dhanbad", "Sindri Dhanbad"],
     has: inDhanbad, areaOf: dhanbadAreaOf,
   },
 };

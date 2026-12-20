@@ -26,8 +26,13 @@ export const STATUS_LABELS: Record<string, string> = {
   "do not contact": "Do not contact",
 };
 
+export const PHONE_LABELS: Record<string, string> = {
+  mobile: "Has mobile (WhatsApp)", phone: "Has any phone", none: "No phone",
+};
+export const RATING_LABELS: Record<string, string> = { "4": "4.0 and up", "4.5": "4.5 and up" };
+
 export type Filter = {
-  search: string; category: string; district: string; area: string; website: string; status: string; due: boolean;
+  search: string; category: string; state: string; district: string; area: string; phone: string; rating: string; website: string; status: string; due: boolean;
 };
 
-export const NO_FILTER: Filter = { search: "", category: "", district: "", area: "", website: "", status: "", due: false };
+export const NO_FILTER: Filter = { search: "", category: "", state: "", district: "", area: "", phone: "", rating: "", website: "", status: "", due: false };

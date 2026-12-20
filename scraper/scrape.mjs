@@ -94,7 +94,7 @@ try {
   for (const { category, term } of terms) {
     for (const area of areas) {
       if (added >= limit) break;
-      const query = `${term} in ${area}, Jharkhand`;
+      const query = `${term} in ${area}, ${district.state}`;
       let urls;
       try {
         urls = await search(page, query);
@@ -119,6 +119,7 @@ try {
             id,
             ...place,
             category,
+            state: district.state,
             district: district.name,
             area: district.areaOf(place.address),
             mobile: toMobile(place.phone),

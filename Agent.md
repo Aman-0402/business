@@ -145,3 +145,5 @@ another project's file layout. Do not follow their paths here.
   the scraper now takes several in one run. Bokaro scrape of the new ones started.
 - Added districts (`--district`, Dhanbad) and a district filter. Moved browser data from
   `localStorage` to IndexedDB, which the larger lead list needs.
+- Added a filter panel: state, district, area, category, website, phone, rating, status, with
+  removable chips. Leads now carry a state.

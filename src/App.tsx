@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Menu, Moon, Search, Sun, Upload } from "luci
 import {
   DEFAULT_MESSAGE, EMPTY, WEBSITE, importInto, mergeLeads, removeLead, selectRows, toCsv, toRows,
 } from "./data.js";
+import FilterBar from "./FilterBar";
 import LeadPanel from "./LeadPanel";
 import LeadTable from "./LeadTable";
 import Overview from "./Overview";
@@ -157,11 +158,10 @@ export default function App() {
   const open = all.find((r) => r.id === openId);
   const districts = [...new Set(all.map((r) => r.district))].sort();
   const scope = all.filter((r) => (!filter.category || r.category === filter.category)
+    && (!filter.state || r.state === filter.state)
     && (!filter.district || r.district === filter.district));
-  const areas = [...new Set(scope.map((r) => r.area))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   const current = Math.min(page, pages - 1);
-  const filtered = JSON.stringify(filter) !== JSON.stringify(NO_FILTER);
   const title = filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
 
   const sidebar = (
@@ -229,33 +229,8 @@ export default function App() {
               <Overview scope={scope} filter={filter} apply={apply} />
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
-              {districts.length > 1 && (
-                <select className="control" aria-label="District" value={filter.district}
-                  onChange={(e) => apply({ district: e.target.value, area: "" })}>
-                  <option value="">District: all</option>
-                  {districts.map((d) => <option key={d}>{d}</option>)}
-                </select>
-              )}
-              <select className="control" aria-label="Area" value={filter.area}
-                onChange={(e) => apply({ area: e.target.value })}>
-                <option value="">Area: all</option>
-                {areas.map((a) => <option key={a}>{a}</option>)}
-              </select>
-              <select className="control" aria-label="Website" value={filter.website}
-                onChange={(e) => apply({ website: e.target.value })}>
-                <option value="">Website: all</option>
-                {Object.entries(WEBSITE as Record<string, string>).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-              </select>
-              <select className="control" aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value)}>
-                <option value="best">Sort: best leads</option>
-                <option value="reviews">Sort: most reviews</option>
-                <option value="area">Sort: area</option>
-                <option value="name">Sort: name</option>
-                <option value="followUp">Sort: follow-up date</option>
-              </select>
-              {filtered && <button className="btn" onClick={() => apply(NO_FILTER)}>Clear filters</button>}
-            </div>
+            <FilterBar all={all} filter={filter} apply={apply} sort={sort}
+              onSort={(next) => { setSort(next); setPage(0); }} />
 
             {rows.length === 0 ? (
               <p className="panel p-6 text-sm">No leads match these filters.</p>

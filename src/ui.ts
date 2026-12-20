@@ -17,6 +17,15 @@ export const CATEGORY_LABELS: Record<string, string> = {
   industry: "Industry and suppliers",
 };
 
+/** Sidebar groups for the many categories. A category not listed lands in "Other". */
+export const CATEGORY_GROUPS: [title: string, keys: string[]][] = [
+  ["Education", ["coaching"]],
+  ["Health and wellness", ["clinics", "pharmacy", "fitness", "salon"]],
+  ["Hotels, food and events", ["hotels", "events", "photo", "travel"]],
+  ["Retail and vehicles", ["shops", "vehicles", "homesupply"]],
+  ["Business and property", ["printing", "property", "professionals", "industry"]],
+];
+
 export const STATUS_LABELS: Record<string, string> = {
   new: "New",
   contacted: "Contacted",

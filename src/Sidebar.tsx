@@ -1,11 +1,11 @@
 import type { ChangeEvent } from "react";
 import {
-  Ban, BellRing, CircleCheck, CircleDashed, CircleX, Download, HardDriveDownload, LayoutGrid,
-  PhoneOutgoing, RefreshCw, Star, Upload, type LucideIcon,
+  Ban, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, Download, HardDriveDownload,
+  LayoutGrid, PhoneOutgoing, RefreshCw, Star, Upload, type LucideIcon,
 } from "lucide-react";
 import { STATUSES, isDue } from "./data.js";
 import type { Row } from "./types";
-import { CATEGORY_LABELS, STATUS_LABELS, type Filter } from "./ui";
+import { CATEGORY_GROUPS, CATEGORY_LABELS, STATUS_LABELS, type Filter } from "./ui";
 
 const ICONS: Record<string, LucideIcon> = {
   new: CircleDashed, contacted: PhoneOutgoing, interested: Star,
@@ -14,8 +14,14 @@ const ICONS: Record<string, LucideIcon> = {
 
 type Props = {
   all: Row[];
+  /** Leads in the chosen state, district and category: what the pipeline counts. */
+  scope: Row[];
+  /** Leads in the chosen state and district: what the category counts. */
+  placed: Row[];
   filter: Filter;
   apply: (next: Partial<Filter>) => void;
+  screen: "today" | "leads";
+  onScreen: (screen: "today" | "leads") => void;
   onImport: (e: ChangeEvent<HTMLInputElement>) => void;
   onExport: () => void;
   onBackup: () => void;
@@ -23,9 +29,17 @@ type Props = {
   canExport: boolean;
 };
 
-export default function Sidebar({ all, filter, apply, onImport, onExport, onBackup, onReload, canExport }: Props) {
-  const scope = filter.category ? all.filter((r) => r.category === filter.category) : all;
-  const categories = [...new Set(all.map((r) => r.category))].sort();
+export default function Sidebar({ all, scope, placed, filter, apply, screen, onScreen, onImport, onExport, onBackup, onReload, canExport }: Props) {
+  const leads = screen === "leads";
+  const go = (next: Partial<Filter>) => { onScreen("leads"); apply(next); };
+  const counts = new Map<string, number>();
+  for (const r of placed) counts.set(r.category, (counts.get(r.category) ?? 0) + 1);
+
+  const known = new Set(CATEGORY_GROUPS.flatMap(([, keys]) => keys));
+  const other = [...counts.keys()].filter((c) => !known.has(c));
+  const groups = [...CATEGORY_GROUPS, ...(other.length ? [["Other", other] as [string, string[]]] : [])]
+    .map(([title, keys]) => ({ title, keys: keys.filter((k) => counts.has(k)).sort((a, b) => (CATEGORY_LABELS[a] ?? a).localeCompare(CATEGORY_LABELS[b] ?? b)) }))
+    .filter((g) => g.keys.length > 0);
 
   const item = (label: string, count: number, active: boolean, onClick: () => void, Icon?: LucideIcon) => (
     <button key={label} className="side-item" aria-pressed={active} onClick={onClick}>
@@ -42,22 +56,38 @@ export default function Sidebar({ all, filter, apply, onImport, onExport, onBack
         <p className="text-sm text-side-muted">Website sales tracker</p>
       </div>
 
+      <div className="grid gap-1">
+        {item("Today", all.filter((r) => isDue(r)).length, screen === "today", () => onScreen("today"), CalendarCheck)}
+      </div>
+
       <nav aria-label="Pipeline" className="grid gap-1">
         <h2 className="side-heading">Pipeline</h2>
-        {item("All leads", scope.length, !filter.status && !filter.due,
-          () => apply({ status: "", due: false }), LayoutGrid)}
+        {item("All leads", scope.length, leads && !filter.status && !filter.due,
+          () => go({ status: "", due: false }), LayoutGrid)}
         {STATUSES.map((s: string) => item(STATUS_LABELS[s], scope.filter((r) => r.status === s).length,
-          filter.status === s, () => apply({ status: s, due: false }), ICONS[s]))}
-        {item("Follow-ups due", scope.filter((r) => isDue(r)).length, filter.due,
-          () => apply({ status: "", due: true }), BellRing)}
+          leads && filter.status === s, () => go({ status: s, due: false }), ICONS[s]))}
+        {item("Follow-ups due", scope.filter((r) => isDue(r)).length, leads && filter.due,
+          () => go({ status: "", due: true }), BellRing)}
       </nav>
 
-      {categories.length > 0 && (
+      {groups.length > 0 && (
         <nav aria-label="Category" className="grid gap-1">
           <h2 className="side-heading">Category</h2>
-          {item("All categories", all.length, !filter.category, () => apply({ category: "", area: "" }))}
-          {categories.map((c) => item(CATEGORY_LABELS[c] ?? c, all.filter((r) => r.category === c).length,
-            filter.category === c, () => apply({ category: c, area: "" })))}
+          {item("All categories", placed.length, leads && !filter.category, () => go({ category: "", area: "" }))}
+          {groups.map((g) => (
+            // Open by default only for the group holding the chosen category.
+            <details key={g.title + filter.category} open={g.keys.includes(filter.category)} className="group">
+              <summary className="side-item list-none [&::-webkit-details-marker]:hidden">
+                <ChevronDown size={16} aria-hidden className="-rotate-90 transition-transform group-open:rotate-0" />
+                <span className="truncate">{g.title}</span>
+                <span className="ml-auto tabular-nums text-side-muted">{g.keys.reduce((n, k) => n + (counts.get(k) ?? 0), 0)}</span>
+              </summary>
+              <div className="grid gap-1 pl-4">
+                {g.keys.map((c) => item(CATEGORY_LABELS[c] ?? c, counts.get(c) ?? 0,
+                  leads && filter.category === c, () => go({ category: c, area: "" })))}
+              </div>
+            </details>
+          ))}
         </nav>
       )}
 

@@ -96,7 +96,7 @@ export function selectRows(rows, { search = "", category = "", state = "", distr
       (!phone || (phone === "none" ? !r.phone : Boolean(r[phone]))) &&
       (!rating || (r.rating ?? 0) >= Number(rating)) &&
       (!area || r.area === area) &&
-      (!website || r.websiteStatus === website) &&
+      (!website || (website === "gap" ? r.websiteStatus !== "website" : r.websiteStatus === website)) &&
       (!status || r.status === status) &&
       (!due || isDue(r)))
     .sort(SORTS[sort] ?? SORTS.best);

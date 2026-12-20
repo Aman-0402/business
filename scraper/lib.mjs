@@ -78,6 +78,29 @@ export function inDhanbad(address) {
   return pin ? /^82[68]/.test(pin) : /dhanbad/i.test(text);
 }
 
+/** First locality named in the address, or "Other". */
+const localityIn = (list) => (address) => {
+  const text = String(address ?? "").toLowerCase();
+  return list.find((l) => text.includes(l.toLowerCase())) ?? "Other";
+};
+
+export const bhiwadiAreaOf = localityIn(["Chopanki", "Khushkhera", "Tapukara", "RIICO", "Alwar Bypass"]);
+export const alwarAreaOf = localityIn([
+  "Hope Circus", "Company Bagh", "Moti Doongri", "Shivaji Park", "Bhagat Singh Circle", "Manu Marg", "Scheme",
+]);
+
+export function inBhiwadi(address) {
+  return /bhiwadi|\b301019\b/i.test(String(address ?? ""));
+}
+
+/** Alwar city and nearby. Bhiwadi is in the same old district but listed on its own. */
+export function inAlwar(address) {
+  const text = String(address ?? "");
+  if (inBhiwadi(text)) return false;
+  const pin = text.match(/\b3\d{5}\b/)?.[0];
+  return pin ? /^3010[0-3]\d$/.test(pin) : /alwar/i.test(text);
+}
+
 export const DISTRICTS = {
   bokaro: {
     name: "Bokaro", state: "Jharkhand", city: "Bokaro Steel City", areas: ["Bokaro Steel City", "Chas Bokaro"],
@@ -86,6 +109,14 @@ export const DISTRICTS = {
   dhanbad: {
     name: "Dhanbad", state: "Jharkhand", city: "Dhanbad", areas: ["Dhanbad", "Jharia Dhanbad", "Katras Dhanbad", "Sindri Dhanbad"],
     has: inDhanbad, areaOf: dhanbadAreaOf,
+  },
+  bhiwadi: {
+    name: "Bhiwadi", state: "Rajasthan", city: "Bhiwadi", areas: ["Bhiwadi", "Chopanki Bhiwadi", "Khushkhera Bhiwadi"],
+    has: inBhiwadi, areaOf: bhiwadiAreaOf,
+  },
+  alwar: {
+    name: "Alwar", state: "Rajasthan", city: "Alwar", areas: ["Alwar", "Alwar city"],
+    has: inAlwar, areaOf: alwarAreaOf,
   },
 };
 

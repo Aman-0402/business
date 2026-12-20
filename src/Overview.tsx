@@ -1,4 +1,4 @@
-import { Building2, GlobeLock, MessagesSquare, Trophy, type LucideIcon } from "lucide-react";
+import { BellRing, Building2, GlobeLock, Trophy, type LucideIcon } from "lucide-react";
 import { WEBSITE, isDue } from "./data.js";
 import type { Row } from "./types";
 import type { Filter } from "./ui";
@@ -6,49 +6,67 @@ import type { Filter } from "./ui";
 /** One hue, dark to light: the darker the segment, the bigger the opportunity. */
 const FILL: Record<string, string> = { none: "bg-accent", social: "bg-accent/55", website: "bg-muted/30" };
 
-type Props = { scope: Row[]; filter: Filter; apply: (next: Partial<Filter>) => void };
+type Props = {
+  /** Leads matching every filter. */
+  view: Row[];
+  /** The same, ignoring the website filter, so every website choice keeps its count. */
+  forWebsite: Row[];
+  /** The same, ignoring the area filter. */
+  forArea: Row[];
+  filter: Filter;
+  apply: (next: Partial<Filter>) => void;
+};
 
 const percent = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
 
-export default function Overview({ scope, filter, apply }: Props) {
-  const count = (status: string) => scope.filter((r) => r.status === status).length;
+export default function Overview({ view, forWebsite, forArea, filter, apply }: Props) {
+  const noSite = view.filter((r) => r.websiteStatus !== "website");
+  const gapRows = forWebsite.filter((r) => r.websiteStatus !== "website");
   const split = Object.entries(WEBSITE as Record<string, string>).map(([key, label]) => ({
-    key, label, n: scope.filter((r) => r.websiteStatus === key).length,
+    key, label, n: forWebsite.filter((r) => r.websiteStatus === key).length,
   }));
-  const noSite = scope.filter((r) => r.websiteStatus !== "website");
-  const areas = Object.entries(noSite.reduce<Record<string, number>>(
+  const areas = Object.entries(forArea.filter((r) => r.websiteStatus !== "website").reduce<Record<string, number>>(
     (acc, r) => ({ ...acc, [r.area]: (acc[r.area] ?? 0) + 1 }), {},
   )).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const count = (status: string) => view.filter((r) => r.status === status).length;
+  const due = view.filter((r) => isDue(r)).length;
 
-  const stats: [string, number, string, LucideIcon][] = [
-    ["Businesses", scope.length, "in this view", Building2],
-    ["Without own website", noSite.length, "your best leads", GlobeLock],
-    ["In conversation", count("contacted") + count("interested"), `${count("interested")} interested`, MessagesSquare],
-    ["Won", count("won"), `${scope.filter((r) => isDue(r)).length} follow-ups due`, Trophy],
+  const stats: { label: string; value: number; hint: string; Icon: LucideIcon; on: boolean; click: () => void }[] = [
+    { label: "Businesses", value: view.length, hint: "match your filters", Icon: Building2,
+      on: !filter.status && !filter.due, click: () => apply({ status: "", due: false }) },
+    { label: "Without own website", value: noSite.length, hint: `${percent(noSite.length, view.length)}% of this view`, Icon: GlobeLock,
+      on: filter.website === "gap", click: () => apply({ website: filter.website === "gap" ? "" : "gap" }) },
+    { label: "Follow-ups due", value: due, hint: `${count("interested")} interested`, Icon: BellRing,
+      on: filter.due, click: () => apply({ due: !filter.due, status: "" }) },
+    { label: "Won", value: count("won"), hint: `${count("contacted")} contacted`, Icon: Trophy,
+      on: filter.status === "won", click: () => apply({ status: filter.status === "won" ? "" : "won", due: false }) },
   ];
 
   return (
     <div className="grid gap-4">
-      <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {stats.map(([label, value, hint, Icon]) => (
-          <div key={label} className="panel flex items-start justify-between gap-3 p-4">
-            <div>
-              <dt className="text-sm text-muted">{label}</dt>
-              <dd className="mt-1 text-3xl font-semibold">{value}</dd>
-              <dd className="text-sm text-muted">{hint}</dd>
-            </div>
-            <span className="hidden size-10 place-items-center rounded-lg bg-accent/12 text-accent sm:grid" aria-hidden>
-              <Icon size={20} />
-            </span>
-          </div>
+      <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {stats.map((s) => (
+          <li key={s.label}>
+            <button aria-pressed={s.on} onClick={s.click}
+              className="panel flex h-full w-full cursor-pointer items-start justify-between gap-3 p-4 text-left hover:border-accent aria-pressed:border-accent">
+              <span>
+                <span className="block text-sm text-muted">{s.label}</span>
+                <span className="mt-1 block text-3xl font-semibold tabular-nums">{s.value}</span>
+                <span className="block text-sm text-muted">{s.hint}</span>
+              </span>
+              <span className="hidden size-10 place-items-center rounded-lg bg-accent/12 text-accent sm:grid" aria-hidden>
+                <s.Icon size={20} />
+              </span>
+            </button>
+          </li>
         ))}
-      </dl>
+      </ul>
 
       <div className="grid gap-4 xl:grid-cols-[3fr_2fr]">
         <section className="panel flex flex-col p-5">
           <h2 className="font-semibold">Website gap</h2>
           <p className="mt-2 flex items-baseline gap-2">
-            <span className="text-4xl font-semibold">{percent(noSite.length, scope.length)}%</span>
+            <span className="text-4xl font-semibold">{percent(gapRows.length, forWebsite.length)}%</span>
             <span className="text-sm text-muted">have no website of their own</span>
           </p>
           <div className="my-4 flex h-3 gap-0.5 overflow-hidden rounded-sm" aria-hidden>

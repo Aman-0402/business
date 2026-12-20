@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addReviews, areaOf, dhanbadAreaOf, inDhanbad, inBokaro, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
+import { addReviews, alwarAreaOf, areaOf, dhanbadAreaOf, inAlwar, inBhiwadi, inDhanbad, inBokaro, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
 import { importInto, mergeLeads, removeLead, selectRows, toCsv, toRows, whatsappUrl } from "../src/data.js";
 
 test("toMobile keeps mobiles and drops landlines", () => {
@@ -98,4 +98,13 @@ test("Dhanbad addresses are told apart by pincode", () => {
   assert.equal(inDhanbad("Dhanbad Road, Chas 827013"), false);
   assert.equal(dhanbadAreaOf("Main Road, Jharia"), "Jharia");
   assert.equal(dhanbadAreaOf("Somewhere"), "Other");
+});
+
+test("Rajasthan addresses: Bhiwadi is kept apart from Alwar", () => {
+  assert.equal(inBhiwadi("Chopanki, Bhiwadi, Rajasthan 301019"), true);
+  assert.equal(inAlwar("Chopanki, Bhiwadi, Rajasthan 301019"), false);
+  assert.equal(inAlwar("Hope Circus, Alwar, Rajasthan 301001"), true);
+  assert.equal(inAlwar("Near Station, Rajasthan 301001"), true);
+  assert.equal(inAlwar("Jaipur, Rajasthan 302001"), false);
+  assert.equal(alwarAreaOf("Hope Circus, Alwar"), "Hope Circus");
 });

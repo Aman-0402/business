@@ -147,3 +147,8 @@ another project's file layout. Do not follow their paths here.
   `localStorage` to IndexedDB, which the larger lead list needs.
 - Added a filter panel: state, district, area, category, website, phone, rating, status, with
   removable chips. Leads now carry a state.
+- UI: summary and charts follow every filter and the cards filter when clicked. New Today
+  screen (follow-ups due, next 20 leads to call). Categories grouped and collapsible in the sidebar.
+- Owner asked for Rajasthan: Bhiwadi and Alwar added as two districts (`--district bhiwadi|alwar`).
+  Assumed separate districts and the same categories as Bokaro. Area names for them are a short
+  guess list, so most leads show area "Other" until the list is improved.

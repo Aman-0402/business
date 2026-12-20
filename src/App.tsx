@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { ChevronLeft, ChevronRight, Menu, Moon, Search, Sun, Upload } from "lucide-react";
 import {
   DEFAULT_MESSAGE, EMPTY, WEBSITE, importInto, mergeLeads, removeLead, selectRows, toCsv, toRows,
@@ -8,6 +8,7 @@ import LeadPanel from "./LeadPanel";
 import LeadTable from "./LeadTable";
 import Overview from "./Overview";
 import Sidebar from "./Sidebar";
+import TodayView from "./TodayView";
 import { readStore, writeStore } from "./storage.js";
 import type { Crm, Row, Store } from "./types";
 import { CATEGORY_LABELS, NO_FILTER, STATUS_LABELS, type Filter } from "./ui";
@@ -44,6 +45,7 @@ export default function App() {
   const [message, setMessage] = useState(() => localStorage.getItem(MESSAGE_KEY) ?? DEFAULT_MESSAGE);
   const [filter, setFilter] = useState(NO_FILTER);
   const [sort, setSort] = useState("best");
+  const [screen, setScreen] = useState<"today" | "leads">("leads");
   const [page, setPage] = useState(0);
   const drawer = useRef<HTMLDialogElement>(null);
   const [summary, setSummary] = useState(false);
@@ -153,19 +155,24 @@ export default function App() {
     drawer.current?.close();
   };
 
-  const all = toRows(store) as Row[];
-  const rows = selectRows(all, filter, sort) as Row[];
+  const all = useMemo(() => toRows(store) as Row[], [store]);
+  const rows = useMemo(() => selectRows(all, filter, sort) as Row[], [all, filter, sort]);
+  // The same filters minus one, so the summary can still show that one's other choices.
+  const forWebsite = useMemo(() => selectRows(all, { ...filter, website: "" }) as Row[], [all, filter]);
+  const forArea = useMemo(() => selectRows(all, { ...filter, area: "" }) as Row[], [all, filter]);
   const open = all.find((r) => r.id === openId);
   const districts = [...new Set(all.map((r) => r.district))].sort();
-  const scope = all.filter((r) => (!filter.category || r.category === filter.category)
-    && (!filter.state || r.state === filter.state)
+  const placed = all.filter((r) => (!filter.state || r.state === filter.state)
     && (!filter.district || r.district === filter.district));
+  const scope = placed.filter((r) => !filter.category || r.category === filter.category);
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   const current = Math.min(page, pages - 1);
-  const title = filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
+  const today = screen === "today";
+  const title = today ? "Today" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
 
   const sidebar = (
-    <Sidebar all={all} filter={filter} apply={apply} canExport={rows.length > 0}
+    <Sidebar all={all} scope={scope} placed={placed} filter={filter} apply={apply} canExport={rows.length > 0}
+      screen={screen} onScreen={(next) => { setScreen(next); drawer.current?.close(); }}
       onImport={importFile}
       onExport={() => { download("leads.csv", "\uFEFF" + toCsv(rows), "text/csv"); drawer.current?.close(); }}
       onBackup={() => { download("leads-backup.json", JSON.stringify(store), "application/json"); drawer.current?.close(); }}
@@ -189,14 +196,14 @@ export default function App() {
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold leading-tight">{title}</h1>
             <p className="hidden text-sm text-muted sm:block">
-              {filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, {filter.district || districts.join(" and ") || "Bokaro"}
+              {today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
             </p>
           </div>
           <label className="control order-last flex w-full items-center gap-2 focus-within:border-accent sm:order-none sm:w-80">
             <Search size={16} className="text-muted" aria-hidden />
             <input className="w-full bg-transparent outline-none" type="search" aria-label="Search"
               placeholder="Search name, phone, notes" value={filter.search}
-              onChange={(e) => apply({ search: e.target.value })} />
+              onChange={(e) => { setScreen("leads"); apply({ search: e.target.value }); }} />
           </label>
           <button className="btn size-11 px-0 pointer-fine:size-9" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
@@ -219,14 +226,16 @@ export default function App() {
               <input type="file" accept=".json" className="sr-only" onChange={importFile} />
             </label>
           </section>
+        ) : today ? (
+          <TodayView all={all} message={message} onOpen={setOpenId} onChange={change} />
         ) : (
           <>
             <button className="btn justify-between lg:hidden" aria-expanded={summary} onClick={() => setSummary(!summary)}>
-              <span>{scope.filter((r) => r.websiteStatus !== "website").length} of {scope.length} have no website</span>
+              <span>{rows.filter((r) => r.websiteStatus !== "website").length} of {rows.length} have no website</span>
               <span className="text-accent">{summary ? "Hide summary" : "Summary"}</span>
             </button>
             <div className={summary ? "" : "hidden lg:block"}>
-              <Overview scope={scope} filter={filter} apply={apply} />
+              <Overview view={rows} forWebsite={forWebsite} forArea={forArea} filter={filter} apply={apply} />
             </div>
 
             <FilterBar all={all} filter={filter} apply={apply} sort={sort}

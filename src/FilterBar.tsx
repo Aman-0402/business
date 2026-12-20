@@ -35,7 +35,7 @@ export default function FilterBar({ all, filter, apply, sort, onSort }: Props) {
     { key: "district", label: "District", options: counted(inState, "district"), reset: { area: "" } },
     { key: "area", label: "Area", options: counted(inDistrict, "area") },
     { key: "category", label: "Category", options: counted(inDistrict, "category", categoryLabel) },
-    { key: "website", label: "Website", options: Object.entries(WEBSITE as Record<string, string>) },
+    { key: "website", label: "Website", options: [["gap", "No own website"], ...Object.entries(WEBSITE as Record<string, string>)] },
     { key: "phone", label: "Phone", options: Object.entries(PHONE_LABELS) },
     { key: "rating", label: "Rating", options: Object.entries(RATING_LABELS) },
     { key: "status", label: "Status", options: (STATUSES as string[]).map((s) => [s, STATUS_LABELS[s]]) },

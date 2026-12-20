@@ -14,7 +14,7 @@ who builds websites for businesses.
 
 | Topic | Decision |
 |---|---|
-| Categories | Coaching and schools; clinics and hospitals; hotels and events; shops and showrooms |
+| Categories | Coaching and schools; clinics and hospitals; hotels and events; shops and showrooms. Added 2026-12-21: printing, event services, photo and video, travel, salon and spa, gym, vehicles, pharmacy, property, home supplies, professional services, industry (keys in `scraper/lib.mjs`) |
 | Source | Scraping Google Maps or Justdial |
 | Output | Small web dashboard |
 | Outreach | In-person visit, phone, WhatsApp, email |
@@ -50,7 +50,7 @@ backend, lead data kept in the browser.
 
 ## Commands
 
-- `npm run scrape -- coaching|clinics|hotels|shops [--near "Sector 4"] [--limit N] [--headed]`
+- `npm run scrape -- <category>... [--near "Sector 4"] [--limit N] [--headed]`
 - `npm run dev` (always http://localhost:5180)
 - `npm run reviews -- <results.jsonl>`: add review counts from a gosom/google-maps-scraper
   `-json` run (kept outside the repository, telemetry off with `DISABLE_TELEMETRY=1`).
@@ -138,3 +138,8 @@ another project's file layout. Do not follow their paths here.
   All three demos still need the developer name and WhatsApp number.
 - Hotel and marriage hall demo is in `Aman-0402/AanganUtsav`, live at
   https://aman-0402.github.io/AanganUtsav/. Shop demo is the one category left.
+
+### 2026-12-21
+
+- Owner picked 12 more lead categories and Dhanbad as the next district. Added the categories;
+  the scraper now takes several in one run. Bokaro scrape of the new ones started.

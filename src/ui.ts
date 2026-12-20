@@ -3,6 +3,18 @@ export const CATEGORY_LABELS: Record<string, string> = {
   clinics: "Clinics and hospitals",
   hotels: "Hotels and events",
   shops: "Shops and showrooms",
+  printing: "Printing and signage",
+  events: "Event services",
+  photo: "Photo and video",
+  travel: "Travel and transport",
+  salon: "Salon and spa",
+  fitness: "Gym and fitness",
+  vehicles: "Vehicles",
+  pharmacy: "Pharmacy, optical and pets",
+  property: "Property and interiors",
+  homesupply: "Home supplies",
+  professionals: "Professional services",
+  industry: "Industry and suppliers",
 };
 
 export const STATUS_LABELS: Record<string, string> = {

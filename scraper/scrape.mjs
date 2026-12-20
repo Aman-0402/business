@@ -1,5 +1,5 @@
 // Scrapes Google Maps listings into data/leads.json.
-// Usage: npm run scrape -- coaching [--near "Sector 4"] [--limit 20] [--headed]
+// Usage: npm run scrape -- coaching [more categories] [--near "Sector 4"] [--limit 20] [--headed]
 import { mkdirSync, readFileSync, renameSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -10,11 +10,10 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: { limit: { type: "string" }, near: { type: "string" }, headed: { type: "boolean" } },
 });
-const category = positionals[0];
 const limit = values.limit ? Number(values.limit) : Infinity;
 const areas = values.near ? [`${values.near}, Bokaro Steel City`] : AREAS;
-if (!Object.hasOwn(CATEGORIES, category ?? "") || !(limit > 0)) {
-  console.error(`Usage: npm run scrape -- <${Object.keys(CATEGORIES).join("|")}> [--near "Sector 4"] [--limit N] [--headed]`);
+if (!positionals.length || !positionals.every((c) => Object.hasOwn(CATEGORIES, c)) || !(limit > 0)) {
+  console.error(`Usage: npm run scrape -- <${Object.keys(CATEGORIES).join("|")}>... [--near "Sector 4"] [--limit N] [--headed]`);
   process.exit(1);
 }
 
@@ -86,7 +85,8 @@ let added = 0;
 try {
   const page = await browser.newPage({ locale: "en-IN" });
   const seen = new Set();
-  for (const term of CATEGORIES[category]) {
+  const terms = positionals.flatMap((category) => CATEGORIES[category].map((term) => ({ category, term })));
+  for (const { category, term } of terms) {
     for (const area of areas) {
       if (added >= limit) break;
       const query = `${term} in ${area}, Jharkhand`;

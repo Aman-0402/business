@@ -5,6 +5,18 @@ export const CATEGORIES = {
   clinics: ["clinic", "hospital", "dentist", "diagnostic centre"],
   hotels: ["hotel", "restaurant", "marriage hall", "caterers"],
   shops: ["furniture showroom", "electronics shop", "jewellery shop", "clothing store"],
+  printing: ["digital printing", "printing press", "flex banner printing", "sign board maker"],
+  events: ["event management company", "tent house", "DJ and sound service", "wedding decorator"],
+  photo: ["photo studio", "wedding photographer", "videographer"],
+  travel: ["travel agency", "tour operator", "car rental", "packers and movers"],
+  salon: ["salon", "beauty parlour", "spa", "bridal makeup"],
+  fitness: ["gym", "yoga classes", "dance classes", "sports academy"],
+  vehicles: ["car dealer", "bike showroom", "vehicle service centre", "driving school"],
+  pharmacy: ["medical store", "optician", "pet clinic"],
+  property: ["real estate agent", "builders and developers", "architect", "interior designer"],
+  homesupply: ["hardware shop", "building material supplier", "paint shop", "tiles showroom", "electrical shop"],
+  professionals: ["chartered accountant", "tax consultant", "lawyer", "insurance agent"],
+  industry: ["manufacturer", "fabrication workshop", "wholesaler", "security agency"],
 };
 
 export const AREAS = ["Bokaro Steel City", "Chas Bokaro"];

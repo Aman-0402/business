@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addReviews, areaOf, inBokaro, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
+import { addReviews, areaOf, dhanbadAreaOf, inDhanbad, inBokaro, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
 import { importInto, mergeLeads, removeLead, selectRows, toCsv, toRows, whatsappUrl } from "../src/data.js";
 
 test("toMobile keeps mobiles and drops landlines", () => {
@@ -90,4 +90,12 @@ test("a typed review count wins over the scraped one", () => {
   const store = mergeLeads({ leads: {}, crm: { a: { reviewCount: "50" } } },
     [{ id: "a", name: "A", reviews: 12 }, { id: "b", name: "B", reviews: 9 }]);
   assert.deepEqual(toRows(store).map((r) => r.reviewCount), ["50", "9"]);
+});
+
+test("Dhanbad addresses are told apart by pincode", () => {
+  assert.equal(inDhanbad("Bank More, Dhanbad 826001"), true);
+  assert.equal(inDhanbad("Jharia, Jharkhand 828111"), true);
+  assert.equal(inDhanbad("Dhanbad Road, Chas 827013"), false);
+  assert.equal(dhanbadAreaOf("Main Road, Jharia"), "Jharia");
+  assert.equal(dhanbadAreaOf("Somewhere"), "Other");
 });

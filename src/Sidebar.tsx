@@ -38,7 +38,7 @@ export default function Sidebar({ all, filter, apply, onImport, onExport, onBack
   return (
     <div className="flex min-h-full flex-col gap-6 p-4">
       <div className="px-2">
-        <p className="text-lg font-semibold">Bokaro Leads</p>
+        <p className="text-lg font-semibold">Business Leads</p>
         <p className="text-sm text-side-muted">Website sales tracker</p>
       </div>
 

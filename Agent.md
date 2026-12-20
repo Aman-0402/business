@@ -31,8 +31,8 @@ backend, lead data kept in the browser.
 - `scraper/scrape.mjs`: Playwright with installed Chrome, signed out, writes `data/leads.json`.
   Businesses already in that file are not opened again, so a stopped run resumes quickly and
   saved details do not refresh. To refresh, move the file aside and scrape again.
-- `src/`: React dashboard. Loads that file into `localStorage`, rechecking it every
-  10 seconds on the local dashboard. Open tabs stay in step. Status and notes live only in
+- `src/`: React dashboard. Loads that file into IndexedDB, rechecking it every
+  30 seconds on the local dashboard. Open tabs stay in step. Status and notes live only in
   the browser, so use the Backup button regularly. Keep the same address (port) each time.
 - Live at https://aman-0402.github.io/business/ (GitHub Pages, deployed by
   `.github/workflows/pages.yml` on each push to `main`). The live site holds no data: use
@@ -50,7 +50,7 @@ backend, lead data kept in the browser.
 
 ## Commands
 
-- `npm run scrape -- <category>... [--near "Sector 4"] [--limit N] [--headed]`
+- `npm run scrape -- <category>... [--district dhanbad] [--near "Sector 4"] [--limit N] [--headed]`
 - `npm run dev` (always http://localhost:5180)
 - `npm run reviews -- <results.jsonl>`: add review counts from a gosom/google-maps-scraper
   `-json` run (kept outside the repository, telemetry off with `DISABLE_TELEMETRY=1`).
@@ -143,3 +143,5 @@ another project's file layout. Do not follow their paths here.
 
 - Owner picked 12 more lead categories and Dhanbad as the next district. Added the categories;
   the scraper now takes several in one run. Bokaro scrape of the new ones started.
+- Added districts (`--district`, Dhanbad) and a district filter. Moved browser data from
+  `localStorage` to IndexedDB, which the larger lead list needs.

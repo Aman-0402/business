@@ -19,8 +19,6 @@ export const CATEGORIES = {
   industry: ["manufacturer", "fabrication workshop", "wholesaler", "security agency"],
 };
 
-export const AREAS = ["Bokaro Steel City", "Chas Bokaro"];
-
 /** 10-digit Indian mobile number, or "" for landlines and anything else. */
 export function toMobile(phone) {
   let digits = String(phone ?? "").replace(/\D/g, "");
@@ -62,6 +60,34 @@ export function areaOf(address) {
 export function inBokaro(address) {
   return /bokaro|\bchas\b|\b827\d{3}\b/i.test(String(address ?? ""));
 }
+
+const DHANBAD_LOCALITIES = [
+  "Bank More", "Hirapur", "Saraidhela", "Jharia", "Katras", "Sindri", "Govindpur", "Baghmara",
+  "Nirsa", "Barwadda", "Bartand", "Steel Gate", "Kenduadih",
+];
+
+export function dhanbadAreaOf(address) {
+  const text = String(address ?? "").toLowerCase();
+  return DHANBAD_LOCALITIES.find((l) => text.includes(l.toLowerCase())) ?? "Other";
+}
+
+/** The pincode decides when there is one, since road names often mention the next town. */
+export function inDhanbad(address) {
+  const text = String(address ?? "");
+  const pin = text.match(/\b8\d{5}\b/)?.[0];
+  return pin ? /^82[68]/.test(pin) : /dhanbad/i.test(text);
+}
+
+export const DISTRICTS = {
+  bokaro: {
+    name: "Bokaro", city: "Bokaro Steel City", areas: ["Bokaro Steel City", "Chas Bokaro"],
+    has: inBokaro, areaOf,
+  },
+  dhanbad: {
+    name: "Dhanbad", city: "Dhanbad", areas: ["Dhanbad", "Jharia Dhanbad", "Katras Dhanbad", "Sindri Dhanbad"],
+    has: inDhanbad, areaOf: dhanbadAreaOf,
+  },
+};
 
 /** Stable id from a Google Maps place URL. */
 export function placeId(url) {

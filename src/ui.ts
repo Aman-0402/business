@@ -27,7 +27,7 @@ export const STATUS_LABELS: Record<string, string> = {
 };
 
 export type Filter = {
-  search: string; category: string; area: string; website: string; status: string; due: boolean;
+  search: string; category: string; district: string; area: string; website: string; status: string; due: boolean;
 };
 
-export const NO_FILTER: Filter = { search: "", category: "", area: "", website: "", status: "", due: false };
+export const NO_FILTER: Filter = { search: "", category: "", district: "", area: "", website: "", status: "", due: false };

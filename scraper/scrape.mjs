@@ -1,19 +1,24 @@
 // Scrapes Google Maps listings into data/leads.json.
-// Usage: npm run scrape -- coaching [more categories] [--near "Sector 4"] [--limit 20] [--headed]
+// Usage: npm run scrape -- coaching [more categories] [--district dhanbad] [--near "Sector 4"] [--limit 20] [--headed]
 import { mkdirSync, readFileSync, renameSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
-import { AREAS, CATEGORIES, areaOf, inBokaro, placeId, toMobile, websiteStatus } from "./lib.mjs";
+import { CATEGORIES, DISTRICTS, placeId, toMobile, websiteStatus } from "./lib.mjs";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { limit: { type: "string" }, near: { type: "string" }, headed: { type: "boolean" } },
+  options: { limit: { type: "string" }, near: { type: "string" }, district: { type: "string", default: "bokaro" }, headed: { type: "boolean" } },
 });
 const limit = values.limit ? Number(values.limit) : Infinity;
-const areas = values.near ? [`${values.near}, Bokaro Steel City`] : AREAS;
+if (!Object.hasOwn(DISTRICTS, values.district)) {
+  console.error(`Unknown district. Use one of: ${Object.keys(DISTRICTS).join(", ")}`);
+  process.exit(1);
+}
+const district = DISTRICTS[values.district];
+const areas = values.near ? [`${values.near}, ${district.city}`] : district.areas;
 if (!positionals.length || !positionals.every((c) => Object.hasOwn(CATEGORIES, c)) || !(limit > 0)) {
-  console.error(`Usage: npm run scrape -- <${Object.keys(CATEGORIES).join("|")}>... [--near "Sector 4"] [--limit N] [--headed]`);
+  console.error(`Usage: npm run scrape -- <${Object.keys(CATEGORIES).join("|")}>... [--district ${Object.keys(DISTRICTS).join("|")}] [--near "Sector 4"] [--limit N] [--headed]`);
   process.exit(1);
 }
 
@@ -109,12 +114,13 @@ try {
         await pause();
         try {
           const place = await readPlace(page, url);
-          if (!place.name || !inBokaro(place.address)) continue;
+          if (!place.name || !district.has(place.address)) continue;
           leads.set(id, {
             id,
             ...place,
             category,
-            area: areaOf(place.address),
+            district: district.name,
+            area: district.areaOf(place.address),
             mobile: toMobile(place.phone),
             websiteStatus: websiteStatus(place.website),
             sourceUrl: url,

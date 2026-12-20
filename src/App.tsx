@@ -7,6 +7,7 @@ import LeadPanel from "./LeadPanel";
 import LeadTable from "./LeadTable";
 import Overview from "./Overview";
 import Sidebar from "./Sidebar";
+import { readStore, writeStore } from "./storage.js";
 import type { Crm, Row, Store } from "./types";
 import { CATEGORY_LABELS, NO_FILTER, STATUS_LABELS, type Filter } from "./ui";
 
@@ -14,9 +15,12 @@ const KEY = "bokaro-leads";
 const MESSAGE_KEY = "bokaro-leads-message";
 const PAGE = 25;
 
-function load(): Store {
+/** Where leads were kept before IndexedDB. */
+function loadOld(): Store {
   try {
-    return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+    const old = localStorage.getItem(KEY);
+    // EMPTY itself, so that nothing is written when there is nothing to move.
+    return old ? { ...EMPTY, ...JSON.parse(old) } : EMPTY;
   } catch {
     return EMPTY;
   }
@@ -31,7 +35,11 @@ function download(name: string, text: string, type: string) {
 }
 
 export default function App() {
-  const [store, setStore] = useState<Store>(load);
+  const [store, setStore] = useState<Store>(EMPTY);
+  const [ready, setReady] = useState(false);
+  // What is already on disk, so it is not written back and tabs do not echo each other.
+  const saved = useRef<Store>(EMPTY);
+  const tabs = useRef<BroadcastChannel | null>(null);
   const [message, setMessage] = useState(() => localStorage.getItem(MESSAGE_KEY) ?? DEFAULT_MESSAGE);
   const [filter, setFilter] = useState(NO_FILTER);
   const [sort, setSort] = useState("best");
@@ -51,13 +59,34 @@ export default function App() {
   const [notice, setNotice] = useState({ text: "", bad: false });
 
   useEffect(() => {
+    readStore()
+      .then((found) => {
+        if (found) saved.current = found as Store;
+        setStore((found as Store | undefined) ?? loadOld());
+        setReady(true);
+      })
+      // Not marked ready: saving now could overwrite leads that could not be read.
+      .catch(() => setNotice({ text: "Browser storage could not be opened. Reload the page.", bad: true }));
+  }, []);
+
+  useEffect(() => {
+    if (!ready || store === saved.current) return;
+    saved.current = store;
+    writeStore(store)
+      .then(() => {
+        localStorage.removeItem(KEY);
+        tabs.current?.postMessage("saved");
+      })
+      .catch(() => setNotice({ text: "Browser storage is full. Download a backup now.", bad: true }));
+  }, [store, ready]);
+
+  useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(store));
       localStorage.setItem(MESSAGE_KEY, message);
     } catch {
-      setNotice({ text: "Browser storage is full. Download a backup now.", bad: true });
+      // Storage full: the message just resets next visit.
     }
-  }, [store, message]);
+  }, [message]);
 
   const lastFile = useRef("");
   async function sync(force = false) {
@@ -76,20 +105,28 @@ export default function App() {
   // data/leads.json is only served by the local dev server, never by the live site.
   // Picks up new leads while the scraper is still running.
   useEffect(() => {
-    if (!import.meta.env.DEV) return;
+    if (!import.meta.env.DEV || !ready) return;
     void sync();
-    const timer = setInterval(() => void sync(), 10_000);
+    const timer = setInterval(() => void sync(), 30_000);
     return () => clearInterval(timer);
-  }, []);
+  }, [ready]);
 
   // Keeps a second tab from overwriting changes made in this one, and the reverse.
   useEffect(() => {
+    const channel = new BroadcastChannel(KEY);
+    tabs.current = channel;
+    channel.onmessage = () => void readStore().then((found) => {
+      saved.current = found as Store;
+      setStore(found as Store);
+    });
     const onStorage = (e: StorageEvent) => {
-      if (e.key === KEY) setStore(load());
       if (e.key === MESSAGE_KEY && e.newValue !== null) setMessage(e.newValue);
     };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    return () => {
+      channel.close();
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   async function importFile(e: ChangeEvent<HTMLInputElement>) {
@@ -118,7 +155,9 @@ export default function App() {
   const all = toRows(store) as Row[];
   const rows = selectRows(all, filter, sort) as Row[];
   const open = all.find((r) => r.id === openId);
-  const scope = filter.category ? all.filter((r) => r.category === filter.category) : all;
+  const districts = [...new Set(all.map((r) => r.district))].sort();
+  const scope = all.filter((r) => (!filter.category || r.category === filter.category)
+    && (!filter.district || r.district === filter.district));
   const areas = [...new Set(scope.map((r) => r.area))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   const current = Math.min(page, pages - 1);
@@ -132,6 +171,8 @@ export default function App() {
       onBackup={() => { download("leads-backup.json", JSON.stringify(store), "application/json"); drawer.current?.close(); }}
       onReload={import.meta.env.DEV ? () => void sync(true) : undefined} />
   );
+
+  if (!ready) return <p role="status" className="p-6 text-sm">{notice.text || "Loading leads..."}</p>;
 
   return (
     <div className="mx-auto max-w-[1600px] lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
@@ -148,7 +189,7 @@ export default function App() {
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold leading-tight">{title}</h1>
             <p className="hidden text-sm text-muted sm:block">
-              {filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, Bokaro Steel City and Chas
+              {filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, {filter.district || districts.join(" and ") || "Bokaro"}
             </p>
           </div>
           <label className="control order-last flex w-full items-center gap-2 focus-within:border-accent sm:order-none sm:w-80">
@@ -189,6 +230,13 @@ export default function App() {
             </div>
 
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+              {districts.length > 1 && (
+                <select className="control" aria-label="District" value={filter.district}
+                  onChange={(e) => apply({ district: e.target.value, area: "" })}>
+                  <option value="">District: all</option>
+                  {districts.map((d) => <option key={d}>{d}</option>)}
+                </select>
+              )}
               <select className="control" aria-label="Area" value={filter.area}
                 onChange={(e) => apply({ area: e.target.value })}>
                 <option value="">Area: all</option>

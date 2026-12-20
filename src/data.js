@@ -3,12 +3,12 @@
 export const STATUSES = ["new", "contacted", "interested", "not interested", "won", "do not contact"];
 export const WEBSITE = { none: "No website", social: "Social page only", website: "Has website" };
 export const DEFAULT_MESSAGE =
-  "Namaste, I build websites for businesses in Bokaro. May I show you a sample website for {name}?";
+  "Namaste, I build websites for businesses in {district}. May I show you a sample website for {name}?";
 
 export const EMPTY = { leads: {}, crm: {}, removed: {} };
 
 const TEXT = [
-  "id", "name", "category", "type", "area", "address", "phone", "mobile", "website",
+  "id", "name", "category", "type", "district", "area", "address", "phone", "mobile", "website",
   "websiteStatus", "sourceUrl", "collectedAt",
 ];
 
@@ -16,6 +16,7 @@ const TEXT = [
 function clean(lead) {
   const out = Object.fromEntries(TEXT.map((k) => [k, String(lead[k] ?? "")]));
   if (!(out.websiteStatus in WEBSITE)) out.websiteStatus = "none";
+  out.district ||= "Bokaro"; // saved before districts existed
   out.rating = Number(lead.rating) || null;
   out.reviews = Number(lead.reviews) || null;
   return out;
@@ -60,6 +61,7 @@ export const isDue = (row, day = today()) =>
 export function toRows(store) {
   return Object.values(store.leads).map((l) => ({
     ...l,
+    district: l.district || "Bokaro",
     status: store.crm[l.id]?.status ?? "new",
     notes: store.crm[l.id]?.notes ?? "",
     followUp: store.crm[l.id]?.followUp ?? "",
@@ -81,12 +83,13 @@ const SORTS = {
   followUp: (a, b) => (a.followUp || "9999").localeCompare(b.followUp || "9999"),
 };
 
-export function selectRows(rows, { search = "", category = "", area = "", website = "", status = "", due = false }, sort = "best") {
+export function selectRows(rows, { search = "", category = "", district = "", area = "", website = "", status = "", due = false }, sort = "best") {
   const q = search.trim().toLowerCase();
   return rows
     .filter((r) =>
       (!q || `${r.name} ${r.address} ${r.phone} ${r.notes}`.toLowerCase().includes(q)) &&
       (!category || r.category === category) &&
+      (!district || r.district === district) &&
       (!area || r.area === area) &&
       (!website || r.websiteStatus === website) &&
       (!status || r.status === status) &&
@@ -95,13 +98,13 @@ export function selectRows(rows, { search = "", category = "", area = "", websit
 }
 
 export const whatsappUrl = (row, template) =>
-  `https://wa.me/91${row.mobile.replace(/\D/g, "")}?text=${encodeURIComponent(template.replaceAll("{name}", () => row.name))}`;
+  `https://wa.me/91${row.mobile.replace(/\D/g, "")}?text=${encodeURIComponent(template.replaceAll("{name}", () => row.name).replaceAll("{district}", () => row.district))}`;
 
 export const directionsUrl = (row) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${row.name}, ${row.address}`)}`;
 
 const COLUMNS = [
-  "name", "category", "type", "area", "address", "phone", "mobile", "website",
+  "name", "category", "type", "district", "area", "address", "phone", "mobile", "website",
   "websiteStatus", "rating", "reviewCount", "status", "followUp", "notes",
 ];
 

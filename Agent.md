@@ -152,3 +152,5 @@ another project's file layout. Do not follow their paths here.
 - Owner asked for Rajasthan: Bhiwadi and Alwar added as two districts (`--district bhiwadi|alwar`).
   Assumed separate districts and the same categories as Bokaro. Area names for them are a short
   guess list, so most leads show area "Other" until the list is improved.
+- Filters unlock in order: District needs a State, Area needs a District. Rajasthan (Bhiwadi,
+  Alwar) shows in the lists as "no leads yet" until scraped. Not browser-tested yet.

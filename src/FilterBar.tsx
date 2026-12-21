@@ -10,17 +10,24 @@ type Props = {
 };
 type Option = [value: string, label: string];
 
+/** Places the scraper covers, so they show in the lists before any lead is saved. */
+const PLANNED: { state: string; districts: string[] }[] = [
+  { state: "Jharkhand", districts: ["Bokaro", "Dhanbad"] },
+  { state: "Rajasthan", districts: ["Bhiwadi", "Alwar"] },
+];
+
 const SORT_LABELS: Record<string, string> = {
   best: "Best leads", reviews: "Most reviews", area: "Area", name: "Name", followUp: "Follow-up date",
 };
 
 /** Distinct values of one field with how many leads each has. */
-function counted(rows: Row[], key: "state" | "district" | "area" | "category", label = (v: string) => v): Option[] {
+function counted(rows: Row[], key: "state" | "district" | "area" | "category", label = (v: string) => v, extra: string[] = []): Option[] {
   const counts = new Map<string, number>();
+  for (const v of extra) counts.set(v, 0);
   for (const row of rows) counts.set(row[key], (counts.get(row[key]) ?? 0) + 1);
   return [...counts]
     .sort(([a], [b]) => label(a).localeCompare(label(b), "en", { numeric: true }))
-    .map(([v, n]) => [v, `${label(v)} (${n})`]);
+    .map(([v, n]) => [v, n ? `${label(v)} (${n})` : `${label(v)} (no leads yet)`]);
 }
 
 export default function FilterBar({ all, filter, apply, sort, onSort }: Props) {
@@ -30,10 +37,14 @@ export default function FilterBar({ all, filter, apply, sort, onSort }: Props) {
   const categoryLabel = (c: string) => CATEGORY_LABELS[c] ?? c;
 
   // Choosing a wider place clears the narrower ones, which may not exist inside it.
-  const fields: { key: keyof Filter; label: string; options: Option[]; reset?: Partial<Filter> }[] = [
-    { key: "state", label: "State", options: counted(all, "state"), reset: { district: "", area: "" } },
-    { key: "district", label: "District", options: counted(inState, "district"), reset: { area: "" } },
-    { key: "area", label: "Area", options: counted(inDistrict, "area") },
+  const plannedDistricts = PLANNED.filter((p) => !filter.state || p.state === filter.state).flatMap((p) => p.districts);
+  // District unlocks once a state is chosen, Area once a district is chosen.
+  const fields: { key: keyof Filter; label: string; options: Option[]; reset?: Partial<Filter>; locked?: string }[] = [
+    { key: "state", label: "State", options: counted(all, "state", (v) => v, PLANNED.map((p) => p.state)), reset: { district: "", area: "" } },
+    { key: "district", label: "District", options: counted(inState, "district", (v) => v, plannedDistricts), reset: { area: "" },
+      locked: filter.state ? undefined : "Pick a state first" },
+    { key: "area", label: "Area", options: counted(inDistrict, "area"),
+      locked: filter.district ? undefined : "Pick a district first" },
     { key: "category", label: "Category", options: counted(inDistrict, "category", categoryLabel) },
     { key: "website", label: "Website", options: [["gap", "No own website"], ...Object.entries(WEBSITE as Record<string, string>)] },
     { key: "phone", label: "Phone", options: Object.entries(PHONE_LABELS) },
@@ -57,9 +68,9 @@ export default function FilterBar({ all, filter, apply, sort, onSort }: Props) {
       <div className={`panel grid-cols-2 gap-3 p-3 sm:grid-cols-3 lg:grid lg:grid-cols-5 ${open ? "grid" : "hidden"}`}>
         {fields.map((f) => (
           <label key={f.key} className="grid min-w-0 gap-1 text-sm text-muted">{f.label}
-            <select className="control w-full min-w-0 text-ink" aria-label={f.label} value={String(filter[f.key])}
+            <select className="control w-full min-w-0 text-ink disabled:cursor-not-allowed disabled:opacity-60" aria-label={f.label} value={String(filter[f.key])} disabled={!!f.locked}
               onChange={(e) => apply({ [f.key]: e.target.value, ...f.reset })}>
-              <option value="">All</option>
+              <option value="">{f.locked ?? "All"}</option>
               {f.options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
             </select>
           </label>

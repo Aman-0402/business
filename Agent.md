@@ -161,3 +161,5 @@ another project's file layout. Do not follow their paths here.
 - Added `npm run eta`: live countdown for the running scrape. The scraper writes search counts to
   `data/progress.json` (ignored, no lead data). Estimate is rough: it uses the speed so far and
   moves as dense categories come up.
+- Countdown now ignores gaps over 30 minutes (stall or sleeping laptop). Applies to runs started
+  after this change.

@@ -23,7 +23,7 @@ setInterval(() => {
   else if (now - p.updatedAt > 10 * 60 * 1000) line = `${p.district}: no update for ${Math.round((now - p.updatedAt) / 60000)} min. Scraper may have stopped.`;
   else if (p.done < 3) line = `${p.district} [${bar}] ${p.done}/${p.total} searches. Measuring speed...`;
   else {
-    const left = ((p.updatedAt - p.startedAt) / p.done) * (p.total - p.done) - (now - p.updatedAt);
+    const left = ((p.activeMs ?? p.updatedAt - p.startedAt) / p.done) * (p.total - p.done) - (now - p.updatedAt);
     line = `${p.district} [${bar}] ${p.done}/${p.total} searches, ${p.added} new leads. About ${clock(left)} left`;
   }
   process.stdout.write(`\r${line.padEnd(110)}`);

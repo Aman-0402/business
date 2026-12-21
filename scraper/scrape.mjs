@@ -37,11 +37,17 @@ function save() {
 const progressFile = `${dataDir}progress.json`;
 const startedAt = Date.now();
 let searchesDone = 0;
+let activeMs = 0;
+let lastWrite = startedAt;
 /** Read by `npm run eta`. Holds counts only, no lead data. */
 function writeProgress(finished = false) {
+  // A gap over 30 minutes is a stall or a sleeping laptop, not scraping time.
+  const gap = Date.now() - lastWrite;
+  if (gap < 30 * 60 * 1000) activeMs += gap;
+  lastWrite = Date.now();
   writeFileSync(progressFile, JSON.stringify({
     district: district.name, startedAt, updatedAt: Date.now(), total: terms.length * areas.length,
-    done: searchesDone, added, finished,
+    done: searchesDone, added, finished, activeMs,
   }));
 }
 

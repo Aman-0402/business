@@ -154,3 +154,6 @@ another project's file layout. Do not follow their paths here.
   guess list, so most leads show area "Other" until the list is improved.
 - Filters unlock in order: District needs a State, Area needs a District. Rajasthan (Bhiwadi,
   Alwar) shows in the lists as "no leads yet" until scraped. Not browser-tested yet.
+- Owner asked for Uttar Pradesh: Kanpur and Lucknow added as districts (`--district kanpur|lucknow`),
+  matched by pincode (208, 226). Same 16 categories. Area lists are guesses. Queued after the
+  Alwar, Bhiwadi and Dhanbad run.

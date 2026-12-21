@@ -14,6 +14,7 @@ type Option = [value: string, label: string];
 const PLANNED: { state: string; districts: string[] }[] = [
   { state: "Jharkhand", districts: ["Bokaro", "Dhanbad"] },
   { state: "Rajasthan", districts: ["Bhiwadi", "Alwar"] },
+  { state: "Uttar Pradesh", districts: ["Kanpur", "Lucknow"] },
 ];
 
 const SORT_LABELS: Record<string, string> = {

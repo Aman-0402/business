@@ -101,6 +101,24 @@ export function inAlwar(address) {
   return pin ? /^3010[0-3]\d$/.test(pin) : /alwar/i.test(text);
 }
 
+export const kanpurAreaOf = localityIn([
+  "Kakadeo", "Swaroop Nagar", "Civil Lines", "Kidwai Nagar", "Govind Nagar", "Arya Nagar", "Panki", "Barra",
+  "Shyam Nagar", "Kalyanpur", "Jajmau", "Naubasta", "Mall Road", "Gumti", "Cantt",
+]);
+export const lucknowAreaOf = localityIn([
+  "Hazratganj", "Gomti Nagar", "Aliganj", "Indira Nagar", "Alambagh", "Aminabad", "Charbagh", "Mahanagar",
+  "Chowk", "Rajajipuram", "Jankipuram", "Aashiana", "Vikas Nagar", "Kapoorthala", "Faizabad Road", "Chinhat",
+]);
+
+/** The pincode decides when there is one: Kanpur Nagar is 208, Lucknow is 226. */
+const inCity = (pinStart, name) => (address) => {
+  const text = String(address ?? "");
+  const pin = text.match(/\b2\d{5}\b/)?.[0];
+  return pin ? pin.startsWith(pinStart) : name.test(text);
+};
+export const inKanpur = inCity("208", /kanpur/i);
+export const inLucknow = inCity("226", /lucknow/i);
+
 export const DISTRICTS = {
   bokaro: {
     name: "Bokaro", state: "Jharkhand", city: "Bokaro Steel City", areas: ["Bokaro Steel City", "Chas Bokaro"],
@@ -117,6 +135,14 @@ export const DISTRICTS = {
   alwar: {
     name: "Alwar", state: "Rajasthan", city: "Alwar", areas: ["Alwar", "Alwar city"],
     has: inAlwar, areaOf: alwarAreaOf,
+  },
+  kanpur: {
+    name: "Kanpur", state: "Uttar Pradesh", city: "Kanpur", areas: ["Kanpur", "Kalyanpur Kanpur", "Govind Nagar Kanpur", "Swaroop Nagar Kanpur"],
+    has: inKanpur, areaOf: kanpurAreaOf,
+  },
+  lucknow: {
+    name: "Lucknow", state: "Uttar Pradesh", city: "Lucknow", areas: ["Lucknow", "Gomti Nagar Lucknow", "Aliganj Lucknow", "Alambagh Lucknow"],
+    has: inLucknow, areaOf: lucknowAreaOf,
   },
 };
 

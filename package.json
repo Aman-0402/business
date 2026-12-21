@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "check": "tsc --noEmit",
-    "test": "node --test"
+    "test": "node --test",
+    "eta": "node scraper/eta.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.91.0",

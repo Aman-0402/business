@@ -54,6 +54,7 @@ backend, lead data kept in the browser.
 - `npm run dev` (always http://localhost:5180)
 - `npm run reviews -- <results.jsonl>`: add review counts from a gosom/google-maps-scraper
   `-json` run (kept outside the repository, telemetry off with `DISABLE_TELEMETRY=1`).
+- `npm run eta`: live countdown for the running scrape
 - `npm test`, `npm run check`
 
 ## Rules
@@ -157,3 +158,6 @@ another project's file layout. Do not follow their paths here.
 - Owner asked for Uttar Pradesh: Kanpur and Lucknow added as districts (`--district kanpur|lucknow`),
   matched by pincode (208, 226). Same 16 categories. Area lists are guesses. Queued after the
   Alwar, Bhiwadi and Dhanbad run.
+- Added `npm run eta`: live countdown for the running scrape. The scraper writes search counts to
+  `data/progress.json` (ignored, no lead data). Estimate is rough: it uses the speed so far and
+  moves as dense categories come up.

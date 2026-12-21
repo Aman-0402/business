@@ -34,6 +34,17 @@ function save() {
   renameSync(`${file}.tmp`, file);
 }
 
+const progressFile = `${dataDir}progress.json`;
+const startedAt = Date.now();
+let searchesDone = 0;
+/** Read by `npm run eta`. Holds counts only, no lead data. */
+function writeProgress(finished = false) {
+  writeFileSync(progressFile, JSON.stringify({
+    district: district.name, startedAt, updatedAt: Date.now(), total: terms.length * areas.length,
+    done: searchesDone, added, finished,
+  }));
+}
+
 const pause = () => new Promise((r) => setTimeout(r, 2000 + Math.random() * 2000));
 
 async function open(page, url) {
@@ -87,10 +98,11 @@ async function readPlace(page, url) {
 
 const browser = await chromium.launch({ channel: "chrome", headless: !values.headed });
 let added = 0;
+const terms = positionals.flatMap((category) => CATEGORIES[category].map((term) => ({ category, term })));
 try {
   const page = await browser.newPage({ locale: "en-IN" });
   const seen = new Set();
-  const terms = positionals.flatMap((category) => CATEGORIES[category].map((term) => ({ category, term })));
+  writeProgress();
   for (const { category, term } of terms) {
     for (const area of areas) {
       if (added >= limit) break;
@@ -101,6 +113,7 @@ try {
       } catch (err) {
         if (err.message.includes("Stopping")) throw err;
         console.warn(`Search failed: ${query}: ${err.message.split("\n")[0]}`);
+        searchesDone++; writeProgress();
         continue;
       }
       const known = urls.filter((url) => leads.has(placeId(url))).length;
@@ -135,9 +148,11 @@ try {
           console.warn(`  skipped one listing: ${err.message.split("\n")[0]}`);
         }
       }
+      searchesDone++; writeProgress();
     }
   }
 } finally {
   await browser.close();
+  writeProgress(searchesDone >= terms.length * areas.length);
   console.log(`Saved ${added} this run, ${leads.size} total in data/leads.json`);
 }

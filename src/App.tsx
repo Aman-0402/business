@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { ChevronLeft, ChevronRight, Menu, Moon, Search, Sun, Upload } from "lucide-react";
 import {
-  DEFAULT_MESSAGE, EMPTY, WEBSITE, importInto, mergeLeads, removeLead, selectRows, toCsv, toRows,
+  DEFAULT_MESSAGE, EMPTY, WEBSITE, countChanges, importInto, mergeLeads, removeLead, selectRows, toCsv, toRows,
 } from "./data.js";
 import FilterBar from "./FilterBar";
 import LeadPanel from "./LeadPanel";
@@ -139,9 +139,10 @@ export default function App() {
     drawer.current?.close(); // so the result message is visible
     try {
       const data = JSON.parse(await file.text());
-      const count = Object.keys(importInto(EMPTY, data).leads).length; // throws on a wrong file
+      const next = importInto(store, data) as Store; // throws on a wrong file
+      const { added, updated } = countChanges(store, next);
       setStore((s) => importInto(s, data) as Store);
-      setNotice({ text: `Imported ${count} leads from ${file.name}.`, bad: false });
+      setNotice({ text: `${file.name}: ${added} new, ${updated} updated, ${Object.keys(next.leads).length} leads in total.`, bad: false });
     } catch {
       setNotice({ text: "That file could not be read. Choose leads.json or a backup from this dashboard.", bad: true });
     }
@@ -204,6 +205,10 @@ export default function App() {
             <input className="w-full bg-transparent outline-none" type="search" aria-label="Search"
               placeholder="Search name, phone, notes" value={filter.search}
               onChange={(e) => { setScreen("leads"); apply({ search: e.target.value }); }} />
+          </label>
+          <label className="btn-primary cursor-pointer focus-within:outline-2" title="Load a newer leads.json or a backup">
+            <Upload size={16} aria-hidden /><span className="max-sm:sr-only">Update data</span>
+            <input type="file" accept=".json" className="sr-only" onChange={importFile} />
           </label>
           <button className="btn size-11 px-0 pointer-fine:size-9" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}

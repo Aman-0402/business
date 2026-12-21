@@ -45,6 +45,18 @@ export function importInto(store, file) {
   return { leads: merged.leads, crm: { ...store.crm, ...file.crm }, removed };
 }
 
+/** How many leads an import added, and how many saved ones it changed. */
+export function countChanges(before, after) {
+  let added = 0;
+  let updated = 0;
+  for (const [id, lead] of Object.entries(after.leads)) {
+    const old = before.leads[id];
+    if (!old) added++;
+    else if (Object.keys(lead).some((k) => lead[k] !== old[k])) updated++;
+  }
+  return { added, updated };
+}
+
 export function removeLead(store, id) {
   const leads = { ...store.leads };
   const crm = { ...store.crm };

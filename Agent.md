@@ -163,3 +163,6 @@ another project's file layout. Do not follow their paths here.
   moves as dense categories come up.
 - Countdown now ignores gaps over 30 minutes (stall or sleeping laptop). Applies to runs started
   after this change.
+- Added an "Update data" button at the top of the dashboard (and renamed Import in the sidebar).
+  It loads a newer `leads.json` or a backup, keeps notes and status, and reports how many leads
+  were new or updated. The file stays in that browser. Checked in Chrome at 1400px and 390px.

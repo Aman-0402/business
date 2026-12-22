@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { STATUSES, WEBSITE } from "./data.js";
 import type { Row } from "./types";
@@ -7,6 +7,8 @@ import { CATEGORY_LABELS, NO_FILTER, PHONE_LABELS, RATING_LABELS, STATUS_LABELS,
 type Props = {
   all: Row[]; filter: Filter; apply: (next: Partial<Filter>) => void;
   sort: string; onSort: (sort: string) => void;
+  /** Leads matching, for the button that closes the phone sheet. */
+  total: number;
 };
 type Option = [value: string, label: string];
 
@@ -31,8 +33,8 @@ function counted(rows: Row[], key: "state" | "district" | "area" | "category", l
     .map(([v, n]) => [v, n ? `${label(v)} (${n})` : `${label(v)} (no leads yet)`]);
 }
 
-export default function FilterBar({ all, filter, apply, sort, onSort }: Props) {
-  const [open, setOpen] = useState(false);
+export default function FilterBar({ all, filter, apply, sort, onSort, total }: Props) {
+  const sheet = useRef<HTMLDialogElement>(null);
   const inState = all.filter((r) => !filter.state || r.state === filter.state);
   const inDistrict = inState.filter((r) => !filter.district || r.district === filter.district);
   const categoryLabel = (c: string) => CATEGORY_LABELS[c] ?? c;
@@ -60,13 +62,8 @@ export default function FilterBar({ all, filter, apply, sort, onSort }: Props) {
   }));
   if (filter.due) chips.push({ key: "due", text: "Follow-ups due", clear: { due: false } });
 
-  return (
-    <section aria-label="Filters" className="grid gap-3">
-      <button className="btn justify-between lg:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="flex items-center gap-2"><SlidersHorizontal size={16} aria-hidden />Filters and sort</span>
-        {chips.length > 0 && <span className="text-accent">{chips.length} on</span>}
-      </button>
-      <div className={`panel grid-cols-2 gap-3 p-3 sm:grid-cols-3 lg:grid lg:grid-cols-5 ${open ? "grid" : "hidden"}`}>
+  const controls = (
+    <>
         {fields.map((f) => (
           <label key={f.key} className="grid min-w-0 gap-1 text-sm text-muted">{f.label}
             <select className="control w-full min-w-0 text-ink disabled:cursor-not-allowed disabled:opacity-60" aria-label={f.label} value={String(filter[f.key])} disabled={!!f.locked}
@@ -81,7 +78,30 @@ export default function FilterBar({ all, filter, apply, sort, onSort }: Props) {
             {Object.entries(SORT_LABELS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
           </select>
         </label>
-      </div>
+    </>
+  );
+
+  return (
+    <section aria-label="Filters" className="grid gap-3">
+      <button className="btn justify-between lg:hidden" onClick={() => sheet.current?.showModal()}>
+        <span className="flex items-center gap-2"><SlidersHorizontal size={16} aria-hidden />Filters and sort</span>
+        {chips.length > 0 && <span className="text-accent">{chips.length} on</span>}
+      </button>
+      <div className="panel hidden grid-cols-5 gap-3 p-3 lg:grid">{controls}</div>
+      <dialog ref={sheet} className="bottom lg:hidden" aria-label="Filters and sort"
+        onClick={(e) => e.target === sheet.current && sheet.current.close()}>
+        <div className="grid gap-4 p-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Filters and sort</h2>
+            <button className="btn" onClick={() => sheet.current?.close()}>Close</button>
+          </div>
+          <div className="grid grid-cols-2 gap-3">{controls}</div>
+          <div className="flex gap-2">
+            <button className="btn flex-1" onClick={() => apply(NO_FILTER)}>Clear all</button>
+            <button className="btn-primary flex-1" onClick={() => sheet.current?.close()}>Show {total} leads</button>
+          </div>
+        </div>
+      </dialog>
       {chips.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {chips.map((c) => (

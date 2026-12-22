@@ -1,17 +1,23 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { ChevronLeft, ChevronRight, Menu, Moon, Search, Sun, Upload } from "lucide-react";
+import { ChevronLeft, ChevronRight, Menu, Moon, PhoneCall, Search, Sun, Upload } from "lucide-react";
 import {
-  DEFAULT_MESSAGE, EMPTY, WEBSITE, countChanges, importInto, mergeLeads, removeLead, selectRows, toCsv, toRows,
+  DEFAULT_MESSAGE, EMPTY, WEBSITE, bulkChange, countChanges, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toRows,
 } from "./data.js";
+import BulkBar from "./BulkBar";
+import CallMode from "./CallMode";
 import FilterBar from "./FilterBar";
 import LeadPanel from "./LeadPanel";
 import LeadTable from "./LeadTable";
 import Overview from "./Overview";
+import Presets from "./Presets";
 import Sidebar from "./Sidebar";
 import TodayView from "./TodayView";
 import { readStore, writeStore } from "./storage.js";
 import type { Crm, Row, Store } from "./types";
 import { CATEGORY_LABELS, NO_FILTER, STATUS_LABELS, type Filter } from "./ui";
+
+const CALL_QUEUE = 200;
+const CONFIRM_ABOVE = 10;
 
 const KEY = "bokaro-leads";
 const MESSAGE_KEY = "bokaro-leads-message";
@@ -59,6 +65,8 @@ export default function App() {
     }
   }, [theme]);
   const [openId, setOpenId] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [callIds, setCallIds] = useState<string[] | null>(null);
   const [notice, setNotice] = useState({ text: "", bad: false });
 
   useEffect(() => {
@@ -150,9 +158,11 @@ export default function App() {
 
   const change = (id: string, next: Crm) =>
     setStore((s) => ({ ...s, crm: { ...s.crm, [id]: { ...s.crm[id], ...next } } }));
+  const clearSelection = () => setSelected((s) => (s.size ? new Set() : s));
   const apply = (next: Partial<Filter>) => {
     setFilter((f) => ({ ...f, ...next }));
     setPage(0);
+    clearSelection();
     drawer.current?.close();
   };
 
@@ -160,6 +170,7 @@ export default function App() {
   const rows = useMemo(() => selectRows(all, filter, sort) as Row[], [all, filter, sort]);
   // The same filters minus one, so the summary can still show that one's other choices.
   const forWebsite = useMemo(() => selectRows(all, { ...filter, website: "" }) as Row[], [all, filter]);
+  const forCategory = useMemo(() => selectRows(all, { ...filter, category: "", website: "" }) as Row[], [all, filter]);
   const forArea = useMemo(() => selectRows(all, { ...filter, area: "" }) as Row[], [all, filter]);
   const open = all.find((r) => r.id === openId);
   const districts = [...new Set(all.map((r) => r.district))].sort();
@@ -170,6 +181,39 @@ export default function App() {
   const current = Math.min(page, pages - 1);
   const today = screen === "today";
   const title = today ? "Today" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
+
+  const pageRows = rows.slice(current * PAGE, (current + 1) * PAGE);
+  const toggle = (id: string) => setSelected((s) => {
+    const next = new Set(s);
+    if (!next.delete(id)) next.add(id);
+    return next;
+  });
+  const changeSelected = (change: Crm, what: string) => {
+    const ids = [...selected];
+    if (ids.length > CONFIRM_ABOVE && !window.confirm(`${what} for ${ids.length} leads?`)) return;
+    setStore((s) => ({ ...s, crm: bulkChange(s.crm, ids, change) }));
+    setNotice({ text: `${what} for ${ids.length} leads.`, bad: false });
+    setSelected(new Set());
+  };
+  const showView = (next: Filter, nextSort: string) => {
+    setScreen("leads");
+    setFilter(next);
+    setSort(nextSort);
+    setPage(0);
+    clearSelection();
+  };
+  function startCalling() {
+    // Without a status filter, only leads still to call: new ones and follow-ups that are due.
+    const open = !filter.status && !filter.due;
+    const queue = rows
+      .filter((r) => r.phone && r.status !== "do not contact" && (!open || r.status === "new" || isDue(r)))
+      .slice(0, CALL_QUEUE);
+    if (!queue.length) {
+      setNotice({ text: "No leads with a phone number to call in this view.", bad: false });
+      return;
+    }
+    setCallIds(queue.map((r) => r.id));
+  }
 
   const sidebar = (
     <Sidebar all={all} scope={scope} placed={placed} filter={filter} apply={apply} canExport={rows.length > 0}
@@ -210,6 +254,11 @@ export default function App() {
             <Upload size={16} aria-hidden /><span className="max-sm:sr-only">Update data</span>
             <input type="file" accept=".json" className="sr-only" onChange={importFile} />
           </label>
+          {!today && all.length > 0 && (
+            <button className="btn" onClick={startCalling} title="Go through leads one at a time">
+              <PhoneCall size={16} aria-hidden /><span className="max-sm:sr-only">Call mode</span>
+            </button>
+          )}
           <button className="btn size-11 px-0 pointer-fine:size-9" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             title={theme === "dark" ? "Light mode" : "Dark mode"}>
@@ -240,18 +289,19 @@ export default function App() {
               <span className="text-accent">{summary ? "Hide summary" : "Summary"}</span>
             </button>
             <div className={summary ? "" : "hidden lg:block"}>
-              <Overview view={rows} forWebsite={forWebsite} forArea={forArea} filter={filter} apply={apply} />
+              <Overview view={rows} forWebsite={forWebsite} forArea={forArea} forCategory={forCategory} filter={filter} apply={apply} />
             </div>
 
-            <FilterBar all={all} filter={filter} apply={apply} sort={sort}
+            <Presets filter={filter} sort={sort} onApply={showView} />
+            <FilterBar all={all} filter={filter} apply={apply} sort={sort} total={rows.length}
               onSort={(next) => { setSort(next); setPage(0); }} />
 
             {rows.length === 0 ? (
               <p className="panel p-6 text-sm">No leads match these filters.</p>
             ) : (
               <>
-                <LeadTable rows={rows.slice(current * PAGE, (current + 1) * PAGE)} message={message}
-                  onOpen={setOpenId} onChange={change} />
+                <LeadTable rows={pageRows} message={message}
+                  onOpen={setOpenId} onChange={change} selected={selected} onSelect={toggle} />
                 <nav aria-label="Pages" className="flex items-center justify-between gap-3">
                   <p className="text-sm text-muted">
                     {current * PAGE + 1} to {Math.min((current + 1) * PAGE, rows.length)} of {rows.length}
@@ -265,11 +315,23 @@ export default function App() {
                     </button>
                   </div>
                 </nav>
+                {selected.size > 0 && (
+                  <BulkBar count={selected.size} total={rows.length}
+                    onPage={() => setSelected((s) => new Set([...s, ...pageRows.map((r) => r.id)]))}
+                    onAll={() => setSelected(new Set(rows.map((r) => r.id)))}
+                    onClear={() => setSelected(new Set())}
+                    onStatus={(status) => changeSelected({ status }, `Status set to ${STATUS_LABELS[status]}`)}
+                    onFollowUp={(followUp) => changeSelected({ followUp }, `Follow-up set to ${followUp}`)} />
+                )}
               </>
             )}
           </>
         )}
       </main>
+
+      {callIds && (
+        <CallMode all={all} ids={callIds} message={message} onChange={change} onClose={() => setCallIds(null)} />
+      )}
 
       {open && (
         <LeadPanel key={open.id} row={open} message={message} onMessage={setMessage}

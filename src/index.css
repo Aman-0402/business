@@ -99,7 +99,9 @@ dialog.drawer {
   color: var(--side-ink);
 }
 
-dialog.drawer::backdrop,
+dialog.drawer::backdrop {
+  background: oklch(15% 0.02 200 / 0.5);
+}
 
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -120,5 +122,43 @@ dialog.sheet {
 }
 
 dialog.sheet::backdrop {
+  background: oklch(15% 0.02 200 / 0.5);
+}
+
+/* Phone filters: a sheet from the bottom. */
+dialog.bottom {
+  margin: auto 0 0 0;
+  width: 100vw;
+  max-width: 100vw;
+  max-height: 88dvh;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 1rem 1rem 0 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Call mode: full screen on phones, a card on bigger screens. */
+dialog.call {
+  margin: auto;
+  width: min(30rem, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+@media (min-width: 40rem) {
+  dialog.call {
+    height: min(100dvh - 2rem, 54rem);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+}
+
+dialog.bottom::backdrop,
+dialog.call::backdrop {
   background: oklch(15% 0.02 200 / 0.5);
 }

@@ -46,6 +46,8 @@ backend, lead data kept in the browser.
   leads stay deleted on later imports.
 - Code: logic in `src/data.js` (tested), page in `src/App.tsx`, detail panel in `src/LeadPanel.tsx`,
   `src/Sidebar.tsx`, `src/Overview.tsx`, `src/LeadTable.tsx`. Icons: lucide-react.
+  Also `src/Presets.tsx` (saved views), `src/BulkBar.tsx` (tick leads, set status or follow-up),
+  `src/CallMode.tsx` (one lead at a time), `src/FilterBar.tsx` (bottom sheet on phones).
 - Not collected: email (not on Maps listings) and review count (hidden when signed out).
 
 ## Commands
@@ -174,3 +176,8 @@ another project's file layout. Do not follow their paths here.
 - Kanpur run: 138 of 139 searches and most listings timed out for over an hour, 0 leads saved.
   Search and listing pages worked again right after, so it looked like a temporary throttle or bad
   network, not a block. The scraper now stops after 8 failures in a row.
+- Owner asked for four UI ideas. Added saved views (4 built in, your own kept in the browser),
+  tick-and-change for many leads (asks to confirm above 10), call mode (queue of up to 200 leads
+  with a phone, big call and WhatsApp buttons, outcome buttons, swipe or arrow keys), a website gap
+  by category chart, and filters as a bottom sheet on phones. Checked in Chrome at 1400px and 390px
+  with the real 18,000 leads. Not tested on a physical phone.

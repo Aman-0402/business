@@ -1,7 +1,7 @@
 import { BellRing, Building2, GlobeLock, Trophy, type LucideIcon } from "lucide-react";
 import { WEBSITE, isDue } from "./data.js";
 import type { Row } from "./types";
-import type { Filter } from "./ui";
+import { CATEGORY_LABELS, type Filter } from "./ui";
 
 /** One hue, dark to light: the darker the segment, the bigger the opportunity. */
 const FILL: Record<string, string> = { none: "bg-accent", social: "bg-accent/55", website: "bg-muted/30" };
@@ -13,13 +13,15 @@ type Props = {
   forWebsite: Row[];
   /** The same, ignoring the area filter. */
   forArea: Row[];
+  /** The same, ignoring the category and website filters, so every category keeps its bar and a true gap. */
+  forCategory: Row[];
   filter: Filter;
   apply: (next: Partial<Filter>) => void;
 };
 
 const percent = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
 
-export default function Overview({ view, forWebsite, forArea, filter, apply }: Props) {
+export default function Overview({ view, forWebsite, forArea, forCategory, filter, apply }: Props) {
   const noSite = view.filter((r) => r.websiteStatus !== "website");
   const gapRows = forWebsite.filter((r) => r.websiteStatus !== "website");
   const split = Object.entries(WEBSITE as Record<string, string>).map(([key, label]) => ({
@@ -28,6 +30,11 @@ export default function Overview({ view, forWebsite, forArea, filter, apply }: P
   const areas = Object.entries(forArea.filter((r) => r.websiteStatus !== "website").reduce<Record<string, number>>(
     (acc, r) => ({ ...acc, [r.area]: (acc[r.area] ?? 0) + 1 }), {},
   )).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const categories = Object.entries(forCategory.reduce<Record<string, { n: number; gap: number }>>((acc, r) => {
+    const c = acc[r.category] ?? { n: 0, gap: 0 };
+    acc[r.category] = { n: c.n + 1, gap: c.gap + (r.websiteStatus !== "website" ? 1 : 0) };
+    return acc;
+  }, {})).map(([key, v]) => ({ key, ...v, pct: percent(v.gap, v.n) })).sort((a, b) => b.gap - a.gap);
   const count = (status: string) => view.filter((r) => r.status === status).length;
   const due = view.filter((r) => isDue(r)).length;
 
@@ -107,6 +114,28 @@ export default function Overview({ view, forWebsite, forArea, filter, apply }: P
           </ul>
         </section>
       </div>
+
+      {categories.length > 1 && (
+        <section className="panel p-5">
+          <h2 className="font-semibold">Gap by category</h2>
+          <p className="text-sm text-muted">Share with no own website, biggest number of leads first. Tap one to filter.</p>
+          <ul className="mt-3 grid gap-x-8 gap-y-1 md:grid-cols-2">
+            {categories.map((c) => (
+              <li key={c.key}>
+                <button aria-pressed={filter.category === c.key}
+                  onClick={() => apply({ category: filter.category === c.key ? "" : c.key })}
+                  className="grid min-h-11 w-full cursor-pointer grid-cols-[minmax(0,8rem)_1fr_8.5rem] items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-bg aria-pressed:bg-bg aria-pressed:font-semibold pointer-fine:min-h-9">
+                  <span className="truncate">{CATEGORY_LABELS[c.key] ?? c.key}</span>
+                  <span className="h-2 rounded-full bg-muted/15">
+                    <span className="block h-full rounded-full bg-accent" style={{ width: `${c.pct}%` }} />
+                  </span>
+                  <span className="whitespace-nowrap text-right tabular-nums">{c.pct}% <span className="text-muted">({c.gap}/{c.n})</span></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

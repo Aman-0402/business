@@ -57,6 +57,20 @@ export function countChanges(before, after) {
   return { added, updated };
 }
 
+/** Applies one change (status, follow-up date) to the notes of many leads at once. */
+export function bulkChange(crm, ids, change) {
+  const next = { ...crm };
+  for (const id of ids) next[id] = { ...next[id], ...change };
+  return next;
+}
+
+/** A date some days from now as YYYY-MM-DD in local time. */
+export function addDays(days, from = new Date()) {
+  const day = new Date(from);
+  day.setDate(day.getDate() + days);
+  return day.toLocaleDateString("en-CA");
+}
+
 export function removeLead(store, id) {
   const leads = { ...store.leads };
   const crm = { ...store.crm };

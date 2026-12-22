@@ -9,6 +9,9 @@ type Props = {
   message: string;
   onOpen: (id: string) => void;
   onChange: (id: string, change: Crm) => void;
+  /** Ticked leads and the tick handler. Leave both out for a list without ticks. */
+  selected?: Set<string>;
+  onSelect?: (id: string) => void;
 };
 
 const GRID = "lg:grid lg:grid-cols-[minmax(0,1fr)_6rem_9rem_6.5rem_11rem_10rem] lg:items-center lg:gap-3";
@@ -19,7 +22,7 @@ const LABEL = "lg:hidden";
 const initials = (name: string) =>
   name.split(/\s+/).map((w) => w.match(/[\p{L}\p{N}]/u)?.[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
 
-export default function LeadTable({ rows, message, onOpen, onChange }: Props) {
+export default function LeadTable({ rows, message, onOpen, onChange, selected, onSelect }: Props) {
   return (
     <div className="panel overflow-hidden">
       <div className={`hidden border-b border-line px-4 py-2 text-sm text-muted ${GRID}`} aria-hidden>
@@ -29,8 +32,14 @@ export default function LeadTable({ rows, message, onOpen, onChange }: Props) {
         {rows.map((row) => {
           const blocked = row.status === "do not contact";
           return (
-            <li key={row.id} className={`grid grid-cols-2 gap-2 px-4 py-3 hover:bg-bg ${GRID}`}>
+            <li key={row.id} className={`grid grid-cols-2 gap-2 px-4 py-3 hover:bg-bg ${selected?.has(row.id) ? "bg-accent/8" : ""} ${GRID}`}>
               <div className="col-span-2 flex min-w-0 items-center gap-3 lg:col-span-1">
+                {onSelect && (
+                  <label className="-m-2 grid size-11 shrink-0 cursor-pointer place-items-center">
+                    <input type="checkbox" className="size-5 accent-[var(--accent)]" aria-label={`Select ${row.name}`}
+                      checked={selected?.has(row.id) ?? false} onChange={() => onSelect(row.id)} />
+                  </label>
+                )}
                 <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent/12 text-sm font-semibold text-accent" aria-hidden>
                   {initials(row.name)}
                 </span>

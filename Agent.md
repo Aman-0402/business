@@ -166,3 +166,11 @@ another project's file layout. Do not follow their paths here.
 - Added an "Update data" button at the top of the dashboard (and renamed Import in the sidebar).
   It loads a newer `leads.json` or a backup, keeps notes and status, and reports how many leads
   were new or updated. The file stays in that browser. Checked in Chrome at 1400px and 390px.
+
+### 2026-12-22
+
+- Bhiwadi finished (3,501 leads). Internet dropped once and stopped the scraper; 4 industry searches
+  failed and were rerun alone.
+- Kanpur run: 138 of 139 searches and most listings timed out for over an hour, 0 leads saved.
+  Search and listing pages worked again right after, so it looked like a temporary throttle or bad
+  network, not a block. The scraper now stops after 8 failures in a row.

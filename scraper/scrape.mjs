@@ -104,6 +104,10 @@ async function readPlace(page, url) {
 
 const browser = await chromium.launch({ channel: "chrome", headless: !values.headed });
 let added = 0;
+let failures = 0; // in a row; Google may be throttling, so stop instead of hammering
+const failed = () => {
+  if (++failures >= 8) throw new Error("8 failures in a row, Google may be throttling or the network is bad. Stopping. Wait and run the same command again.");
+};
 const terms = positionals.flatMap((category) => CATEGORIES[category].map((term) => ({ category, term })));
 try {
   const page = await browser.newPage({ locale: "en-IN" });
@@ -120,10 +124,12 @@ try {
         if (err.message.includes("Stopping")) throw err;
         console.warn(`Search failed: ${query}: ${err.message.split("\n")[0]}`);
         searchesDone++; writeProgress();
+        failed();
         continue;
       }
       const known = urls.filter((url) => leads.has(placeId(url))).length;
       console.log(`${query}: ${urls.length} results, ${known} already saved`);
+      if (urls.length) failures = 0;
       for (const url of urls) {
         if (added >= limit) break;
         const id = placeId(url);
@@ -147,11 +153,13 @@ try {
             collectedAt: new Date().toISOString(),
           });
           added++;
+          failures = 0;
           save();
           console.log(`  ${added}. ${place.name}`);
         } catch (err) {
           if (err.message.includes("Stopping")) throw err;
           console.warn(`  skipped one listing: ${err.message.split("\n")[0]}`);
+          failed();
         }
       }
       searchesDone++; writeProgress();

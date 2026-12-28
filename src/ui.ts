@@ -32,10 +32,26 @@ export const STATUS_LABELS: Record<string, string> = {
   "call later": "Call later",
   contacted: "Contacted",
   interested: "Interested",
-  "not interested": "Not interested",
+  "meeting set": "Meeting set",
+  "demo sent": "Demo sent",
+  "proposal sent": "Proposal sent",
   won: "Won",
+  building: "Building",
+  delivered: "Delivered",
+  paid: "Paid",
+  "not interested": "Not interested",
+  "wrong number": "Wrong number",
+  closed: "Closed down",
   "do not contact": "Do not contact",
 };
+
+/** Sidebar groups of statuses. The last two start closed. */
+export const STATUS_GROUPS: [title: string, keys: string[], collapsed: boolean][] = [
+  ["Calling", ["new", "no answer", "call later", "contacted"], false],
+  ["Selling", ["interested", "meeting set", "demo sent", "proposal sent"], false],
+  ["After the sale", ["won", "building", "delivered", "paid"], true],
+  ["Closed out", ["not interested", "wrong number", "closed", "do not contact"], true],
+];
 
 export const PHONE_LABELS: Record<string, string> = {
   mobile: "Has mobile (WhatsApp)", phone: "Has any phone", none: "No phone",
@@ -51,7 +67,7 @@ export const PLANNED: { state: string; districts: string[] }[] = [
 ];
 
 export type Filter = {
-  search: string; category: string; state: string; district: string; area: string; phone: string; rating: string; website: string; status: string; due: boolean;
+  search: string; category: string; state: string; district: string; area: string; phone: string; rating: string; website: string; status: string; due: boolean; starred: boolean;
 };
 
-export const NO_FILTER: Filter = { search: "", category: "", state: "", district: "", area: "", phone: "", rating: "", website: "", status: "", due: false };
+export const NO_FILTER: Filter = { search: "", category: "", state: "", district: "", area: "", phone: "", rating: "", website: "", status: "", due: false, starred: false };

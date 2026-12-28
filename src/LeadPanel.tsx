@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { STATUSES, WEBSITE, directionsUrl, whatsappUrl } from "./data.js";
+import { Star } from "lucide-react";
+import { STATUSES, UNREACHABLE, WEBSITE, directionsUrl, whatsappUrl } from "./data.js";
 import type { Crm, Row } from "./types";
 import { STATUS_LABELS } from "./ui";
 
@@ -18,7 +19,7 @@ type Props = {
 export default function LeadPanel({ row, message, onMessage, onChange, onRemove, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
-  const blocked = row.status === "do not contact";
+  const blocked = UNREACHABLE.includes(row.status);
 
   return (
     <dialog ref={ref} className="sheet" onClose={onClose} aria-labelledby="lead-name"
@@ -28,8 +29,15 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
           <div>
             <h2 id="lead-name" className="text-lg font-semibold leading-tight text-balance">{row.name}</h2>
             <p className="text-sm text-muted">{row.type || row.category}{row.rating ? `, rated ${row.rating}` : ""}</p>
+            {row.attempts > 0 && <p className="text-sm text-muted">Did not pick up {row.attempts} {row.attempts === 1 ? "time" : "times"}</p>}
           </div>
-          <button className="btn" onClick={() => ref.current?.close()}>Close</button>
+          <div className="flex gap-2">
+            <button className="btn size-11 px-0 pointer-fine:size-9" aria-pressed={row.starred}
+              aria-label={row.starred ? "Remove star" : "Star this lead"} onClick={() => onChange({ starred: !row.starred })}>
+              <Star size={18} className={row.starred ? "fill-current text-warn" : ""} aria-hidden />
+            </button>
+            <button className="btn" onClick={() => ref.current?.close()}>Close</button>
+          </div>
         </div>
 
         <dl className="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-2 text-sm">
@@ -69,7 +77,7 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
         </label>
 
         {blocked ? (
-          <p className="text-sm text-warn">Marked do not contact. Call and WhatsApp are hidden.</p>
+          <p className="text-sm text-warn">Marked {STATUS_LABELS[row.status].toLowerCase()}. Call and WhatsApp are hidden.</p>
         ) : row.mobile && (
           <div className="grid gap-2">
             <label className="grid gap-1 text-sm font-medium">WhatsApp message

@@ -1,15 +1,17 @@
-import type { ChangeEvent } from "react";
+import { Fragment, type ChangeEvent } from "react";
 import {
   Ban, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, Download, HardDriveDownload,
-  Clock, Database, LayoutGrid, PhoneMissed, PhoneOutgoing, RefreshCw, Star, Upload, type LucideIcon,
+  Clock, Database, DoorClosed, FileText, Hammer, Handshake, IndianRupee, LayoutGrid, PackageCheck, PhoneMissed, PhoneOff, PhoneOutgoing, Send, RefreshCw, Star, Upload, type LucideIcon,
 } from "lucide-react";
-import { STATUSES, isDue } from "./data.js";
+import { isDue } from "./data.js";
 import type { Row } from "./types";
-import { CATEGORY_GROUPS, CATEGORY_LABELS, STATUS_LABELS, type Filter } from "./ui";
+import { CATEGORY_GROUPS, CATEGORY_LABELS, STATUS_GROUPS, STATUS_LABELS, type Filter } from "./ui";
 
 const ICONS: Record<string, LucideIcon> = {
   new: CircleDashed, "no answer": PhoneMissed, "call later": Clock, contacted: PhoneOutgoing, interested: Star,
-  "not interested": CircleX, won: CircleCheck, "do not contact": Ban,
+  "meeting set": Handshake, "demo sent": Send, "proposal sent": FileText,
+  won: CircleCheck, building: Hammer, delivered: PackageCheck, paid: IndianRupee,
+  "not interested": CircleX, "wrong number": PhoneOff, closed: DoorClosed, "do not contact": Ban,
 };
 
 type Props = {
@@ -62,12 +64,27 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
 
       <nav aria-label="Pipeline" className="grid gap-1">
         <h2 className="side-heading">Pipeline</h2>
-        {item("All leads", scope.length, leads && !filter.status && !filter.due,
-          () => go({ status: "", due: false }), LayoutGrid)}
-        {STATUSES.map((s: string) => item(STATUS_LABELS[s], scope.filter((r) => r.status === s).length,
-          leads && filter.status === s, () => go({ status: s, due: false }), ICONS[s]))}
+        {item("All leads", scope.length, leads && !filter.status && !filter.due && !filter.starred,
+          () => go({ status: "", due: false, starred: false }), LayoutGrid)}
+        {item("Starred", scope.filter((r) => r.starred).length, leads && filter.starred,
+          () => go({ status: "", due: false, starred: true }), Star)}
         {item("Follow-ups due", scope.filter((r) => isDue(r)).length, leads && filter.due,
-          () => go({ status: "", due: true }), BellRing)}
+          () => go({ status: "", due: true, starred: false }), BellRing)}
+        {STATUS_GROUPS.map(([title, keys, collapsed]) => {
+          const rows = keys.map((s) => item(STATUS_LABELS[s], scope.filter((r) => r.status === s).length,
+            leads && filter.status === s, () => go({ status: s, due: false, starred: false }), ICONS[s]));
+          return collapsed ? (
+            // Closed unless the chosen status is inside.
+            <details key={title + filter.status} open={keys.includes(filter.status)} className="group">
+              <summary className="side-item list-none [&::-webkit-details-marker]:hidden">
+                <ChevronDown size={16} aria-hidden className="-rotate-90 transition-transform group-open:rotate-0" />
+                <span className="truncate">{title}</span>
+                <span className="ml-auto tabular-nums text-side-muted">{scope.filter((r) => keys.includes(r.status)).length}</span>
+              </summary>
+              <div className="grid gap-1 pl-4">{rows}</div>
+            </details>
+          ) : <Fragment key={title}>{rows}</Fragment>;
+        })}
       </nav>
 
       {groups.length > 0 && (

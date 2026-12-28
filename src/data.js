@@ -1,6 +1,15 @@
 // Browser-side data: import leads, keep call status and notes, filter, export.
 
-export const STATUSES = ["new", "no answer", "call later", "contacted", "interested", "not interested", "won", "do not contact"];
+export const STATUSES = [
+  "new", "no answer", "call later", "contacted",
+  "interested", "meeting set", "demo sent", "proposal sent",
+  "won", "building", "delivered", "paid",
+  "not interested", "wrong number", "closed", "do not contact",
+];
+/** Leads to leave alone: no call, no message. */
+export const UNREACHABLE = ["do not contact", "wrong number", "closed"];
+/** Nothing left to follow up. */
+const FINISHED = ["won", "paid", "not interested", ...UNREACHABLE];
 export const WEBSITE = { none: "No website", social: "Social page only", website: "Has website" };
 export const DEFAULT_MESSAGE =
   "Namaste, I build websites for businesses in {district}. May I show you a sample website for {name}?";
@@ -60,7 +69,12 @@ export function countChanges(before, after) {
 /** Applies one change (status, follow-up date) to the notes of many leads at once. */
 export function bulkChange(crm, ids, change) {
   const next = { ...crm };
-  for (const id of ids) next[id] = { ...next[id], ...change };
+  for (const id of ids) {
+    const old = next[id] ?? {};
+    // Each Did not pick up is one more try.
+    const tries = change.status === "no answer" ? { attempts: (old.attempts ?? 0) + 1 } : {};
+    next[id] = { ...old, ...change, ...tries };
+  }
   return next;
 }
 
@@ -100,7 +114,7 @@ export function removeLead(store, id) {
 export const today = () => new Date().toLocaleDateString("en-CA");
 
 export const isDue = (row, day = today()) =>
-  Boolean(row.followUp) && row.followUp <= day && !["won", "not interested", "do not contact"].includes(row.status);
+  Boolean(row.followUp) && row.followUp <= day && !FINISHED.includes(row.status);
 
 export function toRows(store) {
   return Object.values(store.leads).map((l) => ({
@@ -110,6 +124,8 @@ export function toRows(store) {
     status: store.crm[l.id]?.status ?? "new",
     notes: store.crm[l.id]?.notes ?? "",
     followUp: store.crm[l.id]?.followUp ?? "",
+    starred: Boolean(store.crm[l.id]?.starred),
+    attempts: store.crm[l.id]?.attempts ?? 0,
     // A number typed by hand wins over the scraped one.
     reviewCount: store.crm[l.id]?.reviewCount || String(l.reviews ?? ""),
   }));
@@ -128,7 +144,7 @@ const SORTS = {
   followUp: (a, b) => (a.followUp || "9999").localeCompare(b.followUp || "9999"),
 };
 
-export function selectRows(rows, { search = "", category = "", state = "", district = "", area = "", phone = "", rating = "", website = "", status = "", due = false }, sort = "best") {
+export function selectRows(rows, { search = "", category = "", state = "", district = "", area = "", phone = "", rating = "", website = "", status = "", due = false, starred = false }, sort = "best") {
   const q = search.trim().toLowerCase();
   return rows
     .filter((r) =>
@@ -141,7 +157,8 @@ export function selectRows(rows, { search = "", category = "", state = "", distr
       (!area || r.area === area) &&
       (!website || (website === "gap" ? r.websiteStatus !== "website" : r.websiteStatus === website)) &&
       (!status || r.status === status) &&
-      (!due || isDue(r)))
+      (!due || isDue(r)) &&
+      (!starred || r.starred))
     .sort(SORTS[sort] ?? SORTS.best);
 }
 
@@ -153,7 +170,7 @@ export const directionsUrl = (row) =>
 
 const COLUMNS = [
   "name", "category", "type", "state", "district", "area", "address", "phone", "mobile", "website",
-  "websiteStatus", "rating", "reviewCount", "status", "followUp", "notes",
+  "websiteStatus", "rating", "reviewCount", "status", "starred", "attempts", "followUp", "notes",
 ];
 
 function cell(value) {

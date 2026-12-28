@@ -204,3 +204,4 @@ another project's file layout. Do not follow their paths here.
   matched by pincode 834 or the name Ranchi. Area list is a guess. Queued last, after Prayagraj.
 - Owner asked for two new statuses: Did not pick up (
 o answer) and Call later (call later). Both show in the pipeline, filters, bulk change and call mode. In call mode they set the follow-up to tomorrow unless a later date is already set. Call mode now also queues leads with these two statuses.
+- Owner picked four more options. Added a star on any lead (Starred view, filter, bulk Star, Starred list on Today), sales steps (Meeting set, Demo sent, Proposal sent), after the sale (Building, Delivered, Paid), Wrong number and Closed down. Did not pick up now counts tries (shown as Tried 3x, warning from 3). Wrong number, Closed down and Do not contact hide call and WhatsApp. Sidebar statuses are grouped; After the sale and Closed out start closed. Checked in Chrome at 1400px and 390px.

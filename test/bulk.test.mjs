@@ -14,3 +14,11 @@ test("bulkChange sets one change on many leads and keeps their other notes", () 
 test("addDays crosses a year end", () => {
   assert.equal(addDays(3, new Date(2026, 11, 30)), "2027-01-02");
 });
+
+test("each Did not pick up counts as one more try", () => {
+  let crm = bulkChange({}, ["a"], { status: "no answer" });
+  crm = bulkChange(crm, ["a"], { status: "no answer" });
+  assert.equal(crm.a.attempts, 2);
+  crm = bulkChange(crm, ["a"], { status: "call later" });
+  assert.equal(crm.a.attempts, 2);
+});

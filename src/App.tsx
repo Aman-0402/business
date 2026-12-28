@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { ChevronLeft, ChevronRight, Menu, Moon, PhoneCall, Search, Sun, Upload } from "lucide-react";
 import {
-  DEFAULT_MESSAGE, EMPTY, WEBSITE, bulkChange, countByDistrict, districtFile, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toRows,
+  DEFAULT_MESSAGE, EMPTY, WEBSITE, UNREACHABLE, bulkChange, countByDistrict, districtFile, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toRows,
 } from "./data.js";
 import BulkBar from "./BulkBar";
 import CallMode from "./CallMode";
@@ -180,7 +180,7 @@ export default function App() {
   }
 
   const change = (id: string, next: Crm) =>
-    setStore((s) => ({ ...s, crm: { ...s.crm, [id]: { ...s.crm[id], ...next } } }));
+    setStore((s) => ({ ...s, crm: bulkChange(s.crm, [id], next) }));
   const clearSelection = () => setSelected((s) => (s.size ? new Set() : s));
   const apply = (next: Partial<Filter>) => {
     setFilter((f) => ({ ...f, ...next }));
@@ -204,7 +204,7 @@ export default function App() {
   const current = Math.min(page, pages - 1);
   const today = screen === "today";
   const data = screen === "data";
-  const title = data ? "Data" : today ? "Today" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
+  const title = data ? "Data" : today ? "Today" : filter.starred ? "Starred" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
 
   const pageRows = rows.slice(current * PAGE, (current + 1) * PAGE);
   const toggle = (id: string) => setSelected((s) => {
@@ -230,7 +230,7 @@ export default function App() {
     // Without a status filter, only leads still to call: new ones, retries and follow-ups that are due.
     const open = !filter.status && !filter.due;
     const queue = rows
-      .filter((r) => r.phone && r.status !== "do not contact" && (!open || ["new", "no answer", "call later"].includes(r.status) || isDue(r)))
+      .filter((r) => r.phone && !UNREACHABLE.includes(r.status) && (!open || ["new", "no answer", "call later"].includes(r.status) || isDue(r)))
       .slice(0, CALL_QUEUE);
     if (!queue.length) {
       setNotice({ text: "No leads with a phone number to call in this view.", bad: false });
@@ -348,6 +348,7 @@ export default function App() {
                     onAll={() => setSelected(new Set(rows.map((r) => r.id)))}
                     onClear={() => setSelected(new Set())}
                     onStatus={(status) => changeSelected({ status }, `Status set to ${STATUS_LABELS[status]}`)}
+                    onStar={() => changeSelected({ starred: true }, "Starred")}
                     onFollowUp={(followUp) => changeSelected({ followUp }, `Follow-up set to ${followUp}`)} />
                 )}
               </>

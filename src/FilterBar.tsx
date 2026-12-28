@@ -54,6 +54,7 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total }: P
     clear: { [f.key]: "", ...f.reset } as Partial<Filter>,
   }));
   if (filter.due) chips.push({ key: "due", text: "Follow-ups due", clear: { due: false } });
+  if (filter.starred) chips.push({ key: "starred", text: "Starred", clear: { starred: false } });
 
   const controls = (
     <>

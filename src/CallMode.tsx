@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight, MapPin, MessageCircle, Navigation, Phone, Star, X } from "lucide-react";
-import { WEBSITE, addDays, directionsUrl, today, whatsappUrl } from "./data.js";
+import { UNREACHABLE, WEBSITE, addDays, directionsUrl, today, whatsappUrl } from "./data.js";
 import { safeHref, telHref } from "./LeadPanel";
 import type { Crm, Row } from "./types";
 import { STATUS_LABELS } from "./ui";
@@ -14,7 +14,7 @@ type Props = {
   onClose: () => void;
 };
 
-const OUTCOMES = ["no answer", "call later", "contacted", "interested", "not interested", "do not contact"];
+const OUTCOMES = ["no answer", "call later", "contacted", "interested", "meeting set", "not interested", "wrong number", "do not contact"];
 /** These two come back tomorrow unless a later date is already set. */
 const RETRY = new Set(["no answer", "call later"]);
 const BIG = "btn h-14 flex-1 flex-col gap-0.5 text-sm";
@@ -46,7 +46,7 @@ export default function CallMode({ all, ids, message, onChange, onClose }: Props
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) go(i + (dx < 0 ? 1 : -1));
   };
 
-  const blocked = row?.status === "do not contact";
+  const blocked = row ? UNREACHABLE.includes(row.status) : false;
 
   return (
     <dialog ref={ref} className="call" aria-label="Call mode" onClose={onClose} onKeyDown={onKey}>
@@ -57,6 +57,10 @@ export default function CallMode({ all, ids, message, onChange, onClose }: Props
           <div className="flex items-center gap-3">
             <p className="text-sm text-muted" role="status">Lead {i + 1} of {queue.length}</p>
             <progress className="h-1.5 flex-1 accent-[var(--accent)]" max={queue.length} value={i + 1} aria-hidden />
+            <button className="btn size-11 px-0 pointer-fine:size-9" aria-pressed={row.starred}
+              aria-label={row.starred ? "Remove star" : "Star this lead"} onClick={() => onChange(row.id, { starred: !row.starred })}>
+              <Star size={18} className={row.starred ? "fill-current text-warn" : ""} aria-hidden />
+            </button>
             <button className="btn size-11 px-0 pointer-fine:size-9" aria-label="Close call mode"
               onClick={() => ref.current?.close()}><X size={18} aria-hidden /></button>
           </div>
@@ -72,13 +76,18 @@ export default function CallMode({ all, ids, message, onChange, onClose }: Props
               {row.rating && <span className="flex items-center gap-1"><Star size={14} className="fill-current text-warn" aria-hidden />{row.rating.toFixed(1)}</span>}
               {row.reviewCount && <span className="text-muted">{row.reviewCount} reviews</span>}
               <span className="text-muted">Status: {STATUS_LABELS[row.status]}</span>
+              {row.attempts > 0 && (
+                <span className={row.attempts >= 3 ? "font-medium text-warn" : "text-muted"}>
+                  Tried {row.attempts}x{row.attempts >= 3 ? ", maybe stop" : ""}
+                </span>
+              )}
             </p>
             {row.address && <p className="mt-2 text-sm">{row.address}</p>}
             {row.followUp && <p className="mt-1 text-sm text-muted">Follow up {row.followUp}</p>}
           </div>
 
           {blocked ? (
-            <p className="panel p-4 text-sm text-warn">Marked do not contact. Do not call or message.</p>
+            <p className="panel p-4 text-sm text-warn">Marked {STATUS_LABELS[row.status].toLowerCase()}. Do not call or message.</p>
           ) : (
             <div className="grid gap-2">
               {row.phone && (

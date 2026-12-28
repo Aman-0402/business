@@ -1,5 +1,5 @@
 import { Globe, MapPin, MessageCircle, Navigation, Phone, Star } from "lucide-react";
-import { STATUSES, WEBSITE, directionsUrl, isDue, whatsappUrl } from "./data.js";
+import { STATUSES, UNREACHABLE, WEBSITE, directionsUrl, isDue, whatsappUrl } from "./data.js";
 import { safeHref, telHref } from "./LeadPanel";
 import type { Crm, Row } from "./types";
 import { STATUS_LABELS } from "./ui";
@@ -30,7 +30,7 @@ export default function LeadTable({ rows, message, onOpen, onChange, selected, o
       </div>
       <ul className="divide-y divide-line">
         {rows.map((row) => {
-          const blocked = row.status === "do not contact";
+          const blocked = UNREACHABLE.includes(row.status);
           return (
             <li key={row.id} className={`grid grid-cols-2 gap-2 px-4 py-3 hover:bg-bg ${selected?.has(row.id) ? "bg-accent/8" : ""} ${GRID}`}>
               <div className="col-span-2 flex min-w-0 items-center gap-3 lg:col-span-1">
@@ -47,10 +47,18 @@ export default function LeadTable({ rows, message, onOpen, onChange, selected, o
                   onClick={() => onOpen(row.id)}>
                   <span className="block truncate font-medium group-hover:text-accent">{row.name}</span>
                   <span className="block truncate text-sm text-muted">
+                    {row.attempts > 0 && row.status === "no answer" && (
+                      <span className={row.attempts >= 3 ? "font-medium text-warn" : ""}>Tried {row.attempts}x. </span>
+                    )}
                     {row.followUp
                       ? <span className={isDue(row) ? "font-medium text-warn" : ""}>Follow up {row.followUp}</span>
                       : row.notes || row.type}
                   </span>
+                </button>
+                <button className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg hover:bg-bg pointer-fine:size-9"
+                  aria-pressed={row.starred} aria-label={row.starred ? `Remove star from ${row.name}` : `Star ${row.name}`}
+                  onClick={() => onChange(row.id, { starred: !row.starred })}>
+                  <Star size={18} className={row.starred ? "fill-current text-warn" : "text-muted"} aria-hidden />
                 </button>
               </div>
               <span className="text-sm">{row.area}</span>

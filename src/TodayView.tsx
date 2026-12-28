@@ -22,6 +22,9 @@ export default function TodayView({ all, message, onOpen, onChange }: Props) {
   const due = selectRows(all, { due: true }, "followUp") as Row[];
   // New, no own website, has a mobile number: the ones worth a call. Marking one contacted moves the list on.
   const waiting = selectRows(all, { ...pick, status: "new", website: "gap", phone: "mobile" }, "reviews") as Row[];
+  // Starred leads still being worked, so a bookmark never hides behind the main list.
+  const starred = (selectRows(all, { starred: true }, "best") as Row[])
+    .filter((r) => ["new", "no answer", "call later", "contacted", "interested", "meeting set", "demo sent", "proposal sent"].includes(r.status));
   const inDistrict = all.filter((r) => !pick.district || r.district === pick.district);
 
   const select = (key: keyof typeof pick, label: string, values: string[], text = (v: string) => v) => (
@@ -44,6 +47,13 @@ export default function TodayView({ all, message, onOpen, onChange }: Props) {
           <p className="panel p-5 text-sm text-muted">Nothing due. Set a follow-up date on a lead to see it here.</p>
         )}
       </section>
+
+      {starred.length > 0 && (
+        <section aria-labelledby="star-heading" className="grid gap-3">
+          <h2 id="star-heading" className="text-lg font-semibold">Starred ({starred.length})</h2>
+          <LeadTable rows={starred.slice(0, NEXT)} message={message} onOpen={onOpen} onChange={onChange} />
+        </section>
+      )}
 
       <section aria-labelledby="next-heading" className="grid gap-3">
         <div>

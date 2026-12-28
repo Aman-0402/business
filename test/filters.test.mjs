@@ -18,3 +18,11 @@ test("filters by place, phone and rating", () => {
   assert.equal(names({ phone: "none" }), "C");
   assert.equal(names({ rating: "4.5" }), "A");
 });
+
+test("starred filter and due list skip finished leads", () => {
+  const store = mergeLeads(EMPTY, [{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }]);
+  store.crm = { a: { starred: true }, b: { status: "paid", followUp: "2020-01-01" }, c: { status: "wrong number", followUp: "2020-01-01" } };
+  const all = toRows(store);
+  assert.equal(selectRows(all, { starred: true }, "name").map((r) => r.name).join(""), "A");
+  assert.equal(selectRows(all, { due: true }, "name").length, 0);
+});

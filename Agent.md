@@ -47,7 +47,8 @@ backend, lead data kept in the browser.
 - Code: logic in `src/data.js` (tested), page in `src/App.tsx`, detail panel in `src/LeadPanel.tsx`,
   `src/Sidebar.tsx`, `src/Overview.tsx`, `src/LeadTable.tsx`. Icons: lucide-react.
   Also `src/Presets.tsx` (saved views), `src/BulkBar.tsx` (tick leads, set status or follow-up),
-  `src/CallMode.tsx` (one lead at a time), `src/FilterBar.tsx` (bottom sheet on phones).
+  `src/CallMode.tsx` (one lead at a time), `src/FilterBar.tsx` (bottom sheet on phones),
+  `src/DataView.tsx` (Data screen: one card per district, add or download district files).
 - Not collected: email (not on Maps listings) and review count (hidden when signed out).
 
 ## Commands
@@ -56,6 +57,7 @@ backend, lead data kept in the browser.
 - `npm run dev` (always http://localhost:5180)
 - `npm run reviews -- <results.jsonl>`: add review counts from a gosom/google-maps-scraper
   `-json` run (kept outside the repository, telemetry off with `DISABLE_TELEMETRY=1`).
+- `npm run split`: write one file per district to `data/districts/` (leads.json is not changed)
 - `npm run eta`: live countdown for the running scrape
 - `npm test`, `npm run check`
 
@@ -181,3 +183,13 @@ another project's file layout. Do not follow their paths here.
   with a phone, big call and WhatsApp buttons, outcome buttons, swipe or arrow keys), a website gap
   by category chart, and filters as a bottom sheet on phones. Checked in Chrome at 1400px and 390px
   with the real 18,000 leads. Not tested on a physical phone.
+
+### 2026-12-28
+
+- Owner asked for one JSON file per district and an update button that adds a district file to
+  the data already in the website. `npm run split` writes `data/districts/<district>.json` (old
+  Bokaro leads get their state and district filled in). Update data now takes several files at
+  once and reports new and updated leads per district. New Data screen: one card per district
+  (leads, share without a website, last collected, download as a district file) and a drop zone.
+  Leads only in a downloaded district file: use Back up to keep status and notes. Checked in
+  Chrome at 1400px and 390px. Not tested on a physical phone.

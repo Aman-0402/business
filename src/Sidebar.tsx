@@ -1,7 +1,7 @@
 import type { ChangeEvent } from "react";
 import {
   Ban, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, Download, HardDriveDownload,
-  LayoutGrid, PhoneOutgoing, RefreshCw, Star, Upload, type LucideIcon,
+  Database, LayoutGrid, PhoneOutgoing, RefreshCw, Star, Upload, type LucideIcon,
 } from "lucide-react";
 import { STATUSES, isDue } from "./data.js";
 import type { Row } from "./types";
@@ -20,8 +20,8 @@ type Props = {
   placed: Row[];
   filter: Filter;
   apply: (next: Partial<Filter>) => void;
-  screen: "today" | "leads";
-  onScreen: (screen: "today" | "leads") => void;
+  screen: "today" | "leads" | "data";
+  onScreen: (screen: "today" | "leads" | "data") => void;
   onImport: (e: ChangeEvent<HTMLInputElement>) => void;
   onExport: () => void;
   onBackup: () => void;
@@ -93,9 +93,10 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
 
       <div className="mt-auto grid gap-1 border-t border-side-line pt-4">
         <h2 className="side-heading">Data</h2>
+        {item("Districts and files", new Set(all.map((r) => r.district)).size, screen === "data", () => onScreen("data"), Database)}
         <label className="side-item focus-within:outline-2 focus-within:outline-side-ink">
           <Upload size={16} aria-hidden />Update data
-          <input type="file" accept=".json" className="sr-only" onChange={onImport} />
+          <input type="file" accept=".json" multiple className="sr-only" onChange={onImport} />
         </label>
         <button className="side-item" disabled={!canExport} onClick={onExport}>
           <Download size={16} aria-hidden />Export CSV

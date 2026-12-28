@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { ChevronLeft, ChevronRight, Menu, Moon, PhoneCall, Search, Sun, Upload } from "lucide-react";
 import {
-  DEFAULT_MESSAGE, EMPTY, WEBSITE, bulkChange, countChanges, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toRows,
+  DEFAULT_MESSAGE, EMPTY, WEBSITE, bulkChange, countByDistrict, districtFile, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toRows,
 } from "./data.js";
 import BulkBar from "./BulkBar";
 import CallMode from "./CallMode";
+import DataView, { type Report } from "./DataView";
 import FilterBar from "./FilterBar";
 import LeadPanel from "./LeadPanel";
 import LeadTable from "./LeadTable";
@@ -51,7 +52,8 @@ export default function App() {
   const [message, setMessage] = useState(() => localStorage.getItem(MESSAGE_KEY) ?? DEFAULT_MESSAGE);
   const [filter, setFilter] = useState(NO_FILTER);
   const [sort, setSort] = useState("best");
-  const [screen, setScreen] = useState<"today" | "leads">("leads");
+  const [screen, setScreen] = useState<"today" | "leads" | "data">("leads");
+  const [report, setReport] = useState<Report[]>([]);
   const [page, setPage] = useState(0);
   const drawer = useRef<HTMLDialogElement>(null);
   const [summary, setSummary] = useState(false);
@@ -140,20 +142,41 @@ export default function App() {
     };
   }, []);
 
-  async function importFile(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
+  /** Adds one or more files (leads.json, a district file or a backup) to what is already here. */
+  async function importFiles(files: File[]) {
     drawer.current?.close(); // so the result message is visible
-    try {
-      const data = JSON.parse(await file.text());
-      const next = importInto(store, data) as Store; // throws on a wrong file
-      const { added, updated } = countChanges(store, next);
-      setStore((s) => importInto(s, data) as Store);
-      setNotice({ text: `${file.name}: ${added} new, ${updated} updated, ${Object.keys(next.leads).length} leads in total.`, bad: false });
-    } catch {
-      setNotice({ text: "That file could not be read. Choose leads.json or a backup from this dashboard.", bad: true });
+    let next = store;
+    const parsed: unknown[] = [];
+    const lines: Report[] = [];
+    for (const file of files) {
+      try {
+        const data = JSON.parse(await file.text());
+        const merged = importInto(next, data) as Store; // throws on a wrong file
+        lines.push({ file: file.name, changes: countByDistrict(next, merged) });
+        parsed.push(data);
+        next = merged;
+      } catch {
+        lines.push({ file: file.name, changes: null });
+      }
     }
+    if (parsed.length) setStore((s) => parsed.reduce<Store>((acc, data) => importInto(acc, data) as Store, s));
+    setReport(lines);
+    const text = lines.map((l) => {
+      if (!l.changes) return `${l.file} could not be read.`;
+      const parts = Object.entries(l.changes).map(([d, c]) => `${d} ${c.added} new, ${c.updated} updated`);
+      return `${l.file}: ${parts.join(", ") || "nothing new"}.`;
+    }).join(" ");
+    setNotice({
+      text: parsed.length
+        ? `${text} ${Object.keys(next.leads).length.toLocaleString("en-IN")} leads in total.`
+        : `${text} Choose leads.json, a district file or a backup from this dashboard.`,
+      bad: parsed.length === 0,
+    });
+  }
+  function importFromInput(e: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length) void importFiles(files);
   }
 
   const change = (id: string, next: Crm) =>
@@ -180,7 +203,8 @@ export default function App() {
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   const current = Math.min(page, pages - 1);
   const today = screen === "today";
-  const title = today ? "Today" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
+  const data = screen === "data";
+  const title = data ? "Data" : today ? "Today" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
 
   const pageRows = rows.slice(current * PAGE, (current + 1) * PAGE);
   const toggle = (id: string) => setSelected((s) => {
@@ -218,7 +242,7 @@ export default function App() {
   const sidebar = (
     <Sidebar all={all} scope={scope} placed={placed} filter={filter} apply={apply} canExport={rows.length > 0}
       screen={screen} onScreen={(next) => { setScreen(next); drawer.current?.close(); }}
-      onImport={importFile}
+      onImport={importFromInput}
       onExport={() => { download("leads.csv", "\uFEFF" + toCsv(rows), "text/csv"); drawer.current?.close(); }}
       onBackup={() => { download("leads-backup.json", JSON.stringify(store), "application/json"); drawer.current?.close(); }}
       onReload={import.meta.env.DEV ? () => void sync(true) : undefined} />
@@ -241,7 +265,7 @@ export default function App() {
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold leading-tight">{title}</h1>
             <p className="hidden text-sm text-muted sm:block">
-              {today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
+              {data ? "One file per district. Add a file to update the website" : today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
             </p>
           </div>
           <label className="control order-last flex w-full items-center gap-2 focus-within:border-accent sm:order-none sm:w-80">
@@ -252,9 +276,9 @@ export default function App() {
           </label>
           <label className="btn-primary cursor-pointer focus-within:outline-2" title="Load a newer leads.json or a backup">
             <Upload size={16} aria-hidden /><span className="max-sm:sr-only">Update data</span>
-            <input type="file" accept=".json" className="sr-only" onChange={importFile} />
+            <input type="file" accept=".json" multiple className="sr-only" onChange={importFromInput} />
           </label>
-          {!today && all.length > 0 && (
+          {!today && !data && all.length > 0 && (
             <button className="btn" onClick={startCalling} title="Go through leads one at a time">
               <PhoneCall size={16} aria-hidden /><span className="max-sm:sr-only">Call mode</span>
             </button>
@@ -277,9 +301,12 @@ export default function App() {
             </p>
             <label className="btn-primary mt-4 focus-within:outline-2">
               <Upload size={16} aria-hidden />Import leads
-              <input type="file" accept=".json" className="sr-only" onChange={importFile} />
+              <input type="file" accept=".json" multiple className="sr-only" onChange={importFromInput} />
             </label>
           </section>
+        ) : data ? (
+          <DataView rows={all} report={report} onFiles={(files) => void importFiles(files)}
+            onDownload={(d) => download(`${d.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`, JSON.stringify(districtFile(store, d)), "application/json")} />
         ) : today ? (
           <TodayView all={all} message={message} onOpen={setOpenId} onChange={change} />
         ) : (

@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { STATUSES, WEBSITE } from "./data.js";
 import type { Row } from "./types";
-import { CATEGORY_LABELS, NO_FILTER, PHONE_LABELS, RATING_LABELS, STATUS_LABELS, type Filter } from "./ui";
+import { CATEGORY_LABELS, NO_FILTER, PHONE_LABELS, PLANNED, RATING_LABELS, STATUS_LABELS, type Filter } from "./ui";
 
 type Props = {
   all: Row[]; filter: Filter; apply: (next: Partial<Filter>) => void;
@@ -11,13 +11,6 @@ type Props = {
   total: number;
 };
 type Option = [value: string, label: string];
-
-/** Places the scraper covers, so they show in the lists before any lead is saved. */
-const PLANNED: { state: string; districts: string[] }[] = [
-  { state: "Jharkhand", districts: ["Bokaro", "Dhanbad"] },
-  { state: "Rajasthan", districts: ["Bhiwadi", "Alwar"] },
-  { state: "Uttar Pradesh", districts: ["Kanpur", "Lucknow"] },
-];
 
 const SORT_LABELS: Record<string, string> = {
   best: "Best leads", reviews: "Most reviews", area: "Area", name: "Name", followUp: "Follow-up date",

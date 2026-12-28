@@ -71,6 +71,23 @@ export function addDays(days, from = new Date()) {
   return day.toLocaleDateString("en-CA");
 }
 
+/** Per district, how many leads an import added and how many saved ones it changed. */
+export function countByDistrict(before, after) {
+  const out = {};
+  for (const [id, lead] of Object.entries(after.leads)) {
+    const old = before.leads[id];
+    const kind = !old ? "added" : Object.keys(lead).some((k) => lead[k] !== old[k]) ? "updated" : "";
+    if (!kind) continue;
+    out[lead.district] ??= { added: 0, updated: 0 };
+    out[lead.district][kind]++;
+  }
+  return out;
+}
+
+/** The leads of one district in the scraper's file format, so Update data can load them again. */
+export const districtFile = (store, district) =>
+  Object.values(store.leads).filter((l) => l.district === district);
+
 export function removeLead(store, id) {
   const leads = { ...store.leads };
   const crm = { ...store.crm };

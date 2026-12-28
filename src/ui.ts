@@ -40,6 +40,13 @@ export const PHONE_LABELS: Record<string, string> = {
 };
 export const RATING_LABELS: Record<string, string> = { "4": "4.0 and up", "4.5": "4.5 and up" };
 
+/** Places the scraper covers, so they show in lists before any lead is saved. */
+export const PLANNED: { state: string; districts: string[] }[] = [
+  { state: "Jharkhand", districts: ["Bokaro", "Dhanbad"] },
+  { state: "Rajasthan", districts: ["Bhiwadi", "Alwar"] },
+  { state: "Uttar Pradesh", districts: ["Kanpur", "Lucknow"] },
+];
+
 export type Filter = {
   search: string; category: string; state: string; district: string; area: string; phone: string; rating: string; website: string; status: string; due: boolean;
 };

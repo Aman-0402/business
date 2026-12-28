@@ -44,7 +44,7 @@ export const RATING_LABELS: Record<string, string> = { "4": "4.0 and up", "4.5":
 export const PLANNED: { state: string; districts: string[] }[] = [
   { state: "Jharkhand", districts: ["Bokaro", "Dhanbad"] },
   { state: "Rajasthan", districts: ["Bhiwadi", "Alwar"] },
-  { state: "Uttar Pradesh", districts: ["Kanpur", "Lucknow"] },
+  { state: "Uttar Pradesh", districts: ["Kanpur", "Lucknow", "Prayagraj"] },
   { state: "Gujarat", districts: ["Vadodara", "Surat"] },
 ];
 

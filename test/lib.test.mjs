@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addReviews, alwarAreaOf, areaOf, dhanbadAreaOf, inAlwar, inBhiwadi, inDhanbad, inBokaro, inKanpur, inLucknow, inSurat, inVadodara, suratAreaOf, vadodaraAreaOf, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
+import { addReviews, alwarAreaOf, areaOf, dhanbadAreaOf, inAlwar, inBhiwadi, inDhanbad, inBokaro, inKanpur, inLucknow, inPrayagraj, prayagrajAreaOf, inSurat, inVadodara, suratAreaOf, vadodaraAreaOf, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
 import { importInto, mergeLeads, removeLead, selectRows, toCsv, toRows, whatsappUrl } from "../src/data.js";
 
 test("toMobile keeps mobiles and drops landlines", () => {
@@ -129,4 +129,12 @@ test("Kanpur and Lucknow still match by pincode", () => {
   assert.equal(inKanpur("Unnao 209801"), false);
   assert.equal(inLucknow("Hazratganj, Lucknow 226001"), true);
   assert.equal(inLucknow("Kanpur 208002"), false);
+});
+
+test("Prayagraj matches by pincode 211, or by either city name", () => {
+  assert.equal(inPrayagraj("Civil Lines, Prayagraj, Uttar Pradesh 211001"), true);
+  assert.equal(inPrayagraj("Katra, Allahabad"), true);
+  assert.equal(inPrayagraj("Kanpur 208002"), false);
+  assert.equal(inPrayagraj("Jhunsi, Prayagraj 211019"), true);
+  assert.equal(prayagrajAreaOf("12 Tagore Town, Prayagraj"), "Tagore Town");
 });

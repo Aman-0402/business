@@ -197,3 +197,6 @@ another project's file layout. Do not follow their paths here.
   16 categories, matched by pincode (Vadodara 390, Surat 395 and 3942) or city name. Area lists are
   guesses. Other Gujarat cities (Ahmedabad, Rajkot) later. Scrape is queued after the Kanpur,
   Dhanbad and Lucknow run that is in progress.
+- Owner asked for Prayagraj (Uttar Pradesh): added as a district (`--district prayagraj`), same 16
+  categories, matched by pincode 211 or the name Prayagraj or Allahabad. Area list is a guess.
+  Queued after Lucknow and the two Gujarat cities.

@@ -110,6 +110,11 @@ export const lucknowAreaOf = localityIn([
   "Chowk", "Rajajipuram", "Jankipuram", "Aashiana", "Vikas Nagar", "Kapoorthala", "Faizabad Road", "Chinhat",
 ]);
 
+export const prayagrajAreaOf = localityIn([
+  "Civil Lines", "Katra", "Colonelganj", "George Town", "Georgetown", "Lukerganj", "Alopibagh", "Naini", "Jhunsi",
+  "Teliyarganj", "Mumfordganj", "Sulem Sarai", "Rajrooppur", "Chowk", "Allenganj", "Bamrauli", "Phaphamau",
+  "Daraganj", "Kydganj", "Baluaghat", "Tagore Town", "Muirabad", "Bairahna", "Dhoomanganj", "Khuldabad",
+]);
 export const vadodaraAreaOf = localityIn([
   "Alkapuri", "Fatehgunj", "Sayajigunj", "Karelibaug", "Manjalpur", "Makarpura", "Gotri", "Akota", "Vasna",
   "Waghodia Road", "Productivity Road", "Race Course", "Harni", "Nizampura", "Subhanpura", "Gorwa", "Tarsali",
@@ -123,7 +128,7 @@ export const suratAreaOf = localityIn([
 
 /**
  * The pincode decides when there is one, else the city name does.
- * Kanpur Nagar is 208, Lucknow 226, Vadodara city 390, Surat city 395 and its suburbs 3942.
+ * Kanpur Nagar is 208, Lucknow 226, Prayagraj city 211, Vadodara city 390, Surat city 395 and its suburbs 3942.
  */
 const inCity = (pinStarts, name) => (address) => {
   const text = String(address ?? "");
@@ -132,6 +137,7 @@ const inCity = (pinStarts, name) => (address) => {
 };
 export const inKanpur = inCity(["208"], /kanpur/i);
 export const inLucknow = inCity(["226"], /lucknow/i);
+export const inPrayagraj = inCity(["211"], /prayagraj|allahabad/i);
 export const inVadodara = inCity(["390"], /vadodara|baroda/i);
 export const inSurat = inCity(["395", "3942"], /surat/i);
 
@@ -159,6 +165,10 @@ export const DISTRICTS = {
   lucknow: {
     name: "Lucknow", state: "Uttar Pradesh", city: "Lucknow", areas: ["Lucknow", "Gomti Nagar Lucknow", "Aliganj Lucknow", "Alambagh Lucknow"],
     has: inLucknow, areaOf: lucknowAreaOf,
+  },
+  prayagraj: {
+    name: "Prayagraj", state: "Uttar Pradesh", city: "Prayagraj", areas: ["Prayagraj", "Civil Lines Prayagraj", "Naini Prayagraj", "Jhunsi Prayagraj"],
+    has: inPrayagraj, areaOf: prayagrajAreaOf,
   },
   vadodara: {
     name: "Vadodara", state: "Gujarat", city: "Vadodara", areas: ["Vadodara", "Alkapuri Vadodara", "Manjalpur Vadodara", "Waghodia Road Vadodara"],

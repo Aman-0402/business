@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { STATUSES, WEBSITE, directionsUrl, whatsappUrl } from "./data.js";
 import type { Crm, Row } from "./types";
+import { STATUS_LABELS } from "./ui";
 
 export const safeHref = (url: string) => (/^https?:\/\//i.test(url) ? url : undefined);
 export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
@@ -53,7 +54,7 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
 
         <label className="grid gap-1 text-sm font-medium">Status
           <select className="control" value={row.status} onChange={(e) => onChange({ status: e.target.value })}>
-            {STATUSES.map((s: string) => <option key={s}>{s}</option>)}
+            {STATUSES.map((s: string) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
           </select>
         </label>
         <label className="grid gap-1 text-sm font-medium">Google review count

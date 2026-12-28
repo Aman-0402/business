@@ -28,6 +28,8 @@ export const CATEGORY_GROUPS: [title: string, keys: string[]][] = [
 
 export const STATUS_LABELS: Record<string, string> = {
   new: "New",
+  "no answer": "Did not pick up",
+  "call later": "Call later",
   contacted: "Contacted",
   interested: "Interested",
   "not interested": "Not interested",

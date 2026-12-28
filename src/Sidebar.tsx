@@ -1,14 +1,14 @@
 import type { ChangeEvent } from "react";
 import {
   Ban, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, Download, HardDriveDownload,
-  Database, LayoutGrid, PhoneOutgoing, RefreshCw, Star, Upload, type LucideIcon,
+  Clock, Database, LayoutGrid, PhoneMissed, PhoneOutgoing, RefreshCw, Star, Upload, type LucideIcon,
 } from "lucide-react";
 import { STATUSES, isDue } from "./data.js";
 import type { Row } from "./types";
 import { CATEGORY_GROUPS, CATEGORY_LABELS, STATUS_LABELS, type Filter } from "./ui";
 
 const ICONS: Record<string, LucideIcon> = {
-  new: CircleDashed, contacted: PhoneOutgoing, interested: Star,
+  new: CircleDashed, "no answer": PhoneMissed, "call later": Clock, contacted: PhoneOutgoing, interested: Star,
   "not interested": CircleX, won: CircleCheck, "do not contact": Ban,
 };
 

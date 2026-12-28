@@ -227,10 +227,10 @@ export default function App() {
     clearSelection();
   };
   function startCalling() {
-    // Without a status filter, only leads still to call: new ones and follow-ups that are due.
+    // Without a status filter, only leads still to call: new ones, retries and follow-ups that are due.
     const open = !filter.status && !filter.due;
     const queue = rows
-      .filter((r) => r.phone && r.status !== "do not contact" && (!open || r.status === "new" || isDue(r)))
+      .filter((r) => r.phone && r.status !== "do not contact" && (!open || ["new", "no answer", "call later"].includes(r.status) || isDue(r)))
       .slice(0, CALL_QUEUE);
     if (!queue.length) {
       setNotice({ text: "No leads with a phone number to call in this view.", bad: false });

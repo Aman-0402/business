@@ -202,3 +202,5 @@ another project's file layout. Do not follow their paths here.
   Queued after Lucknow and the two Gujarat cities.
 - Owner asked for Ranchi (Jharkhand): added as a district (`--district ranchi`), same 16 categories,
   matched by pincode 834 or the name Ranchi. Area list is a guess. Queued last, after Prayagraj.
+- Owner asked for two new statuses: Did not pick up (
+o answer) and Call later (call later). Both show in the pipeline, filters, bulk change and call mode. In call mode they set the follow-up to tomorrow unless a later date is already set. Call mode now also queues leads with these two statuses.

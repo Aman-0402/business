@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight, MapPin, MessageCircle, Navigation, Phone, Star, X } from "lucide-react";
-import { WEBSITE, addDays, directionsUrl, whatsappUrl } from "./data.js";
+import { WEBSITE, addDays, directionsUrl, today, whatsappUrl } from "./data.js";
 import { safeHref, telHref } from "./LeadPanel";
 import type { Crm, Row } from "./types";
 import { STATUS_LABELS } from "./ui";
@@ -14,7 +14,9 @@ type Props = {
   onClose: () => void;
 };
 
-const OUTCOMES = ["contacted", "interested", "not interested", "do not contact"];
+const OUTCOMES = ["no answer", "call later", "contacted", "interested", "not interested", "do not contact"];
+/** These two come back tomorrow unless a later date is already set. */
+const RETRY = new Set(["no answer", "call later"]);
 const BIG = "btn h-14 flex-1 flex-col gap-0.5 text-sm";
 
 /** One lead at a time, with big buttons: for calling down a list or walking a market. */
@@ -107,7 +109,11 @@ export default function CallMode({ all, ids, message, onChange, onClose }: Props
             <div className="grid grid-cols-2 gap-2">
               {OUTCOMES.map((s) => (
                 <button key={s} className="btn h-12" aria-pressed={row.status === s}
-                  onClick={() => { onChange(row.id, { status: s }); go(i + 1); }}>
+                  onClick={() => {
+                    const retry = RETRY.has(s) && (!row.followUp || row.followUp <= today());
+                    onChange(row.id, { status: s, ...(retry ? { followUp: addDays(1) } : {}) });
+                    go(i + 1);
+                  }}>
                   {STATUS_LABELS[s]}
                 </button>
               ))}

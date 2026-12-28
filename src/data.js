@@ -1,6 +1,6 @@
 // Browser-side data: import leads, keep call status and notes, filter, export.
 
-export const STATUSES = ["new", "contacted", "interested", "not interested", "won", "do not contact"];
+export const STATUSES = ["new", "no answer", "call later", "contacted", "interested", "not interested", "won", "do not contact"];
 export const WEBSITE = { none: "No website", social: "Social page only", website: "Has website" };
 export const DEFAULT_MESSAGE =
   "Namaste, I build websites for businesses in {district}. May I show you a sample website for {name}?";

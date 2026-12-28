@@ -200,3 +200,5 @@ another project's file layout. Do not follow their paths here.
 - Owner asked for Prayagraj (Uttar Pradesh): added as a district (`--district prayagraj`), same 16
   categories, matched by pincode 211 or the name Prayagraj or Allahabad. Area list is a guess.
   Queued after Lucknow and the two Gujarat cities.
+- Owner asked for Ranchi (Jharkhand): added as a district (`--district ranchi`), same 16 categories,
+  matched by pincode 834 or the name Ranchi. Area list is a guess. Queued last, after Prayagraj.

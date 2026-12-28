@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addReviews, alwarAreaOf, areaOf, dhanbadAreaOf, inAlwar, inBhiwadi, inDhanbad, inBokaro, inKanpur, inLucknow, inPrayagraj, prayagrajAreaOf, inSurat, inVadodara, suratAreaOf, vadodaraAreaOf, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
+import { addReviews, alwarAreaOf, areaOf, dhanbadAreaOf, inAlwar, inBhiwadi, inDhanbad, inBokaro, inKanpur, inLucknow, inRanchi, ranchiAreaOf, inPrayagraj, prayagrajAreaOf, inSurat, inVadodara, suratAreaOf, vadodaraAreaOf, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
 import { importInto, mergeLeads, removeLead, selectRows, toCsv, toRows, whatsappUrl } from "../src/data.js";
 
 test("toMobile keeps mobiles and drops landlines", () => {
@@ -137,4 +137,12 @@ test("Prayagraj matches by pincode 211, or by either city name", () => {
   assert.equal(inPrayagraj("Kanpur 208002"), false);
   assert.equal(inPrayagraj("Jhunsi, Prayagraj 211019"), true);
   assert.equal(prayagrajAreaOf("12 Tagore Town, Prayagraj"), "Tagore Town");
+});
+
+test("Ranchi matches by pincode 834, or by name", () => {
+  assert.equal(inRanchi("Lalpur, Ranchi, Jharkhand 834001"), true);
+  assert.equal(inRanchi("Kanke Road, Ranchi"), true);
+  assert.equal(inRanchi("Bokaro Steel City 827004"), false);
+  assert.equal(inRanchi("Dhanbad 826001"), false);
+  assert.equal(ranchiAreaOf("Near Booty More, Ranchi"), "Booty More");
 });

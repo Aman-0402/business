@@ -42,7 +42,7 @@ export const RATING_LABELS: Record<string, string> = { "4": "4.0 and up", "4.5":
 
 /** Places the scraper covers, so they show in lists before any lead is saved. */
 export const PLANNED: { state: string; districts: string[] }[] = [
-  { state: "Jharkhand", districts: ["Bokaro", "Dhanbad"] },
+  { state: "Jharkhand", districts: ["Bokaro", "Dhanbad", "Ranchi"] },
   { state: "Rajasthan", districts: ["Bhiwadi", "Alwar"] },
   { state: "Uttar Pradesh", districts: ["Kanpur", "Lucknow", "Prayagraj"] },
   { state: "Gujarat", districts: ["Vadodara", "Surat"] },

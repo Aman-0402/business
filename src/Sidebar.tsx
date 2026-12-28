@@ -1,7 +1,7 @@
 import { Fragment, type ChangeEvent } from "react";
 import {
   Ban, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, Download, HardDriveDownload,
-  Clock, Database, DoorClosed, FileText, Hammer, Handshake, IndianRupee, LayoutGrid, PackageCheck, PhoneMissed, PhoneOff, PhoneOutgoing, Send, RefreshCw, Star, Upload, type LucideIcon,
+  Clock, Database, DoorClosed, FileSpreadsheet, FileText, Hammer, Handshake, IndianRupee, LayoutGrid, PackageCheck, PhoneMissed, PhoneOff, PhoneOutgoing, Send, RefreshCw, Star, Upload, type LucideIcon,
 } from "lucide-react";
 import { isDue } from "./data.js";
 import type { Row } from "./types";
@@ -25,13 +25,14 @@ type Props = {
   screen: "today" | "leads" | "data";
   onScreen: (screen: "today" | "leads" | "data") => void;
   onImport: (e: ChangeEvent<HTMLInputElement>) => void;
-  onExport: () => void;
+  onExport: (kind: "csv" | "xlsx", scope: "filtered" | "all") => void;
+  /** Leads matching the filters, and all leads. */
+  filteredCount: number;
   onBackup: () => void;
   onReload?: () => void;
-  canExport: boolean;
 };
 
-export default function Sidebar({ all, scope, placed, filter, apply, screen, onScreen, onImport, onExport, onBackup, onReload, canExport }: Props) {
+export default function Sidebar({ all, scope, placed, filter, apply, screen, onScreen, onImport, onExport, onBackup, onReload, filteredCount }: Props) {
   const leads = screen === "leads";
   const go = (next: Partial<Filter>) => { onScreen("leads"); apply(next); };
   const counts = new Map<string, number>();
@@ -115,9 +116,13 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
           <Upload size={16} aria-hidden />Update data
           <input type="file" accept=".json" multiple className="sr-only" onChange={onImport} />
         </label>
-        <button className="side-item" disabled={!canExport} onClick={onExport}>
-          <Download size={16} aria-hidden />Export CSV
-        </button>
+        <h2 className="side-heading mt-2">Export</h2>
+        {filteredCount !== all.length && (<>
+          {item(`CSV, filtered`, filteredCount, false, () => onExport("csv", "filtered"), Download)}
+          {item(`Excel, filtered`, filteredCount, false, () => onExport("xlsx", "filtered"), FileSpreadsheet)}
+        </>)}
+        {item(filteredCount !== all.length ? "CSV, all leads" : "CSV", all.length, false, () => onExport("csv", "all"), Download)}
+        {item(filteredCount !== all.length ? "Excel, all leads" : "Excel", all.length, false, () => onExport("xlsx", "all"), FileSpreadsheet)}
         <button className="side-item" disabled={!all.length} onClick={onBackup}>
           <HardDriveDownload size={16} aria-hidden />Back up
         </button>

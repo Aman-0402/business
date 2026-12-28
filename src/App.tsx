@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { ChevronLeft, ChevronRight, Menu, Moon, PhoneCall, Search, Sun, Upload } from "lucide-react";
 import {
-  DEFAULT_MESSAGE, EMPTY, WEBSITE, UNREACHABLE, bulkChange, countByDistrict, districtFile, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toRows,
+  DEFAULT_MESSAGE, EMPTY, WEBSITE, UNREACHABLE, bulkChange, countByDistrict, districtFile, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toRows, today as today_,
 } from "./data.js";
 import BulkBar from "./BulkBar";
 import CallMode from "./CallMode";
@@ -35,9 +35,9 @@ function loadOld(): Store {
   }
 }
 
-function download(name: string, text: string, type: string) {
+function download(name: string, data: string | Uint8Array, type: string) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.href = URL.createObjectURL(new Blob([data as BlobPart], { type }));
   a.download = name;
   a.click();
   URL.revokeObjectURL(a.href);
@@ -239,11 +239,29 @@ export default function App() {
     setCallIds(queue.map((r) => r.id));
   }
 
+  /** Downloads the leads that match the filters, or every lead, as CSV or Excel. */
+  async function exportLeads(kind: "csv" | "xlsx", scope: "filtered" | "all") {
+    drawer.current?.close();
+    const list = scope === "all" ? all : rows;
+    if (!list.length) {
+      setNotice({ text: "No leads to export.", bad: true });
+      return;
+    }
+    const name = `leads-${scope === "all" ? "all" : filter.district ? filter.district.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "filtered"}-${today_()}`;
+    if (kind === "csv") {
+      download(`${name}.csv`, "\uFEFF" + toCsv(list), "text/csv");
+    } else {
+      const { toXlsx } = await import("./xlsx.js"); // loaded only when needed
+      download(`${name}.xlsx`, toXlsx(list), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    }
+    setNotice({ text: `Exported ${list.length.toLocaleString("en-IN")} leads to ${name}.${kind}.`, bad: false });
+  }
+
   const sidebar = (
-    <Sidebar all={all} scope={scope} placed={placed} filter={filter} apply={apply} canExport={rows.length > 0}
+    <Sidebar all={all} scope={scope} placed={placed} filter={filter} apply={apply} filteredCount={rows.length}
       screen={screen} onScreen={(next) => { setScreen(next); drawer.current?.close(); }}
       onImport={importFromInput}
-      onExport={() => { download("leads.csv", "\uFEFF" + toCsv(rows), "text/csv"); drawer.current?.close(); }}
+      onExport={(kind, scope) => void exportLeads(kind, scope)}
       onBackup={() => { download("leads-backup.json", JSON.stringify(store), "application/json"); drawer.current?.close(); }}
       onReload={import.meta.env.DEV ? () => void sync(true) : undefined} />
   );

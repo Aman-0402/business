@@ -168,7 +168,7 @@ export const whatsappUrl = (row, template) =>
 export const directionsUrl = (row) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${row.name}, ${row.address}`)}`;
 
-const COLUMNS = [
+export const COLUMNS = [
   "name", "category", "type", "state", "district", "area", "address", "phone", "mobile", "website",
   "websiteStatus", "rating", "reviewCount", "status", "starred", "attempts", "followUp", "notes",
 ];
@@ -180,8 +180,15 @@ function cell(value) {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
+/** One cell of an export. Yes and no and zero read better than true, false and 0. */
+export function exportValue(row, column) {
+  if (column === "starred") return row.starred ? "yes" : "";
+  if (column === "attempts") return row.attempts || "";
+  return row[column] ?? "";
+}
+
 export function toCsv(rows) {
-  return [COLUMNS, ...rows.map((r) => COLUMNS.map((c) => r[c]))]
+  return [COLUMNS, ...rows.map((r) => COLUMNS.map((c) => exportValue(r, c)))]
     .map((row) => row.map(cell).join(","))
     .join("\r\n");
 }

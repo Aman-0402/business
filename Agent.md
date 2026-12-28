@@ -193,3 +193,7 @@ another project's file layout. Do not follow their paths here.
   (leads, share without a website, last collected, download as a district file) and a drop zone.
   Leads only in a downloaded district file: use Back up to keep status and notes. Checked in
   Chrome at 1400px and 390px. Not tested on a physical phone.
+- Owner asked for Gujarat: Vadodara and Surat added as districts (`--district vadodara|surat`), same
+  16 categories, matched by pincode (Vadodara 390, Surat 395 and 3942) or city name. Area lists are
+  guesses. Other Gujarat cities (Ahmedabad, Rajkot) later. Scrape is queued after the Kanpur,
+  Dhanbad and Lucknow run that is in progress.

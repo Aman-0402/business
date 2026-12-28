@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addReviews, alwarAreaOf, areaOf, dhanbadAreaOf, inAlwar, inBhiwadi, inDhanbad, inBokaro, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
+import { addReviews, alwarAreaOf, areaOf, dhanbadAreaOf, inAlwar, inBhiwadi, inDhanbad, inBokaro, inKanpur, inLucknow, inSurat, inVadodara, suratAreaOf, vadodaraAreaOf, placeId, toMobile, websiteStatus } from "../scraper/lib.mjs";
 import { importInto, mergeLeads, removeLead, selectRows, toCsv, toRows, whatsappUrl } from "../src/data.js";
 
 test("toMobile keeps mobiles and drops landlines", () => {
@@ -107,4 +107,26 @@ test("Rajasthan addresses: Bhiwadi is kept apart from Alwar", () => {
   assert.equal(inAlwar("Near Station, Rajasthan 301001"), true);
   assert.equal(inAlwar("Jaipur, Rajasthan 302001"), false);
   assert.equal(alwarAreaOf("Hope Circus, Alwar"), "Hope Circus");
+});
+
+test("Gujarat cities match by pincode, then by name", () => {
+  assert.equal(inVadodara("Alkapuri, Vadodara, Gujarat 390007"), true);
+  assert.equal(inVadodara("Waghodia Road, Baroda"), true);
+  assert.equal(inVadodara("Padra, Gujarat 391440"), false);
+  assert.equal(inVadodara("Adajan, Surat 395009"), false);
+  assert.equal(inSurat("Adajan, Surat, Gujarat 395009"), true);
+  assert.equal(inSurat("Udhna, Surat 394210"), true);
+  assert.equal(inSurat("Bardoli, Gujarat 394601"), false);
+  assert.equal(inSurat("Katargam, Surat"), true);
+  assert.equal(inSurat("Alkapuri, Vadodara 390007"), false);
+  assert.equal(vadodaraAreaOf("12 Alkapuri Society, Vadodara"), "Alkapuri");
+  assert.equal(suratAreaOf("Near Parle Point, Surat"), "Parle Point");
+  assert.equal(suratAreaOf("Somewhere in Surat"), "Other");
+});
+
+test("Kanpur and Lucknow still match by pincode", () => {
+  assert.equal(inKanpur("Swaroop Nagar, Kanpur 208002"), true);
+  assert.equal(inKanpur("Unnao 209801"), false);
+  assert.equal(inLucknow("Hazratganj, Lucknow 226001"), true);
+  assert.equal(inLucknow("Kanpur 208002"), false);
 });

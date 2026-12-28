@@ -110,14 +110,30 @@ export const lucknowAreaOf = localityIn([
   "Chowk", "Rajajipuram", "Jankipuram", "Aashiana", "Vikas Nagar", "Kapoorthala", "Faizabad Road", "Chinhat",
 ]);
 
-/** The pincode decides when there is one: Kanpur Nagar is 208, Lucknow is 226. */
-const inCity = (pinStart, name) => (address) => {
+export const vadodaraAreaOf = localityIn([
+  "Alkapuri", "Fatehgunj", "Sayajigunj", "Karelibaug", "Manjalpur", "Makarpura", "Gotri", "Akota", "Vasna",
+  "Waghodia Road", "Productivity Road", "Race Course", "Harni", "Nizampura", "Subhanpura", "Gorwa", "Tarsali",
+  "Ajwa Road", "Raopura", "Pratap Nagar", "Tandalja", "Atladara",
+]);
+export const suratAreaOf = localityIn([
+  "Adajan", "Vesu", "Piplod", "Athwa", "Varachha", "Katargam", "Udhna", "Althan", "Citylight", "Rander",
+  "Pandesara", "Sachin", "Dumas Road", "Ghod Dod Road", "Parle Point", "Nanpura", "Sarthana", "Bhatar",
+  "Majura Gate", "Ved Road", "Mota Varachha", "Singanpore",
+]);
+
+/**
+ * The pincode decides when there is one, else the city name does.
+ * Kanpur Nagar is 208, Lucknow 226, Vadodara city 390, Surat city 395 and its suburbs 3942.
+ */
+const inCity = (pinStarts, name) => (address) => {
   const text = String(address ?? "");
-  const pin = text.match(/\b2\d{5}\b/)?.[0];
-  return pin ? pin.startsWith(pinStart) : name.test(text);
+  const pin = text.match(new RegExp(`\\b${pinStarts[0][0]}\\d{5}\\b`))?.[0];
+  return pin ? pinStarts.some((start) => pin.startsWith(start)) : name.test(text);
 };
-export const inKanpur = inCity("208", /kanpur/i);
-export const inLucknow = inCity("226", /lucknow/i);
+export const inKanpur = inCity(["208"], /kanpur/i);
+export const inLucknow = inCity(["226"], /lucknow/i);
+export const inVadodara = inCity(["390"], /vadodara|baroda/i);
+export const inSurat = inCity(["395", "3942"], /surat/i);
 
 export const DISTRICTS = {
   bokaro: {
@@ -143,6 +159,14 @@ export const DISTRICTS = {
   lucknow: {
     name: "Lucknow", state: "Uttar Pradesh", city: "Lucknow", areas: ["Lucknow", "Gomti Nagar Lucknow", "Aliganj Lucknow", "Alambagh Lucknow"],
     has: inLucknow, areaOf: lucknowAreaOf,
+  },
+  vadodara: {
+    name: "Vadodara", state: "Gujarat", city: "Vadodara", areas: ["Vadodara", "Alkapuri Vadodara", "Manjalpur Vadodara", "Waghodia Road Vadodara"],
+    has: inVadodara, areaOf: vadodaraAreaOf,
+  },
+  surat: {
+    name: "Surat", state: "Gujarat", city: "Surat", areas: ["Surat", "Adajan Surat", "Varachha Surat", "Udhna Surat"],
+    has: inSurat, areaOf: suratAreaOf,
   },
 };
 

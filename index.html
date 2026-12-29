@@ -8,9 +8,19 @@
     <link rel="apple-touch-icon" href="%BASE_URL%icon-180.png" />
     <title>Business Leads</title>
     <link rel="icon" href="%BASE_URL%icon-192.png" />
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem("bokaro-leads-theme")==="dark"?"dark":"light"}catch(e){}</script>
+    <style>
+      /* Shown until the app code arrives, so a slow signal never shows a blank page. */
+      .boot{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:14px;background:#f3f8f8;color:#456}
+      .boot i{width:34px;height:34px;border-radius:50%;border:3px solid #cfe3e3;border-top-color:#0b6b66;animation:boot .8s linear infinite}
+      [data-theme=dark] .boot{background:#0f1719;color:#9ab}
+      [data-theme=dark] .boot i{border-color:#26383b;border-top-color:#5fd0c4}
+      @keyframes boot{to{transform:rotate(360deg)}}
+      @media (prefers-reduced-motion:reduce){.boot i{animation:none}}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot" role="status"><i></i><span>Loading Business Leads</span></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

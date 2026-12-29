@@ -11,4 +11,9 @@ createRoot(document.getElementById("root")!).render(<><App /><Splash /></>);
 // Live site only: lets the installed app open without a signal.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+  // A new version took over while the page was open: App offers a refresh. Not on the first install.
+  const hadWorker = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadWorker) window.dispatchEvent(new Event("app-updated"));
+  });
 }

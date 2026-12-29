@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { ChevronLeft, ChevronRight, Menu, Moon, PhoneCall, Search, Send, Share2, Sun, Upload } from "lucide-react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { ChevronLeft, ChevronRight, Menu, Moon, PhoneCall, RefreshCw, Send, Share2, Sun, Upload } from "lucide-react";
 import {
   DEFAULT_MESSAGE, EMPTY, WEBSITE, UNREACHABLE, bulkChange, countByDistrict, districtFile, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toJson, toRows, today as today_,
 } from "./data.js";
@@ -16,7 +16,9 @@ import NewLeadDialog from "./NewLeadDialog";
 import Overview from "./Overview";
 import Presets from "./Presets";
 import ReportsView from "./ReportsView";
+import SearchBox from "./SearchBox";
 import SendDialog from "./SendDialog";
+import Skeleton from "./Skeleton";
 import Sidebar from "./Sidebar";
 import TodayView from "./TodayView";
 import { isAssignment, isReport, sentSnapshot, startAssignment, unsentCount, updatedCount } from "./intern.js";
@@ -65,6 +67,20 @@ export default function App() {
   const [intern, setIntern] = useState<Intern | null>(null);
   const [dialog, setDialog] = useState<"" | "assign" | "send" | "add">("");
   const locked = intern !== null;
+  // What the app is working on right now, so a long import or export never looks frozen.
+  const [busy, setBusy] = useState("");
+  const [updateReady, setUpdateReady] = useState(false);
+  useEffect(() => {
+    const on = () => setUpdateReady(true);
+    window.addEventListener("app-updated", on);
+    return () => window.removeEventListener("app-updated", on);
+  }, []);
+  /** Shows the busy bar, lets it paint, then runs the slow work. */
+  async function working<T>(label: string, run: () => Promise<T>): Promise<T> {
+    setBusy(label);
+    await new Promise((r) => setTimeout(r, 40));
+    try { return await run(); } finally { setBusy(""); }
+  }
   const [report, setReport] = useState<Report[]>([]);
   const [page, setPage] = useState(0);
   const drawer = useRef<HTMLDialogElement>(null);
@@ -175,7 +191,10 @@ export default function App() {
     setNotice({ text: `List loaded for ${meta.intern || "you"}: ${Object.keys(fresh.leads).length} leads. Call them, then press Send to admin.`, bad: false });
   }
 
-  async function importFiles(files: File[]) {
+  const importFiles = (files: File[]) =>
+    working(`Reading ${files.length === 1 ? "1 file" : `${files.length} files`}`, () => importFilesNow(files));
+
+  async function importFilesNow(files: File[]) {
     drawer.current?.close(); // so the result message is visible
     const read = await Promise.all(files.map(async (file) => {
       try { return { file, data: JSON.parse(await file.text()) as unknown }; } catch { return { file, data: undefined }; }
@@ -234,11 +253,15 @@ export default function App() {
   };
 
   const all = useMemo(() => toRows(store) as Row[], [store]);
-  const rows = useMemo(() => selectRows(all, filter, sort) as Row[], [all, filter, sort]);
+  // Typing in the search box stays smooth with 30,000 leads: the list catches up a moment later.
+  const lazyFilter = useDeferredValue(filter);
+  const lazySort = useDeferredValue(sort);
+  const stale = lazyFilter !== filter || lazySort !== sort;
+  const rows = useMemo(() => selectRows(all, lazyFilter, lazySort) as Row[], [all, lazyFilter, lazySort]);
   // The same filters minus one, so the summary can still show that one's other choices.
-  const forWebsite = useMemo(() => selectRows(all, { ...filter, website: "" }) as Row[], [all, filter]);
-  const forCategory = useMemo(() => selectRows(all, { ...filter, category: "", website: "" }) as Row[], [all, filter]);
-  const forArea = useMemo(() => selectRows(all, { ...filter, area: "" }) as Row[], [all, filter]);
+  const forWebsite = useMemo(() => selectRows(all, { ...lazyFilter, website: "" }) as Row[], [all, lazyFilter]);
+  const forCategory = useMemo(() => selectRows(all, { ...lazyFilter, category: "", website: "" }) as Row[], [all, lazyFilter]);
+  const forArea = useMemo(() => selectRows(all, { ...lazyFilter, area: "" }) as Row[], [all, lazyFilter]);
   const open = all.find((r) => r.id === openId);
   const districts = [...new Set(all.map((r) => r.district))].sort();
   const placed = all.filter((r) => (!filter.state || r.state === filter.state)
@@ -285,7 +308,10 @@ export default function App() {
   }
 
   /** Downloads the leads that match the filters, or every lead, as CSV or Excel. */
-  async function exportLeads(kind: "csv" | "xlsx" | "pdf" | "json", scope: "filtered" | "all") {
+  const exportLeads = (kind: "csv" | "xlsx" | "pdf" | "json", scope: "filtered" | "all") =>
+    working(`Preparing ${kind === "xlsx" ? "Excel" : kind.toUpperCase()}`, () => exportNow(kind, scope));
+
+  async function exportNow(kind: "csv" | "xlsx" | "pdf" | "json", scope: "filtered" | "all") {
     drawer.current?.close();
     const list = scope === "all" ? all : rows;
     if (!list.length) {
@@ -345,10 +371,23 @@ export default function App() {
       onReload={import.meta.env.DEV ? () => void sync(true) : undefined} />
   );
 
-  if (!ready) return <p role="status" className="p-6 text-sm">{notice.text || "Loading leads..."}</p>;
+  if (!ready) return <Skeleton error={notice.bad ? notice.text : undefined} onReload={() => location.reload()} />;
 
   return (
     <div className="mx-auto max-w-[1600px] lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+      {busy && (
+        <div role="status" className="fixed inset-x-0 top-0 z-50">
+          <div className="busy-bar" />
+          <p className="mx-auto mt-2 w-fit rounded-full border border-line bg-surface px-4 py-1.5 text-sm shadow-sm">{busy}...</p>
+        </div>
+      )}
+      {updateReady && (
+        <div role="status" className="panel fixed inset-x-3 bottom-3 z-50 flex flex-wrap items-center gap-3 p-4 shadow-lg sm:inset-x-auto sm:right-4 sm:w-96">
+          <p className="min-w-0 flex-1 text-sm">A new version of Business Leads is ready.</p>
+          <button className="btn-primary" onClick={() => location.reload()}><RefreshCw size={16} aria-hidden />Refresh</button>
+          <button className="btn" onClick={() => setUpdateReady(false)}>Later</button>
+        </div>
+      )}
       <aside className="sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-side text-side-ink lg:block">{sidebar}</aside>
       <dialog ref={drawer} className="drawer lg:hidden" aria-label="Menu"
         onClick={(e) => e.target === drawer.current && drawer.current.close()}>
@@ -365,12 +404,7 @@ export default function App() {
               {reports ? "What your interns did. Review it, then add it to your data" : data ? "One file per district. Add a file to update the website" : today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
             </p>
           </div>
-          <label className="control order-last flex w-full items-center gap-2 focus-within:border-accent sm:order-none sm:w-80">
-            <Search size={16} className="text-muted" aria-hidden />
-            <input className="w-full bg-transparent outline-none" type="search" aria-label="Search"
-              placeholder="Search name, phone, notes" value={filter.search}
-              onChange={(e) => { setScreen("leads"); apply({ search: e.target.value }); }} />
-          </label>
+          <SearchBox value={filter.search} onSearch={(text) => { setScreen("leads"); apply({ search: text }); }} />
           {locked ? (
             <button className="btn-primary" onClick={() => setDialog("send")}>
               <Send size={16} aria-hidden /><span className="max-sm:sr-only">Send to admin</span>
@@ -428,7 +462,7 @@ export default function App() {
         ) : today ? (
           <TodayView all={all} message={message} onOpen={setOpenId} onChange={change} />
         ) : (
-          <>
+          <div className={`grid gap-4 transition-opacity ${stale ? "opacity-60" : ""}`} aria-busy={stale}>
             <button className="btn justify-between lg:hidden" aria-expanded={summary} onClick={() => setSummary(!summary)}>
               <span>{rows.filter((r) => r.websiteStatus !== "website").length} of {rows.length} have no website</span>
               <span className="text-accent">{summary ? "Hide summary" : "Summary"}</span>
@@ -473,7 +507,7 @@ export default function App() {
                 )}
               </>
             )}
-          </>
+          </div>
         )}
       </main>
 

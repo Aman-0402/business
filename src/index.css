@@ -192,3 +192,19 @@ dialog.modal {
   border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); color: var(--ink); padding: 0;
 }
 dialog.modal::backdrop { background: oklch(10% 0.02 200 / 0.55); }
+
+/* Loading and refreshing */
+.skeleton, .skeleton-dark {
+  background-image: linear-gradient(90deg, transparent, oklch(100% 0 0 / 0.55), transparent);
+  background-size: 200% 100%; background-repeat: no-repeat; animation: shimmer 1.4s ease-in-out infinite;
+}
+.skeleton { background-color: var(--line); }
+.skeleton-dark { background-color: var(--side-line); background-image: linear-gradient(90deg, transparent, oklch(100% 0 0 / 0.12), transparent); }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.busy-bar { height: 3px; background: var(--line); overflow: hidden; }
+.busy-bar::after { content: ""; display: block; height: 100%; width: 40%; background: var(--accent); animation: busy 1.1s ease-in-out infinite; }
+@keyframes busy { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, .skeleton-dark { animation: none; background-image: none; }
+  .busy-bar::after { animation: none; width: 100%; opacity: 0.6; }
+}

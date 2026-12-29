@@ -144,7 +144,13 @@ const SORTS = {
   followUp: (a, b) => (a.followUp || "9999").localeCompare(b.followUp || "9999"),
 };
 
-export function selectRows(rows, { search = "", category = "", state = "", district = "", area = "", phone = "", rating = "", website = "", status = "", due = false, starred = false }, sort = "best") {
+/** Google's business type text for a restaurant, cafe, sweet shop and the like. Not an internet cafe. */
+const FOOD = /restaurant|caf[eé]|dhaba|bakery|sweet|biryani|pizza|fast food|eatery|canteen|juice|ice cream|food|snack|tiffin|\btea\b|\bmess\b/i;
+export const isFood = (type) => FOOD.test(type) && !/internet|cyber/i.test(type);
+/** The Type filter value that means every food business. */
+export const FOOD_TYPE = "~food";
+
+export function selectRows(rows, { search = "", category = "", state = "", district = "", area = "", phone = "", rating = "", website = "", status = "", due = false, starred = false, type = "" }, sort = "best") {
   const q = search.trim().toLowerCase();
   return rows
     .filter((r) =>
@@ -158,7 +164,8 @@ export function selectRows(rows, { search = "", category = "", state = "", distr
       (!website || (website === "gap" ? r.websiteStatus !== "website" : r.websiteStatus === website)) &&
       (!status || r.status === status) &&
       (!due || isDue(r)) &&
-      (!starred || r.starred))
+      (!starred || r.starred) &&
+      (!type || (type === FOOD_TYPE ? isFood(r.type) : r.type === type)))
     .sort(SORTS[sort] ?? SORTS.best);
 }
 

@@ -11,6 +11,7 @@ const BUILT_IN: Preset[] = [
     filter: { website: "gap", phone: "mobile", rating: "4", status: "new" } },
   { name: "No site, any phone", builtin: true, sort: "best", filter: { website: "gap", phone: "phone", status: "new" } },
   { name: "Top rated, no site", builtin: true, sort: "best", filter: { website: "none", rating: "4.5" } },
+  { name: "Restaurants, no site", builtin: true, sort: "best", filter: { type: "~food", website: "gap" } },
   { name: "Follow-ups due", builtin: true, sort: "followUp", filter: { due: true } },
 ];
 const PLACE = ["state", "district", "area", "category"] as const;

@@ -26,3 +26,14 @@ test("starred filter and due list skip finished leads", () => {
   assert.equal(selectRows(all, { starred: true }, "name").map((r) => r.name).join(""), "A");
   assert.equal(selectRows(all, { due: true }, "name").length, 0);
 });
+
+test("type filter matches one type or every food business", () => {
+  const all = toRows(mergeLeads(EMPTY, [
+    { id: "a", name: "A", type: "North Indian restaurant" },
+    { id: "b", name: "B", type: "Sweet shop" },
+    { id: "c", name: "C", type: "Internet cafe" },
+    { id: "d", name: "D", type: "Dentist" },
+  ]));
+  assert.equal(selectRows(all, { type: "~food" }, "name").map((r) => r.name).join(""), "AB");
+  assert.equal(selectRows(all, { type: "Dentist" }, "name").map((r) => r.name).join(""), "D");
+});

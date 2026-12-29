@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
-import { STATUSES, WEBSITE } from "./data.js";
+import { FOOD_TYPE, STATUSES, WEBSITE, isFood } from "./data.js";
 import type { Row } from "./types";
 import { CATEGORY_LABELS, NO_FILTER, PHONE_LABELS, PLANNED, RATING_LABELS, STATUS_LABELS, type Filter } from "./ui";
 
@@ -31,17 +31,28 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total }: P
   const inState = all.filter((r) => !filter.state || r.state === filter.state);
   const inDistrict = inState.filter((r) => !filter.district || r.district === filter.district);
   const categoryLabel = (c: string) => CATEGORY_LABELS[c] ?? c;
+  // Business types in the chosen place and category, most common first, with food as one choice.
+  const inCategory = inDistrict.filter((r) => !filter.category || r.category === filter.category);
+  const typeCounts = new Map<string, number>();
+  for (const r of inCategory) if (r.type) typeCounts.set(r.type, (typeCounts.get(r.type) ?? 0) + 1);
+  const foodCount = inCategory.filter((r) => isFood(r.type)).length;
+  const typeOptions: Option[] = [
+    ...(foodCount ? [[FOOD_TYPE, `Restaurants, cafes and food (${foodCount})`] as Option] : []),
+    ...[...typeCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 80)
+      .map(([t, n]): Option => [t, `${t} (${n})`]),
+  ];
 
   // Choosing a wider place clears the narrower ones, which may not exist inside it.
   const plannedDistricts = PLANNED.filter((p) => !filter.state || p.state === filter.state).flatMap((p) => p.districts);
   // District unlocks once a state is chosen, Area once a district is chosen.
   const fields: { key: keyof Filter; label: string; options: Option[]; reset?: Partial<Filter>; locked?: string }[] = [
-    { key: "state", label: "State", options: counted(all, "state", (v) => v, PLANNED.map((p) => p.state)), reset: { district: "", area: "" } },
-    { key: "district", label: "District", options: counted(inState, "district", (v) => v, plannedDistricts), reset: { area: "" },
+    { key: "state", label: "State", options: counted(all, "state", (v) => v, PLANNED.map((p) => p.state)), reset: { district: "", area: "", type: "" } },
+    { key: "district", label: "District", options: counted(inState, "district", (v) => v, plannedDistricts), reset: { area: "", type: "" },
       locked: filter.state ? undefined : "Pick a state first" },
     { key: "area", label: "Area", options: counted(inDistrict, "area"),
       locked: filter.district ? undefined : "Pick a district first" },
-    { key: "category", label: "Category", options: counted(inDistrict, "category", categoryLabel) },
+    { key: "category", label: "Category", options: counted(inDistrict, "category", categoryLabel), reset: { type: "" } },
+    { key: "type", label: "Type", options: typeOptions },
     { key: "website", label: "Website", options: [["gap", "No own website"], ...Object.entries(WEBSITE as Record<string, string>)] },
     { key: "phone", label: "Phone", options: Object.entries(PHONE_LABELS) },
     { key: "rating", label: "Rating", options: Object.entries(RATING_LABELS) },

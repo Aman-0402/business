@@ -53,6 +53,10 @@ body {
   color: var(--ink);
 }
 
+/* A pop-up is open: the page behind it does not scroll, and a scroll that reaches the end of the pop-up stops there. */
+html:has(dialog:modal) { overflow: hidden; }
+dialog:modal { overscroll-behavior: contain; }
+
 /* Sidebar: black with a faint blue light from the top. */
 aside.bg-side, dialog.drawer {
   background-image: radial-gradient(120% 40% at 50% 0%, oklch(32% 0.14 264 / 0.55), transparent 70%);

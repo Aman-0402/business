@@ -16,4 +16,5 @@ export type Intern = {
   base: Record<string, Crm>; sent: Record<string, Crm>; reportedAt?: string;
 };
 export type Store = { leads: Record<string, Lead>; crm: Record<string, Crm>; removed: Record<string, boolean> };
-export type Row = Lead & Required<Crm>;
+/** A lead as shown: its scraped details, its call notes, and the demo site that fits it (derived, never saved). */
+export type Row = Lead & Required<Crm> & { demo: string };

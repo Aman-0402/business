@@ -1,5 +1,6 @@
 // Browser-side data: import leads, keep call status and notes, filter, export.
 
+import { planFor } from "./plans.js";
 import { betterArea } from "./areas.js";
 import { messageFor } from "./messages.js";
 
@@ -150,6 +151,8 @@ export function toRows(store) {
     reviewCount: store.crm[l.id]?.reviewCount || String(l.reviews ?? ""),
     edit: store.crm[l.id]?.edit ?? {},
     at: store.crm[l.id]?.at ?? "",
+    // The demo site that fits this business (a key from plans.js), or "" when none does yet.
+    demo: planFor(l)?.key ?? "",
     };
   });
 }
@@ -173,7 +176,7 @@ export const isFood = (type) => FOOD.test(type) && !/internet|cyber/i.test(type)
 /** The Type filter value that means every food business. */
 export const FOOD_TYPE = "~food";
 
-export function selectRows(rows, { search = "", category = "", state = "", district = "", area = "", phone = "", rating = "", website = "", status = "", due = false, starred = false, type = "" }, sort = "best") {
+export function selectRows(rows, { search = "", category = "", state = "", district = "", area = "", phone = "", rating = "", website = "", status = "", due = false, starred = false, type = "", demo = "" }, sort = "best") {
   const q = search.trim().toLowerCase();
   return rows
     .filter((r) =>
@@ -188,12 +191,17 @@ export function selectRows(rows, { search = "", category = "", state = "", distr
       (!status || r.status === status) &&
       (!due || isDue(r)) &&
       (!starred || r.starred) &&
+      (!demo || (demo === "none" ? !r.demo : r.demo === demo)) &&
       (!type || (type === FOOD_TYPE ? isFood(r.type) : r.type === type)))
     .sort(SORTS[sort] ?? SORTS.best);
 }
 
+/** The text for one lead with {name} and {district} filled in, ready to copy into WhatsApp. */
+export const filledMessage = (row, template) =>
+  messageFor(row, template).replaceAll("{name}", () => row.name).replaceAll("{district}", () => row.district);
+
 export const whatsappUrl = (row, template) =>
-  `https://wa.me/91${row.mobile.replace(/\D/g, "")}?text=${encodeURIComponent(messageFor(row, template).replaceAll("{name}", () => row.name).replaceAll("{district}", () => row.district))}`;
+  `https://wa.me/91${row.mobile.replace(/\D/g, "")}?text=${encodeURIComponent(filledMessage(row, template))}`;
 
 export const directionsUrl = (row) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${row.name}, ${row.address}`)}`;

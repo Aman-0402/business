@@ -25,7 +25,8 @@ test("the name is used when the type tells nothing", () => {
 
 test("every plan has a unique key and a live-looking address", () => {
   assert.equal(new Set(PLANS.map((p) => p.key)).size, PLANS.length);
-  assert.equal(PLANS.length, 24);
+  assert.equal(PLANS.length, 25);
+  assert.equal(planFor(lead("Something odd", "industry")), undefined, "general is never auto-picked");
   assert.match(planUrl(PLANS[0]), /^https:\/\/aman-0402\.github\.io\/freelancer\/pdf\/packages\/[a-z-]+-website-plans\.pdf$/);
 });
 
@@ -36,4 +37,13 @@ test("the message names the business and carries both links", () => {
   assert.ok(text.includes(planUrl(plan)));
   assert.ok(text.includes("https://aman-0402.github.io/Muskaan/"));
   assert.match(planWhatsappUrl(lead("Dental clinic"), plan), /^https:\/\/wa\.me\/919876543210\?text=/);
+});
+
+test("the message uses WhatsApp bold and italic, and the general plan links the sample list", () => {
+  const row = lead("Hardware store", "shops", "Shree Traders");
+  const text = planMessage(row, PLANS.find((p) => p.key === "general"));
+  assert.match(text, /\*Shree Traders\*/);
+  assert.match(text, /_negotiable_/);
+  assert.ok(text.includes("general-website-plans.pdf"));
+  assert.ok(text.includes("https://aman-0402.github.io/freelancer/work/"));
 });

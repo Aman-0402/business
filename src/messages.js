@@ -1,26 +1,39 @@
 // WhatsApp texts for each category. {name} and {district} are filled in per lead.
 // A text the owner types in the lead panel replaces these for every lead.
 
-export const DEFAULT_MESSAGE =
-  "Namaste, I build websites for businesses in {district}. May I show you a sample website for {name}?";
+// WhatsApp formatting: *bold*, _italic_, and a bullet is a plain dot. Copy and send as it is.
+const SIGN = "\n\n- *Aman Raj*, ARX Infotech\narxinfotech.in";
+
+/** One pitch: who it is for, what a site does for them (three short lines), and a closing question. */
+const pitch = (who, gives) =>
+  `Namaste \u{1F64F}\n\nI am *Aman Raj* from *ARX Infotech*. I build websites for ${who} in {district}.\n\n` +
+  `A website for *{name}* can:\n${gives.map((g) => `\u2022 ${g}`).join("\n")}\n\n` +
+  `Websites start at *\u20B95,000*, ready in about 4 days. I have a ready sample for your kind of business.\n\n` +
+  `_May I send it to you?_${SIGN}`;
+
+export const DEFAULT_MESSAGE = pitch("local businesses", [
+  "show your services, photos and prices",
+  "bring in enquiries on _WhatsApp_",
+  "make you easy to find on _Google_",
+]);
 
 export const CATEGORY_MESSAGES = {
-  coaching: "Namaste, I build websites for coaching centres in {district}. A site for {name} can show your courses, batches and results, and take enquiries from parents. May I show you a sample?",
-  clinics: "Namaste, I build websites for clinics and hospitals in {district}. A site for {name} can show your doctors and timings, and let patients book an appointment. May I show you a sample?",
-  hotels: "Namaste, I build websites for hotels, restaurants and halls in {district}. A site for {name} can show photos, rooms or menu and take booking enquiries. May I show you a sample?",
-  shops: "Namaste, I build websites for shops and showrooms in {district}. A site for {name} can show your products and let customers find you and message you. May I show you a sample?",
-  printing: "Namaste, I build websites for printing businesses in {district}. A site for {name} can show your work, services and rates, and take orders online. May I show you a sample?",
-  events: "Namaste, I build websites for event companies in {district}. A site for {name} can show your past events and packages and take booking enquiries. May I show you a sample?",
-  photo: "Namaste, I build websites for photographers and video studios in {district}. A site for {name} can be a portfolio that brings you wedding and event bookings. May I show you a sample?",
-  travel: "Namaste, I build websites for travel and taxi businesses in {district}. A site for {name} can show your tours, cars and fares and take bookings. May I show you a sample?",
-  salon: "Namaste, I build websites for salons and spas in {district}. A site for {name} can show your services, rates and photos and let customers book a visit. May I show you a sample?",
-  fitness: "Namaste, I build websites for gyms and fitness studios in {district}. A site for {name} can show your plans, trainers and timings and bring in new members. May I show you a sample?",
-  vehicles: "Namaste, I build websites for vehicle dealers and workshops in {district}. A site for {name} can show your vehicles and services and bring in enquiries. May I show you a sample?",
-  pharmacy: "Namaste, I build websites for medical stores and opticals in {district}. A site for {name} can show your range and let customers send an order or prescription. May I show you a sample?",
-  property: "Namaste, I build websites for builders, interior designers and property dealers in {district}. A site for {name} can show your projects and bring in serious enquiries. May I show you a sample?",
-  homesupply: "Namaste, I build websites for hardware, electrical and home supply shops in {district}. A site for {name} can show your products and brands and take enquiries. May I show you a sample?",
-  professionals: "Namaste, I build websites for professionals in {district}. A site for {name} can show your services and experience and help new clients trust and contact you. May I show you a sample?",
-  industry: "Namaste, I build websites for industrial and supply businesses in {district}. A site for {name} can show your products, capacity and contact details to buyers. May I show you a sample?",
+  coaching: pitch("coaching centres", ["show your _courses, batches and results_", "take enquiries from parents on _WhatsApp_", "make you easy to find on _Google_"]),
+  clinics: pitch("clinics and hospitals", ["show your _doctors, timings and services_", "let patients _book an appointment_", "make you easy to find on _Google_"]),
+  hotels: pitch("hotels, restaurants and halls", ["show _photos, rooms or menu_", "take _booking enquiries_ on WhatsApp", "make you easy to find on _Google_"]),
+  shops: pitch("shops and showrooms", ["show your _products and brands_", "let customers find you and _message you_", "make you easy to find on _Google_"]),
+  printing: pitch("printing businesses", ["show your _work, services and rates_", "take _orders_ online", "make you easy to find on _Google_"]),
+  events: pitch("event companies", ["show your _past events and packages_", "take _booking enquiries_", "make you easy to find on _Google_"]),
+  photo: pitch("photographers and video studios", ["be a _portfolio_ of your best work", "bring in _wedding and event bookings_", "make you easy to find on _Google_"]),
+  travel: pitch("travel and taxi businesses", ["show your _tours, cars and fares_", "take _bookings_ on WhatsApp", "make you easy to find on _Google_"]),
+  salon: pitch("salons and spas", ["show your _services, rates and photos_", "let customers _book a visit_", "make you easy to find on _Google_"]),
+  fitness: pitch("gyms and fitness studios", ["show your _plans, trainers and timings_", "bring in _new members_", "make you easy to find on _Google_"]),
+  vehicles: pitch("vehicle dealers and workshops", ["show your _vehicles and services_", "bring in _enquiries_ on WhatsApp", "make you easy to find on _Google_"]),
+  pharmacy: pitch("medical stores and opticals", ["show your _range and brands_", "let customers send an _order or prescription_", "make you easy to find on _Google_"]),
+  property: pitch("builders, interior designers and property dealers", ["show your _projects and photos_", "bring in _serious enquiries_", "make you easy to find on _Google_"]),
+  homesupply: pitch("hardware, electrical and home supply shops", ["show your _products and brands_", "take _enquiries_ on WhatsApp", "make you easy to find on _Google_"]),
+  professionals: pitch("professionals", ["show your _services and experience_", "help new clients _trust and contact you_", "make you easy to find on _Google_"]),
+  industry: pitch("industrial and supply businesses", ["show your _products, capacity and contacts_ to buyers", "take _enquiries_ by call and WhatsApp", "make you easy to find on _Google_"]),
 };
 
 /** The text for one lead: the category text, unless the owner typed their own. */

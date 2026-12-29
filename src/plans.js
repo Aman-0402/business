@@ -32,6 +32,7 @@ export const PLANS = [
   { key: "watch-shop", label: "Watch shop", demo: "Lamha", words: ["watch", "clock"] },
   { key: "boutique", label: "Boutique", demo: "Rangrez", words: ["boutique", "tailor", "cloth", "garment", "saree", "fashion", "textile", "apparel", "readymade", "ethnic", "lehenga", "wear"] },
   { key: "print-shop", label: "Print shop", demo: "Chhapai", words: ["print", "xerox", "flex", "stationer", "photocopy", "banner", "offset"] },
+  { key: "general", label: "General (any business)", demo: "freelancer/work", words: [] },
 ];
 
 /** Plans for categories where nothing in the type matched. Categories not listed here have to be chosen by hand. */
@@ -60,9 +61,24 @@ export const planUrl = (plan) => `${PLAN_BASE}${plan.key}-website-plans.pdf`;
 export const demoUrl = (plan) => `${SITE}${plan.demo}/`;
 export const planFileName = (plan) => `${plan.label.replace(/[^A-Za-z0-9]+/g, "-")}-website-plans.pdf`;
 
-/** The WhatsApp text that goes with a plan: short, with the PDF link and the live demo. */
-export const planMessage = (row, plan) =>
-  `Namaste, here are the website plans and prices for ${row.name}: ${planUrl(plan)}\nLive demo: ${demoUrl(plan)}\nHappy to talk on a call.`;
+/**
+ * The WhatsApp text that goes with a plan, ready to copy: *bold*, _italic_, links on their own lines.
+ * The general plan links the list of sample sites; every other plan links its own live sample.
+ */
+export const planMessage = (row, plan) => {
+  const general = plan.key === "general";
+  return (
+    `Namaste \u{1F64F}\n\n` +
+    `I am *Aman Raj* from *ARX Infotech*. Here are the website plans for *${row.name}*:\n\n` +
+    `\u{1F4C4} *Plans and prices (PDF)*\n${planUrl(plan)}\n\n` +
+    `\u{1F310} *${general ? "Sample websites for 24 kinds of business" : "Live sample website"}*\n${demoUrl(plan)}\n\n` +
+    `\u2022 Plans from *\u20B95,000*, ready in about 4 days\n` +
+    `\u2022 Hosting included, free support after delivery\n` +
+    `\u2022 Price is _negotiable_\n\n` +
+    `_Happy to talk on a call or here on WhatsApp, whenever suits you._\n\n` +
+    `- *Aman Raj*, ARX Infotech\narxinfotech.in`
+  );
+};
 
 export const planWhatsappUrl = (row, plan) =>
   `https://wa.me/91${String(row.mobile).replace(/\D/g, "")}?text=${encodeURIComponent(planMessage(row, plan))}`;

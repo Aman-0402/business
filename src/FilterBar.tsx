@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Braces, Download, Users, FileSpreadsheet, FileText, SlidersHorizontal, X } from "lucide-react";
 import { FOOD_TYPE, STATUSES, WEBSITE, isFood } from "./data.js";
+import { PLANS } from "./plans.js";
 import type { Row } from "./types";
 import { CATEGORY_LABELS, NO_FILTER, PHONE_LABELS, PLANNED, RATING_LABELS, STATUS_LABELS, type Filter } from "./ui";
 
@@ -46,6 +47,14 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total, onE
       .map(([t, n]): Option => [t, `${t} (${n})`]),
   ];
 
+  // The 24 demo sites, with how many leads each one fits in the chosen place, and the ones nothing fits yet.
+  const demoCounts = new Map<string, number>();
+  for (const r of inCategory) demoCounts.set(r.demo || "none", (demoCounts.get(r.demo || "none") ?? 0) + 1);
+  const demoOptions: Option[] = [
+    ...PLANS.filter((p) => p.key !== "general" && demoCounts.get(p.key)).map((p): Option => [p.key, `${p.label} (${demoCounts.get(p.key)})`]),
+    ...(demoCounts.get("none") ? [["none", `No demo yet (${demoCounts.get("none")})`] as Option] : []),
+  ];
+
   // Choosing a wider place clears the narrower ones, which may not exist inside it.
   const plannedDistricts = PLANNED.filter((p) => !filter.state || p.state === filter.state).flatMap((p) => p.districts);
   // District unlocks once a state is chosen, Area once a district is chosen.
@@ -57,6 +66,7 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total, onE
       locked: filter.district ? undefined : "Pick a district first" },
     { key: "category", label: "Category", options: counted(inDistrict, "category", categoryLabel), reset: { type: "" } },
     { key: "type", label: "Type", options: typeOptions },
+    { key: "demo", label: "Demo site", options: demoOptions },
     { key: "website", label: "Website", options: [["gap", "No own website"], ...Object.entries(WEBSITE as Record<string, string>)] },
     { key: "phone", label: "Phone", options: Object.entries(PHONE_LABELS) },
     { key: "rating", label: "Rating", options: Object.entries(RATING_LABELS) },

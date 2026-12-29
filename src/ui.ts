@@ -68,7 +68,7 @@ export const PLANNED: { state: string; districts: string[] }[] = [
 ];
 
 export type Filter = {
-  search: string; category: string; state: string; district: string; area: string; phone: string; rating: string; website: string; status: string; due: boolean; starred: boolean; type: string;
+  search: string; category: string; state: string; district: string; area: string; phone: string; rating: string; website: string; status: string; due: boolean; starred: boolean; type: string; demo: string;
 };
 
 /** A file name part that says what the filters keep, like "kanpur-naubasta-clinics-no-website". */
@@ -93,7 +93,7 @@ export function exportName(f: Filter): string {
   return slug || "filtered";
 }
 
-export const NO_FILTER: Filter = { search: "", category: "", state: "", district: "", area: "", phone: "", rating: "", website: "", status: "", due: false, starred: false, type: "" };
+export const NO_FILTER: Filter = { search: "", category: "", state: "", district: "", area: "", phone: "", rating: "", website: "", status: "", due: false, starred: false, type: "", demo: "" };
 
 /** The main screens of the dashboard. */
 export type Screen = "today" | "leads" | "data" | "reports" | "duplicates";

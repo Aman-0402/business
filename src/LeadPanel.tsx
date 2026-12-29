@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { Star } from "lucide-react";
-import { DEFAULT_MESSAGE, UNREACHABLE, WEBSITE, directionsUrl, whatsappUrl } from "./data.js";
+import { DEFAULT_MESSAGE, UNREACHABLE, WEBSITE, directionsUrl, filledMessage, whatsappUrl } from "./data.js";
 import { messageFor } from "./messages.js";
 import type { Crm, Row } from "./types";
+import CopyButton from "./CopyButton";
 import PlanPdf from "./PlanPdf";
 import StatusPicker from "./StatusPicker";
 import { STATUS_LABELS } from "./ui";
@@ -105,7 +106,10 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
                 : "Your text is used for every lead."}
               {message !== DEFAULT_MESSAGE && <> <button type="button" className="link cursor-pointer" onClick={() => onMessage(DEFAULT_MESSAGE)}>Back to category texts</button></>}
             </p>
-            <a className="btn" href={whatsappUrl(row, message)} target="_blank" rel="noreferrer">Open in WhatsApp</a>
+            <div className="flex flex-wrap gap-2">
+              <a className="btn" href={whatsappUrl(row, message)} target="_blank" rel="noreferrer">Open in WhatsApp</a>
+              <CopyButton text={filledMessage(row, message)} label="Copy message" />
+            </div>
           </div>
         )}
 

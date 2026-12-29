@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Download, ExternalLink, FileText, MessageCircle, Share2 } from "lucide-react";
+import CopyButton from "./CopyButton";
 import { PLANS, planByKey, planFileName, planFor, planMessage, planUrl, planWhatsappUrl } from "./plans.js";
 import { canShareFiles, shareFile } from "./share.js";
 import type { Row } from "./types";
@@ -13,7 +14,7 @@ type Props = { row: Row };
  */
 export default function PlanPdf({ row }: Props) {
   const suggested = planFor(row);
-  const [key, setKey] = useState(suggested?.key ?? "");
+  const [key, setKey] = useState(suggested?.key ?? "general");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const plan = planByKey(key);
@@ -55,10 +56,10 @@ export default function PlanPdf({ row }: Props) {
       <label className="grid gap-1 text-sm text-muted">Plan for this business
         <select className="control text-ink" value={key} onChange={(e) => { setKey(e.target.value); setNote(""); }}>
           <option value="">Choose a plan…</option>
-          {PLANS.map((p) => <option key={p.key} value={p.key}>{p.label}{p.key === suggested?.key ? " (suggested)" : ""}</option>)}
+          {PLANS.map((p) => <option key={p.key} value={p.key}>{p.label}{p.key === (suggested?.key ?? "general") ? " (suggested)" : ""}</option>)}
         </select>
       </label>
-      {!plan && <p className="text-sm text-muted">No plan matches this business type. Choose the closest one.</p>}
+      {!suggested && key === "general" && <p className="text-sm text-muted">No sample matches this business type, so the general plans are chosen. Pick a closer one if you can.</p>}
       {plan && (
         <div className="flex flex-wrap gap-2">
           {canShareFiles() && (
@@ -67,9 +68,16 @@ export default function PlanPdf({ row }: Props) {
           {row.mobile && !blocked && (
             <a className="btn" href={planWhatsappUrl(row, plan)} target="_blank" rel="noreferrer"><MessageCircle size={16} aria-hidden />Send link on WhatsApp</a>
           )}
+          <CopyButton text={planMessage(row, plan)} label="Copy message" />
           <button className="btn" disabled={busy} onClick={() => void run("download")}><Download size={16} aria-hidden />Download</button>
           <a className="btn" href={planUrl(plan)} target="_blank" rel="noreferrer"><ExternalLink size={16} aria-hidden />Open</a>
         </div>
+      )}
+      {plan && (
+        <details className="text-sm">
+          <summary className="cursor-pointer text-muted">See the message</summary>
+          <pre className="mt-1 whitespace-pre-wrap break-words rounded-lg border border-line bg-bg p-3 font-sans text-sm">{planMessage(row, plan)}</pre>
+        </details>
       )}
       <p className="min-h-5 text-sm text-muted" role="status">{busy ? "Loading the PDF…" : note}</p>
     </section>

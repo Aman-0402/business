@@ -1,4 +1,4 @@
-// The Business Leads mark in 3D: a green sphere with a pin, a gold ring and a bead orbiting it.
+// The Business Leads mark in 3D: a blue sphere with a pin, a silver ring and a bead orbiting it.
 // Loaded only for the phone opening screen, so the dashboard itself stays small.
 import {
   Group, Mesh, MeshPhysicalMaterial, NoToneMapping, PerspectiveCamera, PMREMGenerator, Path, Scene,
@@ -26,17 +26,17 @@ const gloss = (color, extra = {}) =>
 
 function buildLogo() {
   const group = new Group();
-  group.add(new Mesh(new SphereGeometry(1.3, 64, 48), gloss(0x10b981, { roughness: 0.18 })));
+  group.add(new Mesh(new SphereGeometry(1.3, 64, 48), gloss(0x2f6bff, { roughness: 0.16 })));
   const pin = new Mesh(pinGeometry(0.22), gloss(0xffffff, { roughness: 0.35 }));
   pin.scale.setScalar(0.62);
   pin.position.set(0, -0.02, 1.2);
   group.add(pin);
   const tilt = new Group();
   tilt.rotation.set(1.25, 0, -0.35);
-  const gold = new MeshPhysicalMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.2, clearcoat: 1 });
-  tilt.add(new Mesh(new TorusGeometry(1.95, 0.06, 20, 120), gold));
+  const ring = new MeshPhysicalMaterial({ color: 0xdbe7ff, metalness: 0.9, roughness: 0.18, clearcoat: 1 });
+  tilt.add(new Mesh(new TorusGeometry(1.95, 0.06, 20, 120), ring));
   const spinner = new Group();
-  const bead = new Mesh(new SphereGeometry(0.2, 32, 24), gold);
+  const bead = new Mesh(new SphereGeometry(0.2, 32, 24), gloss(0x38bdf8, { roughness: 0.15, emissive: 0x0a5a8a }));
   bead.position.x = 1.95;
   spinner.add(bead);
   tilt.add(spinner);

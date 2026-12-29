@@ -40,7 +40,7 @@ export const STATUS_LABELS: Record<string, string> = {
   delivered: "Delivered",
   paid: "Paid",
   "not interested": "Not interested",
-  "no need": "No need for a website",
+  "no need": "They don't deserve the website",
   "wrong number": "Wrong number",
   closed: "Closed down",
   "do not contact": "Do not contact",

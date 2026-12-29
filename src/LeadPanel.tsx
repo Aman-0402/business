@@ -3,6 +3,7 @@ import { Star } from "lucide-react";
 import { DEFAULT_MESSAGE, UNREACHABLE, WEBSITE, directionsUrl, whatsappUrl } from "./data.js";
 import { messageFor } from "./messages.js";
 import type { Crm, Row } from "./types";
+import PlanPdf from "./PlanPdf";
 import StatusPicker from "./StatusPicker";
 import { STATUS_LABELS } from "./ui";
 
@@ -107,6 +108,8 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
             <a className="btn" href={whatsappUrl(row, message)} target="_blank" rel="noreferrer">Open in WhatsApp</a>
           </div>
         )}
+
+        <PlanPdf key={row.id} row={row} />
 
         {!locked && (
           <button className="btn mt-auto self-start text-warn"

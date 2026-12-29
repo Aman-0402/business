@@ -25,7 +25,9 @@ import { isAssignment, isReport, sentSnapshot, startAssignment, unsentCount, upd
 import { canShareFiles, shareFile } from "./share.js";
 import { readIntern, readStore, writeIntern, writeStore } from "./storage.js";
 import type { Crm, Intern, Lead, Row, Store } from "./types";
-import { CATEGORY_LABELS, exportName, filterTitle, NO_FILTER, STATUS_LABELS, type Filter } from "./ui";
+import { CATEGORY_LABELS, exportName, filterTitle, NO_FILTER, STATUS_LABELS, type Filter, type Screen } from "./ui";
+import BackupReminder, { markBackedUp } from "./BackupReminder";
+import DuplicatesView from "./DuplicatesView";
 
 const CALL_QUEUE = 200;
 const CONFIRM_ABOVE = 10;
@@ -62,7 +64,7 @@ export default function App() {
   const [message, setMessage] = useState(() => localStorage.getItem(MESSAGE_KEY) ?? DEFAULT_MESSAGE);
   const [filter, setFilter] = useState(NO_FILTER);
   const [sort, setSort] = useState("best");
-  const [screen, setScreen] = useState<"today" | "leads" | "data" | "reports">("leads");
+  const [screen, setScreen] = useState<Screen>("leads");
   // Set when this browser was opened with an intern's assignment file: then it is a locked list.
   const [intern, setIntern] = useState<Intern | null>(null);
   const [dialog, setDialog] = useState<"" | "assign" | "send" | "add">("");
@@ -241,6 +243,7 @@ export default function App() {
     if (files.length) void importFiles(files);
   }
 
+  const backupNow = () => { download("leads-backup.json", JSON.stringify(store), "application/json"); markBackedUp(); };
   const stamp = (next: Crm): Crm => ({ ...next, at: new Date().toISOString() });
   const change = (id: string, next: Crm) =>
     setStore((s) => ({ ...s, crm: bulkChange(s.crm, [id], stamp(next)) }));
@@ -272,7 +275,8 @@ export default function App() {
   const today = screen === "today";
   const data = screen === "data";
   const reports = screen === "reports";
-  const title = reports ? "Intern reports" : data ? "Data" : today ? "Today" : filter.starred ? "Starred" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
+  const dups = screen === "duplicates";
+  const title = dups ? "Duplicates" : reports ? "Intern reports" : data ? "Data" : today ? "Today" : filter.starred ? "Starred" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
 
   const pageRows = rows.slice(current * PAGE, (current + 1) * PAGE);
   const toggle = (id: string) => setSelected((s) => {
@@ -367,7 +371,7 @@ export default function App() {
       locked={locked} screen={screen} onScreen={(next) => { setScreen(next); drawer.current?.close(); }}
       onImport={importFromInput}
       onExport={(kind, scope) => void exportLeads(kind, scope)}
-      onBackup={() => { download("leads-backup.json", JSON.stringify(store), "application/json"); drawer.current?.close(); }}
+      onBackup={() => { backupNow(); drawer.current?.close(); }}
       onReload={import.meta.env.DEV ? () => void sync(true) : undefined} />
   );
 
@@ -401,7 +405,7 @@ export default function App() {
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold leading-tight">{title}</h1>
             <p className="hidden text-sm text-muted sm:block">
-              {reports ? "What your interns did. Review it, then add it to your data" : data ? "One file per district. Add a file to update the website" : today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
+              {dups ? "The same business listed more than once" : reports ? "What your interns did. Review it, then add it to your data" : data ? "One file per district. Add a file to update the website" : today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
             </p>
           </div>
           <SearchBox value={filter.search} onSearch={(text) => { setScreen("leads"); apply({ search: text }); }} />
@@ -415,7 +419,7 @@ export default function App() {
               <input type="file" accept=".json" multiple className="sr-only" onChange={importFromInput} />
             </label>
           )}
-          {!today && !data && !reports && all.length > 0 && (
+          {!today && !data && !reports && !dups && all.length > 0 && (
             <button className="btn" onClick={startCalling} title="Go through leads one at a time">
               <PhoneCall size={16} aria-hidden /><span className="max-sm:sr-only">Call mode</span>
             </button>
@@ -433,6 +437,8 @@ export default function App() {
             <button className="btn" onClick={() => void shareExport()}><Share2 size={16} aria-hidden />Share this file</button>
           )}
         </div>
+
+        {!locked && ready && <BackupReminder crm={store.crm} onBackup={backupNow} />}
 
         {locked && meta && all.length > 0 && !reports && (
           <InternBar meta={meta} total={all.length} updated={updated} unsent={unsent}
@@ -454,6 +460,9 @@ export default function App() {
               <input type="file" accept=".json" multiple className="sr-only" onChange={importFromInput} />
             </label>
           </section>
+        ) : dups ? (
+          <DuplicatesView rows={all} onOpen={setOpenId}
+            onRemove={(ids) => { setStore((s) => ids.reduce((acc, id) => removeLead(acc, id) as Store, s)); setNotice({ text: `Deleted ${ids.length} ${ids.length === 1 ? "lead" : "leads"}.`, bad: false }); }} />
         ) : reports ? (
           <ReportsView store={store} onApply={(next, text) => { setStore(next); setNotice({ text, bad: false }); }} />
         ) : data ? (

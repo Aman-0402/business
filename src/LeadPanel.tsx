@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Star } from "lucide-react";
-import { UNREACHABLE, WEBSITE, directionsUrl, whatsappUrl } from "./data.js";
+import { DEFAULT_MESSAGE, UNREACHABLE, WEBSITE, directionsUrl, whatsappUrl } from "./data.js";
+import { messageFor } from "./messages.js";
 import type { Crm, Row } from "./types";
 import StatusPicker from "./StatusPicker";
 import { STATUS_LABELS } from "./ui";
@@ -94,9 +95,15 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
         ) : row.mobile && (
           <div className="grid gap-2">
             <label className="grid gap-1 text-sm font-medium">WhatsApp message
-              <textarea className="control min-h-24 py-2" value={message} onChange={(e) => onMessage(e.target.value)} />
+              <textarea className="control min-h-24 py-2" value={messageFor(row, message)} onChange={(e) => onMessage(e.target.value)} />
             </label>
-            <p className="text-sm text-muted">{"{name}"} becomes the business name. Used for every lead.</p>
+            <p className="text-sm text-muted">
+              {"{name}"} becomes the business name.{" "}
+              {message === DEFAULT_MESSAGE
+                ? "Each category has its own text. Edit this one and it replaces the text for every lead."
+                : "Your text is used for every lead."}
+              {message !== DEFAULT_MESSAGE && <> <button type="button" className="link cursor-pointer" onClick={() => onMessage(DEFAULT_MESSAGE)}>Back to category texts</button></>}
+            </p>
             <a className="btn" href={whatsappUrl(row, message)} target="_blank" rel="noreferrer">Open in WhatsApp</a>
           </div>
         )}

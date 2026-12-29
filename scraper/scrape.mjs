@@ -40,6 +40,16 @@ function saveDone() {
 }
 let skippedDone = 0;
 
+/** Listings opened and found outside the district. Remembered so no later search opens them again. */
+const outsideFile = `${dataDir}outside.json`;
+const outsideAll = existsSync(outsideFile) ? JSON.parse(readFileSync(outsideFile, "utf8")) : {};
+const outside = new Set(outsideAll[district.name] ?? []);
+function saveOutside() {
+  outsideAll[district.name] = [...outside];
+  writeFileSync(`${outsideFile}.tmp`, JSON.stringify(outsideAll));
+  renameSync(`${outsideFile}.tmp`, outsideFile);
+}
+
 function save() {
   writeFileSync(`${file}.tmp`, JSON.stringify([...leads.values()], null, 2));
   renameSync(`${file}.tmp`, file);
@@ -152,12 +162,13 @@ try {
         if (added >= limit) break;
         const id = placeId(url);
         // Saved on an earlier run: do not open it again.
-        if (seen.has(id) || leads.has(id)) continue;
+        if (seen.has(id) || leads.has(id) || outside.has(id)) continue;
         seen.add(id);
         await pause();
         try {
           const place = await readPlace(page, url);
-          if (!place.name || !district.has(place.address)) continue;
+          if (!place.name) continue;
+          if (!district.has(place.address)) { outside.add(id); continue; }
           leads.set(id, {
             id,
             ...place,
@@ -185,12 +196,14 @@ try {
       if (!listingFailed && added < limit) {
         done[query] = new Date().toISOString();
         saveDone();
+        saveOutside();
       }
       searchesDone++; writeProgress();
     }
   }
 } finally {
   await browser.close();
+  saveOutside();
   writeProgress(searchesDone >= terms.length * areas.length);
   if (skippedDone) console.log(`Skipped ${skippedDone} searches finished on an earlier run (--redo to search them again).`);
   console.log(`Saved ${added} this run, ${leads.size} total in data/leads.json`);

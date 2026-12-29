@@ -1,11 +1,11 @@
 import { Fragment, type ChangeEvent } from "react";
 import {
   Ban, Braces, ClipboardCheck, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, CircleSlash, Download, HardDriveDownload,
-  Clock, Database, DoorClosed, FileSpreadsheet, FileText, Hammer, Handshake, IndianRupee, LayoutGrid, PackageCheck, PhoneMissed, PhoneOff, PhoneOutgoing, Send, RefreshCw, Star, Upload, type LucideIcon,
+  Clock, Copy, Database, DoorClosed, FileSpreadsheet, FileText, Hammer, Handshake, IndianRupee, LayoutGrid, PackageCheck, PhoneMissed, PhoneOff, PhoneOutgoing, Send, RefreshCw, Star, Upload, type LucideIcon,
 } from "lucide-react";
 import { isDue } from "./data.js";
 import type { Row } from "./types";
-import { CATEGORY_GROUPS, CATEGORY_LABELS, STATUS_GROUPS, STATUS_LABELS, type Filter } from "./ui";
+import { CATEGORY_GROUPS, CATEGORY_LABELS, STATUS_GROUPS, STATUS_LABELS, type Filter, type Screen } from "./ui";
 
 export const STATUS_ICONS: Record<string, LucideIcon> = {
   new: CircleDashed, "no answer": PhoneMissed, "call later": Clock, contacted: PhoneOutgoing, interested: Star,
@@ -22,8 +22,8 @@ type Props = {
   placed: Row[];
   filter: Filter;
   apply: (next: Partial<Filter>) => void;
-  screen: "today" | "leads" | "data" | "reports";
-  onScreen: (screen: "today" | "leads" | "data" | "reports") => void;
+  screen: Screen;
+  onScreen: (screen: Screen) => void;
   /** An intern's browser: only their list, no data tools. */
   locked?: boolean;
   onImport: (e: ChangeEvent<HTMLInputElement>) => void;
@@ -118,6 +118,7 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
       <div className="mt-auto grid gap-1 border-t border-side-line pt-4">
         <h2 className="side-heading">Data</h2>
         {item("Intern reports", -1, screen === "reports", () => onScreen("reports"), ClipboardCheck)}
+        {item("Duplicates", -1, screen === "duplicates", () => onScreen("duplicates"), Copy)}
         {item("Districts and files", new Set(all.map((r) => r.district)).size, screen === "data", () => onScreen("data"), Database)}
         <label className="side-item focus-within:outline-2 focus-within:outline-side-ink">
           <Upload size={16} aria-hidden />Update data

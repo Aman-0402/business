@@ -1,6 +1,7 @@
 // Browser-side data: import leads, keep call status and notes, filter, export.
 
 import { betterArea } from "./areas.js";
+import { messageFor } from "./messages.js";
 
 export const STATUSES = [
   "new", "no answer", "call later", "contacted",
@@ -13,8 +14,7 @@ export const UNREACHABLE = ["do not contact", "wrong number", "closed"];
 /** Nothing left to follow up. */
 const FINISHED = ["won", "paid", "not interested", "no need", ...UNREACHABLE];
 export const WEBSITE = { none: "No website", social: "Social page only", website: "Has website" };
-export const DEFAULT_MESSAGE =
-  "Namaste, I build websites for businesses in {district}. May I show you a sample website for {name}?";
+export { DEFAULT_MESSAGE } from "./messages.js";
 
 export const EMPTY = { leads: {}, crm: {}, removed: {} };
 
@@ -193,7 +193,7 @@ export function selectRows(rows, { search = "", category = "", state = "", distr
 }
 
 export const whatsappUrl = (row, template) =>
-  `https://wa.me/91${row.mobile.replace(/\D/g, "")}?text=${encodeURIComponent(template.replaceAll("{name}", () => row.name).replaceAll("{district}", () => row.district))}`;
+  `https://wa.me/91${row.mobile.replace(/\D/g, "")}?text=${encodeURIComponent(messageFor(row, template).replaceAll("{name}", () => row.name).replaceAll("{district}", () => row.district))}`;
 
 export const directionsUrl = (row) =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${row.name}, ${row.address}`)}`;

@@ -12,6 +12,15 @@ type Props = {
 };
 
 const NEXT = 20;
+const GOAL_KEY = "business-leads-daily-goal";
+const readGoal = () => Math.min(500, Math.max(1, Number(localStorage.getItem(GOAL_KEY)) || 30));
+
+const sameDay = (iso: string) => {
+  if (!iso) return false;
+  const d = new Date(iso);
+  const n = new Date();
+  return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+};
 
 const distinct = (rows: Row[], key: "district" | "area" | "category") =>
   [...new Set(rows.map((r) => r[key]))].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
@@ -25,6 +34,15 @@ export default function TodayView({ all, message, onOpen, onChange }: Props) {
   // Starred leads still being worked, so a bookmark never hides behind the main list.
   const starred = (selectRows(all, { starred: true }, "best") as Row[])
     .filter((r) => ["new", "no answer", "call later", "contacted", "interested", "meeting set", "demo sent", "proposal sent"].includes(r.status));
+  // Leads moved on from New today: calls made, no answers, rejections, anything worked.
+  const worked = all.filter((r) => r.status !== "new" && sameDay(r.at)).length;
+  const [goal, setGoal] = useState(readGoal);
+  const setTarget = (n: number) => {
+    const next = Math.min(500, Math.max(1, n || 1));
+    setGoal(next);
+    try { localStorage.setItem(GOAL_KEY, String(next)); } catch { /* storage full: resets next visit */ }
+  };
+  const pct = Math.min(100, Math.round((worked / goal) * 100));
   const inDistrict = all.filter((r) => !pick.district || r.district === pick.district);
 
   const select = (key: keyof typeof pick, label: string, values: string[], text = (v: string) => v) => (
@@ -39,6 +57,25 @@ export default function TodayView({ all, message, onOpen, onChange }: Props) {
 
   return (
     <div className="grid gap-6">
+      <section aria-labelledby="goal-heading" className="panel grid gap-3 p-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="mr-auto">
+            <h2 id="goal-heading" className="text-lg font-semibold">Today's target</h2>
+            <p className="text-sm text-muted">Leads moved on from New today.</p>
+          </div>
+          <p className="text-2xl font-semibold" aria-live="polite">{worked} <span className="text-base font-normal text-muted">of {goal}</span></p>
+          <label className="grid gap-1 text-sm text-muted">Goal
+            <input type="number" min={1} max={500} inputMode="numeric" className="control w-24 text-ink" value={goal}
+              onChange={(e) => setTarget(Number(e.target.value))} />
+          </label>
+        </div>
+        <div className="h-2.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Progress to today's target"
+          aria-valuemin={0} aria-valuemax={goal} aria-valuenow={Math.min(worked, goal)}>
+          <div className="h-full rounded-full bg-accent transition-[width] duration-300 motion-reduce:transition-none" style={{ width: `${pct}%` }} />
+        </div>
+        {worked >= goal && <p className="text-sm font-medium text-accent">Target reached. Anything more is a bonus.</p>}
+      </section>
+
       <section aria-labelledby="due-heading" className="grid gap-3">
         <h2 id="due-heading" className="text-lg font-semibold">Follow-ups due ({due.length})</h2>
         {due.length ? (

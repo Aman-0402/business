@@ -57,6 +57,7 @@ backend, lead data kept in the browser.
 - `npm run dev` (always http://localhost:5180)
 - `npm run reviews -- <results.jsonl>`: add review counts from a gosom/google-maps-scraper
   `-json` run (kept outside the repository, telemetry off with `DISABLE_TELEMETRY=1`).
+- `npm run scrape` skips searches that finished on an earlier run (kept in `data/searches.json`, ignored). Add `--redo` to search them all again.
 - `npm run split`: write one file per district to `data/districts/` (leads.json is not changed)
 - `npm run eta`: live countdown for the running scrape
 - `npm test`, `npm run check`
@@ -206,3 +207,4 @@ another project's file layout. Do not follow their paths here.
 o answer) and Call later (call later). Both show in the pipeline, filters, bulk change and call mode. In call mode they set the follow-up to tomorrow unless a later date is already set. Call mode now also queues leads with these two statuses.
 - Owner picked four more options. Added a star on any lead (Starred view, filter, bulk Star, Starred list on Today), sales steps (Meeting set, Demo sent, Proposal sent), after the sale (Building, Delivered, Paid), Wrong number and Closed down. Did not pick up now counts tries (shown as Tried 3x, warning from 3). Wrong number, Closed down and Do not contact hide call and WhatsApp. Sidebar statuses are grouped; After the sale and Closed out start closed. Checked in Chrome at 1400px and 390px.
 - Owner asked for a new page title: Business Leads, in the tab, the phone home screen name and the menu (service worker cache bumped to business-leads-v2 so installed copies refresh). Owner also asked for Excel export and export of the filtered list: the menu now has CSV and Excel for the filtered leads and for all leads. The .xlsx is built in the browser with fflate (loaded only when used), text cells only so no formulas run. Checked in Chrome and opened with openpyxl.
+- Owner asked about running one scraper per district at once. Not done: one IP means more block risk, it breaks the one-browser rule, and all runs write one leads file. Instead the scraper now remembers finished searches in `data/searches.json` and skips them on a restart (a search is finished only if every listing opened). `--redo` searches again. Seeded from earlier run logs. Before this, every restart replayed hours of saved searches. Co-operative Colony (Bokaro) was scraped for all 16 categories: 681 new leads.

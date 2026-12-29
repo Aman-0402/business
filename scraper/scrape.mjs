@@ -1,5 +1,6 @@
 // Scrapes Google Maps listings into data/leads.json.
-// Usage: npm run scrape -- coaching [more categories] [--district dhanbad] [--near "Sector 4"] [--limit 20] [--headed]
+// Usage: npm run scrape -- coaching [more categories] [--district dhanbad] [--near "Sector 4"] [--limit 20] [--headed] [--redo]
+// Finished searches are written to data/searches.json and skipped next time. --redo searches them all again.
 import { mkdirSync, readFileSync, renameSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
@@ -8,7 +9,7 @@ import { CATEGORIES, DISTRICTS, placeId, toMobile, websiteStatus } from "./lib.m
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { limit: { type: "string" }, near: { type: "string" }, district: { type: "string", default: "bokaro" }, headed: { type: "boolean" } },
+  options: { limit: { type: "string" }, near: { type: "string" }, district: { type: "string", default: "bokaro" }, headed: { type: "boolean" }, redo: { type: "boolean" } },
 });
 const limit = values.limit ? Number(values.limit) : Infinity;
 if (!Object.hasOwn(DISTRICTS, values.district)) {
@@ -28,6 +29,15 @@ mkdirSync(dataDir, { recursive: true });
 const leads = new Map(
   (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : []).map((l) => [l.id, l]),
 );
+
+/** Searches that ran to the end, with the day they finished. A restart does not repeat them. */
+const doneFile = `${dataDir}searches.json`;
+const done = existsSync(doneFile) ? JSON.parse(readFileSync(doneFile, "utf8")) : {};
+function saveDone() {
+  writeFileSync(`${doneFile}.tmp`, JSON.stringify(done));
+  renameSync(`${doneFile}.tmp`, doneFile);
+}
+let skippedDone = 0;
 
 function save() {
   writeFileSync(`${file}.tmp`, JSON.stringify([...leads.values()], null, 2));
@@ -117,6 +127,13 @@ try {
     for (const area of areas) {
       if (added >= limit) break;
       const query = `${term} in ${area}, ${district.state}`;
+      if (!values.redo && done[query]) {
+        skippedDone++;
+        searchesDone++;
+        if (skippedDone % 10 === 0) writeProgress();
+        continue;
+      }
+      let listingFailed = false;
       let urls;
       try {
         urls = await search(page, query);
@@ -159,8 +176,14 @@ try {
         } catch (err) {
           if (err.message.includes("Stopping")) throw err;
           console.warn(`  skipped one listing: ${err.message.split("\n")[0]}`);
+          listingFailed = true;
           failed();
         }
+      }
+      // Only a search that opened every listing is finished. One that was cut short is tried again.
+      if (!listingFailed && added < limit) {
+        done[query] = new Date().toISOString();
+        saveDone();
       }
       searchesDone++; writeProgress();
     }
@@ -168,5 +191,6 @@ try {
 } finally {
   await browser.close();
   writeProgress(searchesDone >= terms.length * areas.length);
+  if (skippedDone) console.log(`Skipped ${skippedDone} searches finished on an earlier run (--redo to search them again).`);
   console.log(`Saved ${added} this run, ${leads.size} total in data/leads.json`);
 }

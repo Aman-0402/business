@@ -1,6 +1,6 @@
 // Keeps the app opening without a signal. Network first, so updates arrive when online.
 // Lead data is in localStorage, not in this cache.
-const CACHE = "business-leads-v2";
+const CACHE = "business-leads-v3";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

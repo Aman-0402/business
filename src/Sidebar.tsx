@@ -54,9 +54,12 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
 
   return (
     <div className="flex min-h-full flex-col gap-6 p-4">
-      <div className="px-2">
-        <p className="text-lg font-semibold">Business Leads</p>
-        <p className="text-sm text-side-muted">Website sales tracker</p>
+      <div className="flex items-center gap-3 px-2">
+        <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" width={40} height={40} className="size-10 rounded-xl" />
+        <div>
+          <p className="text-lg font-semibold leading-tight">Business Leads</p>
+          <p className="text-sm text-side-muted">Website sales tracker</p>
+        </div>
       </div>
 
       <div className="grid gap-1">

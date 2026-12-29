@@ -347,6 +347,7 @@ export default function App() {
 
             <Presets filter={filter} sort={sort} onApply={showView} />
             <FilterBar all={all} filter={filter} apply={apply} sort={sort} total={rows.length}
+              onExport={(kind) => void exportLeads(kind, "filtered")}
               onSort={(next) => { setSort(next); setPage(0); }} />
 
             {rows.length === 0 ? (

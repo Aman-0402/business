@@ -5,6 +5,15 @@ export type Lead = {
 };
 export type Crm = {
   status?: string; notes?: string; followUp?: string; reviewCount?: string; starred?: boolean; attempts?: number;
+  /** Details corrected by hand, laid over the scraped lead. */
+  edit?: Partial<Record<"name" | "phone" | "mobile" | "website" | "address", string>>;
+  /** When this lead was last changed, as an ISO date. */
+  at?: string;
+};
+/** What an intern's browser remembers about the list it was given. */
+export type Intern = {
+  id: string; intern: string; title: string; createdAt: string;
+  base: Record<string, Crm>; sent: Record<string, Crm>; reportedAt?: string;
 };
 export type Store = { leads: Record<string, Lead>; crm: Record<string, Crm>; removed: Record<string, boolean> };
 export type Row = Lead & Required<Crm>;

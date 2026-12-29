@@ -1,0 +1,89 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { EMPTY, mergeLeads, toRows } from "../src/data.js";
+import { applyReport, cleanUpdate, isAssignment, isReport, makeAssignment, makeReport, reviewReport, sentSnapshot, startAssignment, unsentCount, updatedCount } from "../src/intern.js";
+
+const admin = {
+  ...mergeLeads(EMPTY, [
+    { id: "a", name: "Alpha Clinic", phone: "111", district: "Kanpur", state: "Uttar Pradesh", area: "Naubasta" },
+    { id: "b", name: "Beta Clinic", phone: "222", district: "Kanpur", state: "Uttar Pradesh", area: "Naubasta" },
+    { id: "c", name: "Other", phone: "333", district: "Dhanbad", state: "Jharkhand" },
+  ]),
+  crm: { a: { status: "contacted", notes: "old" } },
+};
+
+test("assignment holds only the chosen leads and their notes", () => {
+  const file = makeAssignment(admin, ["a", "b", "zzz"], "Riya Sen", "Kanpur, Naubasta");
+  assert.ok(isAssignment(file));
+  assert.deepEqual(Object.keys(file.leads).sort(), ["a", "b"]);
+  assert.deepEqual(Object.keys(file.crm), ["a"]);
+  assert.equal(file.intern, "Riya Sen");
+});
+
+test("intern opens the list, works on it, and the report shows only what changed", () => {
+  const { store, meta } = startAssignment(makeAssignment(admin, ["a", "b"], "Riya", "T"));
+  assert.equal(Object.keys(store.leads).length, 2);
+  assert.equal(updatedCount(store, meta), 0);
+  store.crm = { ...store.crm, b: { status: "interested", notes: "Call Monday", attempts: 2, followUp: "2026-12-31", at: "2026-12-30T10:00:00.000Z" } };
+  assert.equal(updatedCount(store, meta), 1);
+  const report = makeReport(store, meta);
+  assert.ok(isReport(report));
+  assert.deepEqual(Object.keys(report.updates), ["b"]);
+  assert.equal(report.updates.b.notes, "Call Monday");
+});
+
+test("admin review shows changes, flags conflicts, skips what is already there", () => {
+  const { store, meta } = startAssignment(makeAssignment(admin, ["a", "b"], "Riya", "T"));
+  store.crm = { ...store.crm, a: { status: "interested", notes: "old" }, b: { status: "no answer", attempts: 1 } };
+  const report = makeReport(store, meta);
+  // Meanwhile the admin changed lead a himself.
+  const busy = { ...admin, crm: { a: { status: "won", notes: "old" } } };
+  const review = reviewReport(busy, report);
+  const a = review.rows.find((r) => r.id === "a");
+  const b = review.rows.find((r) => r.id === "b");
+  assert.equal(a.conflict, true);
+  assert.equal(b.conflict, false);
+  assert.equal(review.stats.changed, 2);
+  assert.equal(review.stats.conflicts, 1);
+  assert.equal(review.stats.tries, 1);
+  // Adding it twice: the second time nothing is new.
+  const applied = applyReport(busy, report, new Set(["b"]));
+  assert.equal(applied.crm.b.status, "no answer");
+  assert.equal(applied.crm.a.status, "won"); // not ticked, so not touched
+  assert.equal(reviewReport(applied, report).rows.find((r) => r.id === "b").same, true);
+});
+
+test("a second report after the first was added is not a conflict", () => {
+  const { store, meta } = startAssignment(makeAssignment(admin, ["b"], "Riya", "T"));
+  store.crm = { b: { status: "no answer", attempts: 1 } };
+  const first = makeReport(store, meta);
+  const afterFirst = applyReport(admin, first, new Set(["b"]));
+  const meta2 = { ...meta, sent: sentSnapshot(store, meta) };
+  assert.equal(unsentCount(store, meta2), 0);
+  store.crm = { b: { status: "interested", attempts: 1 } };
+  assert.equal(unsentCount(store, meta2), 1);
+  const second = makeReport(store, meta2);
+  const row = reviewReport(afterFirst, second).rows[0];
+  assert.equal(row.conflict, false);
+  assert.equal(row.after.status, "interested");
+});
+
+test("new leads from an intern are reviewed and only added when ticked", () => {
+  const { store, meta } = startAssignment(makeAssignment(admin, ["a"], "Riya", "T"));
+  const added = mergeLeads(store, [{ id: "new-shop-1", name: "Fresh Shop", phone: "9", state: "Uttar Pradesh", district: "Kanpur" }]);
+  const report = makeReport({ ...added, crm: store.crm }, meta);
+  const review = reviewReport(admin, report);
+  assert.equal(review.stats.newLeads, 1);
+  assert.equal(applyReport(admin, report, new Set()).leads["new-shop-1"], undefined);
+  const done = applyReport(admin, report, new Set(["new-shop-1"]));
+  assert.equal(done.leads["new-shop-1"].name, "Fresh Shop");
+  assert.equal(done.leads["new-shop-1"].district, "Kanpur");
+});
+
+test("untrusted report values are cleaned, and corrected details show on the row", () => {
+  assert.deepEqual(cleanUpdate({ status: "hacked", notes: 5, followUp: "tomorrow", attempts: -1, edit: { phone: "123", evil: "x" } }), { edit: { phone: "123" } });
+  const rows = toRows({ leads: admin.leads, crm: { a: { edit: { website: "https://www.facebook.com/alpha", phone: "999" } } }, removed: {} });
+  const a = rows.find((r) => r.id === "a");
+  assert.equal(a.phone, "999");
+  assert.equal(a.websiteStatus, "social");
+});

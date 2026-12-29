@@ -1,6 +1,6 @@
 import { Fragment, type ChangeEvent } from "react";
 import {
-  Ban, Braces, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, Download, HardDriveDownload,
+  Ban, Braces, ClipboardCheck, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, Download, HardDriveDownload,
   Clock, Database, DoorClosed, FileSpreadsheet, FileText, Hammer, Handshake, IndianRupee, LayoutGrid, PackageCheck, PhoneMissed, PhoneOff, PhoneOutgoing, Send, RefreshCw, Star, Upload, type LucideIcon,
 } from "lucide-react";
 import { isDue } from "./data.js";
@@ -22,8 +22,10 @@ type Props = {
   placed: Row[];
   filter: Filter;
   apply: (next: Partial<Filter>) => void;
-  screen: "today" | "leads" | "data";
-  onScreen: (screen: "today" | "leads" | "data") => void;
+  screen: "today" | "leads" | "data" | "reports";
+  onScreen: (screen: "today" | "leads" | "data" | "reports") => void;
+  /** An intern's browser: only their list, no data tools. */
+  locked?: boolean;
   onImport: (e: ChangeEvent<HTMLInputElement>) => void;
   onExport: (kind: "csv" | "xlsx" | "pdf" | "json", scope: "filtered" | "all") => void;
   /** Leads matching the filters, and all leads. */
@@ -32,7 +34,7 @@ type Props = {
   onReload?: () => void;
 };
 
-export default function Sidebar({ all, scope, placed, filter, apply, screen, onScreen, onImport, onExport, onBackup, onReload, filteredCount }: Props) {
+export default function Sidebar({ all, scope, placed, filter, apply, screen, onScreen, onImport, onExport, onBackup, onReload, filteredCount, locked }: Props) {
   const leads = screen === "leads";
   const go = (next: Partial<Filter>) => { onScreen("leads"); apply(next); };
   const counts = new Map<string, number>();
@@ -48,7 +50,7 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
     <button key={label} className="side-item" aria-pressed={active} onClick={onClick}>
       {Icon && <Icon size={16} aria-hidden />}
       <span className="truncate">{label}</span>
-      <span className="ml-auto tabular-nums text-side-muted">{count}</span>
+      {count >= 0 && <span className="ml-auto tabular-nums text-side-muted">{count}</span>}
     </button>
   );
 
@@ -112,8 +114,10 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
         </nav>
       )}
 
+      {locked ? <div className="mt-auto" /> : (
       <div className="mt-auto grid gap-1 border-t border-side-line pt-4">
         <h2 className="side-heading">Data</h2>
+        {item("Intern reports", -1, screen === "reports", () => onScreen("reports"), ClipboardCheck)}
         {item("Districts and files", new Set(all.map((r) => r.district)).size, screen === "data", () => onScreen("data"), Database)}
         <label className="side-item focus-within:outline-2 focus-within:outline-side-ink">
           <Upload size={16} aria-hidden />Update data
@@ -139,6 +143,7 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
           </button>
         )}
       </div>
+      )}
     </div>
   );
 }

@@ -116,8 +116,24 @@ export const today = () => new Date().toLocaleDateString("en-CA");
 export const isDue = (row, day = today()) =>
   Boolean(row.followUp) && row.followUp <= day && !FINISHED.includes(row.status);
 
+/** Which kind of website an address is: none, a social page, or the business's own. */
+export function siteStatus(url) {
+  const text = String(url ?? "").trim();
+  if (!text) return "none";
+  return /facebook|instagram|justdial|youtube|linktr\.ee|wa\.me|twitter\.com|x\.com|sulekha|indiamart/i.test(text) ? "social" : "website";
+}
+
+/** A lead with the details someone corrected by hand (name, phone, website, address) laid over it. */
+function applyEdit(lead, edit) {
+  const out = { ...lead, ...edit };
+  if ("website" in edit) out.websiteStatus = siteStatus(edit.website);
+  return out;
+}
+
 export function toRows(store) {
-  return Object.values(store.leads).map((l) => ({
+  return Object.values(store.leads).map((base) => {
+    const l = store.crm[base.id]?.edit ? applyEdit(base, store.crm[base.id].edit) : base;
+    return {
     ...l,
     state: l.state || "Jharkhand",
     district: l.district || "Bokaro",
@@ -128,7 +144,10 @@ export function toRows(store) {
     attempts: store.crm[l.id]?.attempts ?? 0,
     // A number typed by hand wins over the scraped one.
     reviewCount: store.crm[l.id]?.reviewCount || String(l.reviews ?? ""),
-  }));
+    edit: store.crm[l.id]?.edit ?? {},
+    at: store.crm[l.id]?.at ?? "",
+    };
+  });
 }
 
 const RANK = { none: 0, social: 1, website: 2 };

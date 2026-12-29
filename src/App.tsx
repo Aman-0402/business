@@ -1,22 +1,29 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { ChevronLeft, ChevronRight, Menu, Moon, PhoneCall, Search, Sun, Upload } from "lucide-react";
+import { ChevronLeft, ChevronRight, Menu, Moon, PhoneCall, Search, Send, Share2, Sun, Upload } from "lucide-react";
 import {
   DEFAULT_MESSAGE, EMPTY, WEBSITE, UNREACHABLE, bulkChange, countByDistrict, districtFile, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toJson, toRows, today as today_,
 } from "./data.js";
+import AssignDialog from "./AssignDialog";
 import BulkBar from "./BulkBar";
 import { BRAND, logoPng } from "./brand.js";
 import CallMode from "./CallMode";
 import DataView, { type Report } from "./DataView";
 import FilterBar from "./FilterBar";
+import InternBar from "./InternBar";
 import LeadPanel from "./LeadPanel";
 import LeadTable from "./LeadTable";
+import NewLeadDialog from "./NewLeadDialog";
 import Overview from "./Overview";
 import Presets from "./Presets";
+import ReportsView from "./ReportsView";
+import SendDialog from "./SendDialog";
 import Sidebar from "./Sidebar";
 import TodayView from "./TodayView";
-import { readStore, writeStore } from "./storage.js";
-import type { Crm, Row, Store } from "./types";
-import { CATEGORY_LABELS, exportName, NO_FILTER, STATUS_LABELS, type Filter } from "./ui";
+import { isAssignment, isReport, sentSnapshot, startAssignment, unsentCount, updatedCount } from "./intern.js";
+import { canShareFiles, shareFile } from "./share.js";
+import { readIntern, readStore, writeIntern, writeStore } from "./storage.js";
+import type { Crm, Intern, Lead, Row, Store } from "./types";
+import { CATEGORY_LABELS, exportName, filterTitle, NO_FILTER, STATUS_LABELS, type Filter } from "./ui";
 
 const CALL_QUEUE = 200;
 const CONFIRM_ABOVE = 10;
@@ -53,7 +60,11 @@ export default function App() {
   const [message, setMessage] = useState(() => localStorage.getItem(MESSAGE_KEY) ?? DEFAULT_MESSAGE);
   const [filter, setFilter] = useState(NO_FILTER);
   const [sort, setSort] = useState("best");
-  const [screen, setScreen] = useState<"today" | "leads" | "data">("leads");
+  const [screen, setScreen] = useState<"today" | "leads" | "data" | "reports">("leads");
+  // Set when this browser was opened with an intern's assignment file: then it is a locked list.
+  const [intern, setIntern] = useState<Intern | null>(null);
+  const [dialog, setDialog] = useState<"" | "assign" | "send" | "add">("");
+  const locked = intern !== null;
   const [report, setReport] = useState<Report[]>([]);
   const [page, setPage] = useState(0);
   const drawer = useRef<HTMLDialogElement>(null);
@@ -70,13 +81,15 @@ export default function App() {
   const [openId, setOpenId] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [callIds, setCallIds] = useState<string[] | null>(null);
-  const [notice, setNotice] = useState({ text: "", bad: false });
+  // file: the last export, so it can be shared from the phone's share sheet.
+  const [notice, setNotice] = useState<{ text: string; bad: boolean; file?: { name: string; data: string | Uint8Array; type: string } }>({ text: "", bad: false });
 
   useEffect(() => {
-    readStore()
-      .then((found) => {
+    Promise.all([readStore(), readIntern()])
+      .then(([found, meta]) => {
         if (found) saved.current = found as Store;
         setStore((found as Store | undefined) ?? loadOld());
+        setIntern((meta as Intern | undefined) ?? null);
         setReady(true);
       })
       // Not marked ready: saving now could overwrite leads that could not be read.
@@ -119,11 +132,11 @@ export default function App() {
   // data/leads.json is only served by the local dev server, never by the live site.
   // Picks up new leads while the scraper is still running.
   useEffect(() => {
-    if (!import.meta.env.DEV || !ready) return;
+    if (!import.meta.env.DEV || !ready || locked) return;
     void sync();
     const timer = setInterval(() => void sync(), 30_000);
     return () => clearInterval(timer);
-  }, [ready]);
+  }, [ready, locked]);
 
   // Keeps a second tab from overwriting changes made in this one, and the reverse.
   useEffect(() => {
@@ -144,14 +157,42 @@ export default function App() {
   }, []);
 
   /** Adds one or more files (leads.json, a district file or a backup) to what is already here. */
+  /** Opens an intern's assignment: this browser then shows only that list. */
+  function openAssignment(file: any) {
+    if (!intern && Object.keys(store.leads).length > 0) {
+      setNotice({ text: "This is an intern assignment, but this browser already holds lead data. Open it on the intern's phone, or in a private window.", bad: true });
+      return;
+    }
+    if (intern && unsentCount(store, intern) > 0
+      && !window.confirm(`You have ${unsentCount(store, intern)} updates not sent to the admin yet. Load the new list anyway?`)) return;
+    const { store: fresh, meta } = startAssignment(file);
+    setStore(fresh as Store);
+    setIntern(meta as Intern);
+    void writeIntern(meta);
+    setFilter(NO_FILTER);
+    setScreen("leads");
+    setPage(0);
+    setNotice({ text: `List loaded for ${meta.intern || "you"}: ${Object.keys(fresh.leads).length} leads. Call them, then press Send to admin.`, bad: false });
+  }
+
   async function importFiles(files: File[]) {
     drawer.current?.close(); // so the result message is visible
+    const read = await Promise.all(files.map(async (file) => {
+      try { return { file, data: JSON.parse(await file.text()) as unknown }; } catch { return { file, data: undefined }; }
+    }));
+    const assignment = read.find((r) => isAssignment(r.data));
+    if (assignment) return openAssignment(assignment.data);
+    if (locked) {
+      setNotice({ text: "This browser holds an intern list. Only a new assignment file from the admin can be loaded.", bad: true });
+      return;
+    }
     let next = store;
     const parsed: unknown[] = [];
     const lines: Report[] = [];
-    for (const file of files) {
+    let sawReport = false;
+    for (const { file, data } of read) {
       try {
-        const data = JSON.parse(await file.text());
+        if (isReport(data)) { sawReport = true; throw new Error("report"); }
         const merged = importInto(next, data) as Store; // throws on a wrong file
         lines.push({ file: file.name, changes: countByDistrict(next, merged) });
         parsed.push(data);
@@ -170,6 +211,7 @@ export default function App() {
     setNotice({
       text: parsed.length
         ? `${text} ${Object.keys(next.leads).length.toLocaleString("en-IN")} leads in total.`
+        : sawReport ? `${text} That is an intern report. Open Intern reports in the menu to review it.`
         : `${text} Choose leads.json, a district file or a backup from this dashboard.`,
       bad: parsed.length === 0,
     });
@@ -180,8 +222,9 @@ export default function App() {
     if (files.length) void importFiles(files);
   }
 
+  const stamp = (next: Crm): Crm => ({ ...next, at: new Date().toISOString() });
   const change = (id: string, next: Crm) =>
-    setStore((s) => ({ ...s, crm: bulkChange(s.crm, [id], next) }));
+    setStore((s) => ({ ...s, crm: bulkChange(s.crm, [id], stamp(next)) }));
   const clearSelection = () => setSelected((s) => (s.size ? new Set() : s));
   const apply = (next: Partial<Filter>) => {
     setFilter((f) => ({ ...f, ...next }));
@@ -205,7 +248,8 @@ export default function App() {
   const current = Math.min(page, pages - 1);
   const today = screen === "today";
   const data = screen === "data";
-  const title = data ? "Data" : today ? "Today" : filter.starred ? "Starred" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
+  const reports = screen === "reports";
+  const title = reports ? "Intern reports" : data ? "Data" : today ? "Today" : filter.starred ? "Starred" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
 
   const pageRows = rows.slice(current * PAGE, (current + 1) * PAGE);
   const toggle = (id: string) => setSelected((s) => {
@@ -216,7 +260,7 @@ export default function App() {
   const changeSelected = (change: Crm, what: string) => {
     const ids = [...selected];
     if (ids.length > CONFIRM_ABOVE && !window.confirm(`${what} for ${ids.length} leads?`)) return;
-    setStore((s) => ({ ...s, crm: bulkChange(s.crm, ids, change) }));
+    setStore((s) => ({ ...s, crm: bulkChange(s.crm, ids, stamp(change)) }));
     setNotice({ text: `${what} for ${ids.length} leads.`, bad: false });
     setSelected(new Set());
   };
@@ -257,20 +301,44 @@ export default function App() {
       setNotice({ text: `Print window opened for ${list.length.toLocaleString("en-IN")} leads. Choose Save as PDF as the printer.`, bad: false });
       return;
     }
+    let file: { name: string; data: string | Uint8Array; type: string };
     if (kind === "json") {
-      download(`${name}.json`, toJson(list, BRAND), "application/json");
+      file = { name: `${name}.json`, data: toJson(list, BRAND), type: "application/json" };
     } else if (kind === "csv") {
-      download(`${name}.csv`, "\uFEFF" + toCsv(list, BRAND), "text/csv");
+      file = { name: `${name}.csv`, data: "\uFEFF" + toCsv(list, BRAND), type: "text/csv" };
     } else {
       const { toXlsx } = await import("./xlsx.js"); // loaded only when needed
-      download(`${name}.xlsx`, toXlsx(list, BRAND, await logoPng()), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      file = { name: `${name}.xlsx`, data: toXlsx(list, BRAND, await logoPng()), type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
     }
-    setNotice({ text: `Exported ${list.length.toLocaleString("en-IN")} leads to ${name}.${kind}.`, bad: false });
+    download(file.name, file.data, file.type);
+    setNotice({ text: `Exported ${list.length.toLocaleString("en-IN")} leads to ${file.name}.`, bad: false, file });
   }
+
+  /** Sends the file just exported through the phone's share sheet (WhatsApp, email, Drive). */
+  async function shareExport() {
+    const file = notice.file;
+    if (!file) return;
+    const result = await shareFile(file.name, file.data, file.type, "Leads from ARX Infotech");
+    if (result === "unsupported") setNotice({ ...notice, text: "This browser cannot share files. The file was saved to your downloads.", bad: true });
+  }
+
+  const meta = intern;
+  const updated = meta ? updatedCount(store, meta) : 0;
+  const unsent = meta ? unsentCount(store, meta) : 0;
+  const sentNow = () => {
+    if (!meta) return;
+    const next = { ...meta, sent: sentSnapshot(store, meta), reportedAt: new Date().toISOString() } as Intern;
+    setIntern(next);
+    void writeIntern(next);
+  };
+  const addBusiness = (lead: Lead) => {
+    setStore((s) => ({ ...s, leads: { ...s.leads, [lead.id]: lead }, crm: { ...s.crm, [lead.id]: stamp({ notes: `Added by ${meta?.intern ?? "intern"}` }) } }));
+    setNotice({ text: `${lead.name} added to your list.`, bad: false });
+  };
 
   const sidebar = (
     <Sidebar all={all} scope={scope} placed={placed} filter={filter} apply={apply} filteredCount={rows.length}
-      screen={screen} onScreen={(next) => { setScreen(next); drawer.current?.close(); }}
+      locked={locked} screen={screen} onScreen={(next) => { setScreen(next); drawer.current?.close(); }}
       onImport={importFromInput}
       onExport={(kind, scope) => void exportLeads(kind, scope)}
       onBackup={() => { download("leads-backup.json", JSON.stringify(store), "application/json"); drawer.current?.close(); }}
@@ -294,7 +362,7 @@ export default function App() {
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold leading-tight">{title}</h1>
             <p className="hidden text-sm text-muted sm:block">
-              {data ? "One file per district. Add a file to update the website" : today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
+              {reports ? "What your interns did. Review it, then add it to your data" : data ? "One file per district. Add a file to update the website" : today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
             </p>
           </div>
           <label className="control order-last flex w-full items-center gap-2 focus-within:border-accent sm:order-none sm:w-80">
@@ -303,11 +371,17 @@ export default function App() {
               placeholder="Search name, phone, notes" value={filter.search}
               onChange={(e) => { setScreen("leads"); apply({ search: e.target.value }); }} />
           </label>
-          <label className="btn-primary cursor-pointer focus-within:outline-2" title="Load a newer leads.json or a backup">
-            <Upload size={16} aria-hidden /><span className="max-sm:sr-only">Update data</span>
-            <input type="file" accept=".json" multiple className="sr-only" onChange={importFromInput} />
-          </label>
-          {!today && !data && all.length > 0 && (
+          {locked ? (
+            <button className="btn-primary" onClick={() => setDialog("send")}>
+              <Send size={16} aria-hidden /><span className="max-sm:sr-only">Send to admin</span>
+            </button>
+          ) : (
+            <label className="btn-primary cursor-pointer focus-within:outline-2" title="Load a newer leads.json or a backup">
+              <Upload size={16} aria-hidden /><span className="max-sm:sr-only">Update data</span>
+              <input type="file" accept=".json" multiple className="sr-only" onChange={importFromInput} />
+            </label>
+          )}
+          {!today && !data && !reports && all.length > 0 && (
             <button className="btn" onClick={startCalling} title="Go through leads one at a time">
               <PhoneCall size={16} aria-hidden /><span className="max-sm:sr-only">Call mode</span>
             </button>
@@ -319,7 +393,17 @@ export default function App() {
           </button>
         </header>
 
-        <p role="status" className={`text-sm empty:hidden ${notice.bad ? "text-warn" : "text-muted"}`}>{notice.text}</p>
+        <div className="flex flex-wrap items-center gap-3 empty:hidden">
+          <p role="status" className={`text-sm empty:hidden ${notice.bad ? "text-warn" : "text-muted"}`}>{notice.text}</p>
+          {notice.file && canShareFiles() && (
+            <button className="btn" onClick={() => void shareExport()}><Share2 size={16} aria-hidden />Share this file</button>
+          )}
+        </div>
+
+        {locked && meta && all.length > 0 && !reports && (
+          <InternBar meta={meta} total={all.length} updated={updated} unsent={unsent}
+            onSend={() => setDialog("send")} onAdd={() => setDialog("add")} onLoad={importFromInput} />
+        )}
 
         {all.length === 0 ? (
           <section className="panel p-8">
@@ -328,11 +412,16 @@ export default function App() {
               Run <code>npm run scrape -- coaching</code> on your computer, then import
               the <code>data/leads.json</code> file it writes. The file stays in this browser and is not uploaded.
             </p>
+            <p className="mt-2 max-w-prose text-sm text-muted">
+              Interns: choose the assignment file your admin sent. This page then shows only your list.
+            </p>
             <label className="btn-primary mt-4 focus-within:outline-2">
               <Upload size={16} aria-hidden />Import leads
               <input type="file" accept=".json" multiple className="sr-only" onChange={importFromInput} />
             </label>
           </section>
+        ) : reports ? (
+          <ReportsView store={store} onApply={(next, text) => { setStore(next); setNotice({ text, bad: false }); }} />
         ) : data ? (
           <DataView rows={all} report={report} onFiles={(files) => void importFiles(files)}
             onDownload={(d) => download(`${d.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`, JSON.stringify(districtFile(store, d)), "application/json")} />
@@ -350,7 +439,8 @@ export default function App() {
 
             <Presets filter={filter} sort={sort} onApply={showView} />
             <FilterBar all={all} filter={filter} apply={apply} sort={sort} total={rows.length}
-              onExport={(kind) => void exportLeads(kind, "filtered")}
+              onExport={locked ? undefined : (kind) => void exportLeads(kind, "filtered")}
+              onAssign={locked ? undefined : () => setDialog("assign")}
               onSort={(next) => { setSort(next); setPage(0); }} />
 
             {rows.length === 0 ? (
@@ -392,10 +482,23 @@ export default function App() {
       )}
 
       {open && (
-        <LeadPanel key={open.id} row={open} message={message} onMessage={setMessage}
+        <LeadPanel key={open.id} row={open} locked={locked} message={message} onMessage={setMessage}
           onChange={(next) => change(open.id, next)}
           onRemove={() => { setStore((s) => removeLead(s, open.id) as Store); setOpenId(""); }}
           onClose={() => setOpenId("")} />
+      )}
+
+      {dialog === "assign" && (
+        <AssignDialog rows={rows} store={store} title={filterTitle(filter)} onDownload={download}
+          onDone={(text) => setNotice({ text, bad: false })} onClose={() => setDialog("")} />
+      )}
+      {dialog === "send" && meta && (
+        <SendDialog store={store} meta={meta} onDownload={download}
+          onSent={(text) => { sentNow(); setNotice({ text, bad: false }); }} onClose={() => setDialog("")} />
+      )}
+      {dialog === "add" && meta && (
+        <NewLeadDialog intern={meta.intern} defaults={{ state: all[0]?.state ?? "", district: all[0]?.district ?? "", category: all[0]?.category ?? "", area: "" }}
+          onAdd={addBusiness} onClose={() => setDialog("")} />
       )}
     </div>
   );

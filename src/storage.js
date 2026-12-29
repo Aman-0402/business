@@ -14,5 +14,7 @@ function request(mode, run) {
   });
 }
 
+export const readIntern = () => request("readonly", (kv) => kv.get("intern"));
+export const writeIntern = (meta) => request("readwrite", (kv) => kv.put(meta, "intern"));
 export const readStore = () => request("readonly", (kv) => kv.get("store"));
 export const writeStore = (store) => request("readwrite", (kv) => kv.put(store, "store"));

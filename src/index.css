@@ -185,3 +185,10 @@ dialog.call::backdrop {
   .is-ready .splash-name, .is-ready .splash-tag, .is-ready .splash-glow { animation: none; }
   .splash-bar::after, .is-ready .splash-bar::after { animation: none; width: 100%; }
 }
+
+/* Centered dialogs: assign, send report, add lead */
+dialog.modal {
+  margin: auto; width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); overflow: auto;
+  border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); color: var(--ink); padding: 0;
+}
+dialog.modal::backdrop { background: oklch(10% 0.02 200 / 0.55); }

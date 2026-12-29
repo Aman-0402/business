@@ -71,16 +71,24 @@ export type Filter = {
 };
 
 /** A file name part that says what the filters keep, like "kanpur-naubasta-clinics-no-website". */
-export function exportName(f: Filter): string {
-  const parts = [
+const WEBSITE_WORDS: Record<string, string> = { none: "No website", social: "Social page only", website: "Has website" };
+
+export function filterParts(f: Filter): string[] {
+  return [
     f.state, f.district, f.area, f.category && (CATEGORY_LABELS[f.category] ?? f.category),
     f.type === "~food" ? "food" : f.type,
-    f.website && (f.website === "none" ? "no-website" : `website-${f.website}`),
-    f.phone && `phone-${f.phone}`, f.rating && `rating-${f.rating}`,
-    f.status && (STATUS_LABELS[f.status] ?? f.status), f.due && "due", f.starred && "starred",
-    f.search && `search-${f.search}`,
-  ];
-  const slug = parts.filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80).replace(/-$/, "");
+    f.website && (WEBSITE_WORDS[f.website] ?? f.website),
+    f.phone && (PHONE_LABELS[f.phone] ?? f.phone), f.rating && `Rating ${RATING_LABELS[f.rating] ?? f.rating}`,
+    f.status && (STATUS_LABELS[f.status] ?? f.status), f.due && "Follow-ups due", f.starred && "Starred",
+    f.search && `Search ${f.search}`,
+  ].filter(Boolean) as string[];
+}
+
+/** The same filters in words, like "Kanpur, Naubasta, Clinics and hospitals". */
+export const filterTitle = (f: Filter) => filterParts(f).join(", ") || "All leads";
+
+export function exportName(f: Filter): string {
+  const slug = filterParts(f).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80).replace(/-$/, "");
   return slug || "filtered";
 }
 

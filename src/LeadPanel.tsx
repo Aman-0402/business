@@ -14,9 +14,13 @@ type Props = {
   onChange: (change: Crm) => void;
   onRemove: () => void;
   onClose: () => void;
+  /** An intern cannot delete leads. */
+  locked?: boolean;
 };
 
-export default function LeadPanel({ row, message, onMessage, onChange, onRemove, onClose }: Props) {
+const FIX_FIELDS = [["name", "Business name"], ["phone", "Phone"], ["website", "Website"], ["address", "Address"]] as const;
+
+export default function LeadPanel({ row, message, onMessage, onChange, onRemove, onClose, locked }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
   const blocked = UNREACHABLE.includes(row.status);
@@ -72,9 +76,21 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
         <label className="grid gap-1 text-sm font-medium">Follow up on
           <input type="date" className="control" value={row.followUp} onChange={(e) => onChange({ followUp: e.target.value })} />
         </label>
-        <label className="grid gap-1 text-sm font-medium">Notes
+        <label className="grid gap-1 text-sm font-medium">Notes and remarks
           <textarea className="control min-h-24 py-2" value={row.notes} onChange={(e) => onChange({ notes: e.target.value })} />
         </label>
+
+        <details className="panel p-3">
+          <summary className="cursor-pointer text-sm font-medium">Fix details</summary>
+          <div className="mt-3 grid gap-3">
+            {FIX_FIELDS.map(([field, text]) => (
+              <label key={field} className="grid gap-1 text-sm font-medium">{text}
+                <input className="control" value={row[field]} onChange={(e) => onChange({ edit: { ...row.edit, [field]: e.target.value } })} />
+              </label>
+            ))}
+            <p className="text-sm text-muted">The original is kept. Your correction is sent to the admin to check.</p>
+          </div>
+        </details>
 
         {blocked ? (
           <p className="text-sm text-warn">Marked {STATUS_LABELS[row.status].toLowerCase()}. Call and WhatsApp are hidden.</p>
@@ -88,10 +104,12 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
           </div>
         )}
 
-        <button className="btn mt-auto self-start text-warn"
-          onClick={() => window.confirm(`Delete ${row.name}? It will not return on the next import.`) && onRemove()}>
-          Delete lead
-        </button>
+        {!locked && (
+          <button className="btn mt-auto self-start text-warn"
+            onClick={() => window.confirm(`Delete ${row.name}? It will not return on the next import.`) && onRemove()}>
+            Delete lead
+          </button>
+        )}
       </div>
     </dialog>
   );

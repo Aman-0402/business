@@ -1,6 +1,6 @@
 import { Fragment, type ChangeEvent } from "react";
 import {
-  Ban, Braces, ClipboardCheck, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, Download, HardDriveDownload,
+  Ban, Braces, ClipboardCheck, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, CircleSlash, Download, HardDriveDownload,
   Clock, Database, DoorClosed, FileSpreadsheet, FileText, Hammer, Handshake, IndianRupee, LayoutGrid, PackageCheck, PhoneMissed, PhoneOff, PhoneOutgoing, Send, RefreshCw, Star, Upload, type LucideIcon,
 } from "lucide-react";
 import { isDue } from "./data.js";
@@ -11,7 +11,7 @@ const ICONS: Record<string, LucideIcon> = {
   new: CircleDashed, "no answer": PhoneMissed, "call later": Clock, contacted: PhoneOutgoing, interested: Star,
   "meeting set": Handshake, "demo sent": Send, "proposal sent": FileText,
   won: CircleCheck, building: Hammer, delivered: PackageCheck, paid: IndianRupee,
-  "not interested": CircleX, "wrong number": PhoneOff, closed: DoorClosed, "do not contact": Ban,
+  "not interested": CircleX, "no need": CircleSlash, "wrong number": PhoneOff, closed: DoorClosed, "do not contact": Ban,
 };
 
 type Props = {

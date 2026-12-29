@@ -4,12 +4,12 @@ export const STATUSES = [
   "new", "no answer", "call later", "contacted",
   "interested", "meeting set", "demo sent", "proposal sent",
   "won", "building", "delivered", "paid",
-  "not interested", "wrong number", "closed", "do not contact",
+  "not interested", "no need", "wrong number", "closed", "do not contact",
 ];
 /** Leads to leave alone: no call, no message. */
 export const UNREACHABLE = ["do not contact", "wrong number", "closed"];
 /** Nothing left to follow up. */
-const FINISHED = ["won", "paid", "not interested", ...UNREACHABLE];
+const FINISHED = ["won", "paid", "not interested", "no need", ...UNREACHABLE];
 export const WEBSITE = { none: "No website", social: "Social page only", website: "Has website" };
 export const DEFAULT_MESSAGE =
   "Namaste, I build websites for businesses in {district}. May I show you a sample website for {name}?";

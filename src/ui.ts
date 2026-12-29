@@ -40,6 +40,7 @@ export const STATUS_LABELS: Record<string, string> = {
   delivered: "Delivered",
   paid: "Paid",
   "not interested": "Not interested",
+  "no need": "No need for a website",
   "wrong number": "Wrong number",
   closed: "Closed down",
   "do not contact": "Do not contact",
@@ -50,7 +51,7 @@ export const STATUS_GROUPS: [title: string, keys: string[], collapsed: boolean][
   ["Calling", ["new", "no answer", "call later", "contacted"], false],
   ["Selling", ["interested", "meeting set", "demo sent", "proposal sent"], false],
   ["After the sale", ["won", "building", "delivered", "paid"], true],
-  ["Closed out", ["not interested", "wrong number", "closed", "do not contact"], true],
+  ["Closed out", ["not interested", "no need", "wrong number", "closed", "do not contact"], true],
 ];
 
 export const PHONE_LABELS: Record<string, string> = {

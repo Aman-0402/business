@@ -16,7 +16,7 @@ export default function AssignDialog({ rows, store, title, onDownload, onDone, o
   const ref = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("");
   useEffect(() => { ref.current?.showModal(); }, []);
-  const callable = rows.filter((r) => !UNREACHABLE.includes(r.status));
+  const callable = rows.filter((r) => !UNREACHABLE.includes(r.status) && r.status !== "no need");
   const left = rows.length - callable.length;
   const ready = name.trim().length > 0 && callable.length > 0;
 

@@ -25,7 +25,7 @@ type Props = {
   screen: "today" | "leads" | "data";
   onScreen: (screen: "today" | "leads" | "data") => void;
   onImport: (e: ChangeEvent<HTMLInputElement>) => void;
-  onExport: (kind: "csv" | "xlsx", scope: "filtered" | "all") => void;
+  onExport: (kind: "csv" | "xlsx" | "pdf", scope: "filtered" | "all") => void;
   /** Leads matching the filters, and all leads. */
   filteredCount: number;
   onBackup: () => void;
@@ -120,9 +120,11 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
         {filteredCount !== all.length && (<>
           {item(`CSV, filtered`, filteredCount, false, () => onExport("csv", "filtered"), Download)}
           {item(`Excel, filtered`, filteredCount, false, () => onExport("xlsx", "filtered"), FileSpreadsheet)}
+          {item(`PDF, filtered`, filteredCount, false, () => onExport("pdf", "filtered"), FileText)}
         </>)}
         {item(filteredCount !== all.length ? "CSV, all leads" : "CSV", all.length, false, () => onExport("csv", "all"), Download)}
         {item(filteredCount !== all.length ? "Excel, all leads" : "Excel", all.length, false, () => onExport("xlsx", "all"), FileSpreadsheet)}
+        {item(filteredCount !== all.length ? "PDF, all leads" : "PDF", all.length, false, () => onExport("pdf", "all"), FileText)}
         <button className="side-item" disabled={!all.length} onClick={onBackup}>
           <HardDriveDownload size={16} aria-hidden />Back up
         </button>

@@ -240,7 +240,7 @@ export default function App() {
   }
 
   /** Downloads the leads that match the filters, or every lead, as CSV or Excel. */
-  async function exportLeads(kind: "csv" | "xlsx", scope: "filtered" | "all") {
+  async function exportLeads(kind: "csv" | "xlsx" | "pdf", scope: "filtered" | "all") {
     drawer.current?.close();
     const list = scope === "all" ? all : rows;
     if (!list.length) {
@@ -248,6 +248,14 @@ export default function App() {
       return;
     }
     const name = `leads-${scope === "all" ? "all" : filter.district ? filter.district.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "filtered"}-${today_()}`;
+    if (kind === "pdf") {
+      // A long list makes a long PDF, and the print window slows down with it.
+      if (list.length > 1000 && !window.confirm(`A PDF of ${list.length.toLocaleString("en-IN")} leads is very long. Filter first, or continue?`)) return;
+      const { printLeads } = await import("./pdf.js");
+      printLeads(list, scope === "all" ? "All leads" : `Leads: ${[filter.district, filter.category && (CATEGORY_LABELS[filter.category] ?? filter.category)].filter(Boolean).join(", ") || "filtered"}`);
+      setNotice({ text: `Print window opened for ${list.length.toLocaleString("en-IN")} leads. Choose Save as PDF as the printer.`, bad: false });
+      return;
+    }
     if (kind === "csv") {
       download(`${name}.csv`, "\uFEFF" + toCsv(list), "text/csv");
     } else {

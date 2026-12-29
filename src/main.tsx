@@ -1,12 +1,13 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import InstallPrompt from "./InstallPrompt";
 import Splash from "./Splash";
 import "./index.css";
 
 // Set before the first paint so a saved dark mode does not flash light.
 document.documentElement.dataset.theme = localStorage.getItem("bokaro-leads-theme") === "dark" ? "dark" : "light";
 
-createRoot(document.getElementById("root")!).render(<><App /><Splash /></>);
+createRoot(document.getElementById("root")!).render(<><App /><Splash /><InstallPrompt /></>);
 
 // Live site only: lets the installed app open without a signal.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {

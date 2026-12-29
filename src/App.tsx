@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { ChevronLeft, ChevronRight, Menu, Moon, PhoneCall, Search, Sun, Upload } from "lucide-react";
 import {
-  DEFAULT_MESSAGE, EMPTY, WEBSITE, UNREACHABLE, bulkChange, countByDistrict, districtFile, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toRows, today as today_,
+  DEFAULT_MESSAGE, EMPTY, WEBSITE, UNREACHABLE, bulkChange, countByDistrict, districtFile, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toJson, toRows, today as today_,
 } from "./data.js";
 import BulkBar from "./BulkBar";
 import { BRAND, logoPng } from "./brand.js";
@@ -16,7 +16,7 @@ import Sidebar from "./Sidebar";
 import TodayView from "./TodayView";
 import { readStore, writeStore } from "./storage.js";
 import type { Crm, Row, Store } from "./types";
-import { CATEGORY_LABELS, NO_FILTER, STATUS_LABELS, type Filter } from "./ui";
+import { CATEGORY_LABELS, exportName, NO_FILTER, STATUS_LABELS, type Filter } from "./ui";
 
 const CALL_QUEUE = 200;
 const CONFIRM_ABOVE = 10;
@@ -241,14 +241,14 @@ export default function App() {
   }
 
   /** Downloads the leads that match the filters, or every lead, as CSV or Excel. */
-  async function exportLeads(kind: "csv" | "xlsx" | "pdf", scope: "filtered" | "all") {
+  async function exportLeads(kind: "csv" | "xlsx" | "pdf" | "json", scope: "filtered" | "all") {
     drawer.current?.close();
     const list = scope === "all" ? all : rows;
     if (!list.length) {
       setNotice({ text: "No leads to export.", bad: true });
       return;
     }
-    const name = `leads-${scope === "all" ? "all" : filter.district ? filter.district.toLowerCase().replace(/[^a-z0-9]+/g, "-") : "filtered"}-${today_()}`;
+    const name = `leads-${scope === "all" ? "all" : exportName(filter)}-${today_()}`;
     if (kind === "pdf") {
       // A long list makes a long PDF, and the print window slows down with it.
       if (list.length > 1000 && !window.confirm(`A PDF of ${list.length.toLocaleString("en-IN")} leads is very long. Filter first, or continue?`)) return;
@@ -257,7 +257,9 @@ export default function App() {
       setNotice({ text: `Print window opened for ${list.length.toLocaleString("en-IN")} leads. Choose Save as PDF as the printer.`, bad: false });
       return;
     }
-    if (kind === "csv") {
+    if (kind === "json") {
+      download(`${name}.json`, toJson(list, BRAND), "application/json");
+    } else if (kind === "csv") {
       download(`${name}.csv`, "\uFEFF" + toCsv(list, BRAND), "text/csv");
     } else {
       const { toXlsx } = await import("./xlsx.js"); // loaded only when needed

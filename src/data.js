@@ -194,6 +194,12 @@ export function exportValue(row, column) {
   return row[column] ?? "";
 }
 
+/** The leads as plain objects with the same fields as the CSV, under the company's name and site. */
+export function toJson(rows, brand) {
+  const leads = rows.map((r) => Object.fromEntries(COLUMNS.map((c) => [c, exportValue(r, c)])));
+  return JSON.stringify({ ...(brand ? { preparedBy: brand.name, website: brand.site } : {}), count: leads.length, leads }, null, 2);
+}
+
 /** @param brand a first line naming the company and its website, then a blank line. */
 export function toCsv(rows, brand) {
   return [...(brand ? [[`Prepared by ${brand.name}`, brand.site], []] : []), COLUMNS, ...rows.map((r) => COLUMNS.map((c) => exportValue(r, c)))]

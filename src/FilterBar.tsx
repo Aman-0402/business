@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Download, FileSpreadsheet, FileText, SlidersHorizontal, X } from "lucide-react";
+import { Braces, Download, FileSpreadsheet, FileText, SlidersHorizontal, X } from "lucide-react";
 import { FOOD_TYPE, STATUSES, WEBSITE, isFood } from "./data.js";
 import type { Row } from "./types";
 import { CATEGORY_LABELS, NO_FILTER, PHONE_LABELS, PLANNED, RATING_LABELS, STATUS_LABELS, type Filter } from "./ui";
@@ -10,7 +10,7 @@ type Props = {
   /** Leads matching, for the button that closes the phone sheet. */
   total: number;
   /** Downloads exactly the leads the filters show. */
-  onExport: (kind: "csv" | "xlsx" | "pdf") => void;
+  onExport: (kind: "csv" | "xlsx" | "pdf" | "json") => void;
 };
 type Option = [value: string, label: string];
 
@@ -115,6 +115,7 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total, onE
         <button className="btn" disabled={!total} onClick={() => onExport("csv")}><Download size={16} aria-hidden />CSV</button>
         <button className="btn" disabled={!total} onClick={() => onExport("xlsx")}><FileSpreadsheet size={16} aria-hidden />Excel</button>
         <button className="btn" disabled={!total} onClick={() => onExport("pdf")}><FileText size={16} aria-hidden />PDF</button>
+        <button className="btn" disabled={!total} onClick={() => onExport("json")}><Braces size={16} aria-hidden />JSON</button>
       </div>
       {chips.length > 0 && (
         <ul className="flex flex-wrap gap-2">

@@ -70,4 +70,18 @@ export type Filter = {
   search: string; category: string; state: string; district: string; area: string; phone: string; rating: string; website: string; status: string; due: boolean; starred: boolean; type: string;
 };
 
+/** A file name part that says what the filters keep, like "kanpur-naubasta-clinics-no-website". */
+export function exportName(f: Filter): string {
+  const parts = [
+    f.state, f.district, f.area, f.category && (CATEGORY_LABELS[f.category] ?? f.category),
+    f.type === "~food" ? "food" : f.type,
+    f.website && (f.website === "none" ? "no-website" : `website-${f.website}`),
+    f.phone && `phone-${f.phone}`, f.rating && `rating-${f.rating}`,
+    f.status && (STATUS_LABELS[f.status] ?? f.status), f.due && "due", f.starred && "starred",
+    f.search && `search-${f.search}`,
+  ];
+  const slug = parts.filter(Boolean).join("-").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80).replace(/-$/, "");
+  return slug || "filtered";
+}
+
 export const NO_FILTER: Filter = { search: "", category: "", state: "", district: "", area: "", phone: "", rating: "", website: "", status: "", due: false, starred: false, type: "" };

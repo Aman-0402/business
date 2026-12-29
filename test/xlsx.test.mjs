@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { strFromU8, unzipSync } from "fflate";
-import { EMPTY, mergeLeads, toCsv, toRows } from "../src/data.js";
+import { EMPTY, mergeLeads, toCsv, toJson, toRows } from "../src/data.js";
 import { columnName, toXlsx } from "../src/xlsx.js";
 
 const rows = toRows({
@@ -47,4 +47,20 @@ test("branded xlsx opens with the logo and website, and the header moves down", 
 test("branded csv starts with the company and website", () => {
   const csv = toCsv(rows, { name: "ARX Infotech", site: "https://arxinfotech.in/" });
   assert.ok(csv.startsWith('"Prepared by ARX Infotech","https://arxinfotech.in/"'));
+});
+
+test("json export has the brand, the count and one object per lead", () => {
+  const out = JSON.parse(toJson(rows, { name: "ARX Infotech", site: "https://arxinfotech.in/" }));
+  assert.equal(out.preparedBy, "ARX Infotech");
+  assert.equal(out.count, 2);
+  assert.equal(out.leads[0].starred, "yes");
+  assert.equal(out.leads[0].name, "=SUM(1) & <Co>");
+});
+
+test("json export has the brand, the count and one object per lead", () => {
+  const out = JSON.parse(toJson(rows, { name: "ARX Infotech", site: "https://arxinfotech.in/" }));
+  assert.equal(out.preparedBy, "ARX Infotech");
+  assert.equal(out.count, 2);
+  assert.equal(out.leads[0].starred, "yes");
+  assert.equal(out.leads[0].name, "=SUM(1) & <Co>");
 });

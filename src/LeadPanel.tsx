@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Star } from "lucide-react";
-import { STATUSES, UNREACHABLE, WEBSITE, directionsUrl, whatsappUrl } from "./data.js";
+import { UNREACHABLE, WEBSITE, directionsUrl, whatsappUrl } from "./data.js";
 import type { Crm, Row } from "./types";
+import StatusPicker from "./StatusPicker";
 import { STATUS_LABELS } from "./ui";
 
 export const safeHref = (url: string) => (/^https?:\/\//i.test(url) ? url : undefined);
@@ -64,11 +65,7 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
           {safeHref(row.sourceUrl) && <a className="btn" href={row.sourceUrl} target="_blank" rel="noreferrer">Reviews on Google Maps</a>}
         </div>
 
-        <label className="grid gap-1 text-sm font-medium">Status
-          <select className="control" value={row.status} onChange={(e) => onChange({ status: e.target.value })}>
-            {STATUSES.map((s: string) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-          </select>
-        </label>
+        <StatusPicker value={row.status} onPick={(status) => onChange({ status })} />
         <label className="grid gap-1 text-sm font-medium">Google review count
           <input className="control" inputMode="numeric" placeholder="From the Google Maps page" value={row.reviewCount}
             onChange={(e) => onChange({ reviewCount: e.target.value.replace(/\D/g, "") })} />

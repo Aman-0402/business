@@ -7,7 +7,7 @@ import { isDue } from "./data.js";
 import type { Row } from "./types";
 import { CATEGORY_GROUPS, CATEGORY_LABELS, STATUS_GROUPS, STATUS_LABELS, type Filter } from "./ui";
 
-const ICONS: Record<string, LucideIcon> = {
+export const STATUS_ICONS: Record<string, LucideIcon> = {
   new: CircleDashed, "no answer": PhoneMissed, "call later": Clock, contacted: PhoneOutgoing, interested: Star,
   "meeting set": Handshake, "demo sent": Send, "proposal sent": FileText,
   won: CircleCheck, building: Hammer, delivered: PackageCheck, paid: IndianRupee,
@@ -78,7 +78,7 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
           () => go({ status: "", due: true, starred: false }), BellRing)}
         {STATUS_GROUPS.map(([title, keys, collapsed]) => {
           const rows = keys.map((s) => item(STATUS_LABELS[s], scope.filter((r) => r.status === s).length,
-            leads && filter.status === s, () => go({ status: s, due: false, starred: false }), ICONS[s]));
+            leads && filter.status === s, () => go({ status: s, due: false, starred: false }), STATUS_ICONS[s]));
           return collapsed ? (
             // Closed unless the chosen status is inside.
             <details key={title + filter.status} open={keys.includes(filter.status)} className="group">

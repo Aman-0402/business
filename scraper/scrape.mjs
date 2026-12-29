@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync, existsSync } from "
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
+import { betterArea } from "../src/areas.js";
 import { CATEGORIES, DISTRICTS, placeId, toMobile, websiteStatus } from "./lib.mjs";
 
 const { values, positionals } = parseArgs({
@@ -163,7 +164,7 @@ try {
             category,
             state: district.state,
             district: district.name,
-            area: district.areaOf(place.address),
+            area: betterArea(district.areaOf(place.address), district.name, place.address),
             mobile: toMobile(place.phone),
             websiteStatus: websiteStatus(place.website),
             sourceUrl: url,

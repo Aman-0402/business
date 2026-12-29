@@ -1,5 +1,7 @@
 // Browser-side data: import leads, keep call status and notes, filter, export.
 
+import { betterArea } from "./areas.js";
+
 export const STATUSES = [
   "new", "no answer", "call later", "contacted",
   "interested", "meeting set", "demo sent", "proposal sent",
@@ -27,6 +29,7 @@ function clean(lead) {
   if (!(out.websiteStatus in WEBSITE)) out.websiteStatus = "none";
   out.state ||= "Jharkhand"; // saved before states and districts existed
   out.district ||= "Bokaro";
+  out.area = betterArea(out.area, out.district, out.address);
   out.rating = Number(lead.rating) || null;
   out.reviews = Number(lead.reviews) || null;
   return out;
@@ -137,6 +140,7 @@ export function toRows(store) {
     ...l,
     state: l.state || "Jharkhand",
     district: l.district || "Bokaro",
+    area: betterArea(l.area, l.district || "Bokaro", l.address),
     status: store.crm[l.id]?.status ?? "new",
     notes: store.crm[l.id]?.notes ?? "",
     followUp: store.crm[l.id]?.followUp ?? "",

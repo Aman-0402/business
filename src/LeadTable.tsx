@@ -1,5 +1,6 @@
 import { Globe, MapPin, MessageCircle, Navigation, Phone, Star } from "lucide-react";
-import { STATUSES, UNREACHABLE, WEBSITE, directionsUrl, isDue, whatsappUrl } from "./data.js";
+import StatusPicker from "./StatusPicker";
+import { UNREACHABLE, WEBSITE, directionsUrl, isDue, whatsappUrl } from "./data.js";
 import { safeHref, telHref } from "./LeadPanel";
 import type { Crm, Row } from "./types";
 import { STATUS_LABELS } from "./ui";
@@ -100,10 +101,8 @@ export default function LeadTable({ rows, message, onOpen, onChange, selected, o
                   <Navigation size={18} aria-hidden /><span>Directions</span>
                 </a>
               </div>
-              <select className="control col-span-2 w-full lg:col-span-1" aria-label={`Status of ${row.name}`} value={row.status}
-                onChange={(e) => onChange(row.id, { status: e.target.value })}>
-                {STATUSES.map((s: string) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-              </select>
+              <StatusPicker variant="cell" className="col-span-2 lg:col-span-1" label={`Status of ${row.name}`} value={row.status}
+                onPick={(status) => onChange(row.id, { status })} />
             </li>
           );
         })}

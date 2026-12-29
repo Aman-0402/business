@@ -1,5 +1,4 @@
-import { STATUSES } from "./data.js";
-import { STATUS_LABELS } from "./ui";
+import StatusPicker from "./StatusPicker";
 
 type Props = {
   count: number; total: number;
@@ -16,11 +15,7 @@ export default function BulkBar({ count, total, onPage, onAll, onClear, onStatus
       <button className="btn" onClick={onPage}>Select page</button>
       {count < total && <button className="btn" onClick={onAll}>Select all {total}</button>}
       <button className="btn" onClick={onStar}>Star</button>
-      <select className="control" aria-label="Set status for selected leads" value=""
-        onChange={(e) => e.target.value && onStatus(e.target.value)}>
-        <option value="">Set status</option>
-        {STATUSES.map((s: string) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-      </select>
+      <StatusPicker variant="action" label="Set status for selected leads" onPick={onStatus} />
       <label className="flex items-center gap-2 text-sm text-muted">Follow up
         <input type="date" className="control text-ink" value=""
           onChange={(e) => e.target.value && onFollowUp(e.target.value)} />

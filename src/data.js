@@ -194,8 +194,9 @@ export function exportValue(row, column) {
   return row[column] ?? "";
 }
 
-export function toCsv(rows) {
-  return [COLUMNS, ...rows.map((r) => COLUMNS.map((c) => exportValue(r, c)))]
+/** @param brand a first line naming the company and its website, then a blank line. */
+export function toCsv(rows, brand) {
+  return [...(brand ? [[`Prepared by ${brand.name}`, brand.site], []] : []), COLUMNS, ...rows.map((r) => COLUMNS.map((c) => exportValue(r, c)))]
     .map((row) => row.map(cell).join(","))
     .join("\r\n");
 }

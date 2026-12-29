@@ -4,6 +4,7 @@ import {
   DEFAULT_MESSAGE, EMPTY, WEBSITE, UNREACHABLE, bulkChange, countByDistrict, districtFile, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toRows, today as today_,
 } from "./data.js";
 import BulkBar from "./BulkBar";
+import { BRAND, logoPng } from "./brand.js";
 import CallMode from "./CallMode";
 import DataView, { type Report } from "./DataView";
 import FilterBar from "./FilterBar";
@@ -257,10 +258,10 @@ export default function App() {
       return;
     }
     if (kind === "csv") {
-      download(`${name}.csv`, "\uFEFF" + toCsv(list), "text/csv");
+      download(`${name}.csv`, "\uFEFF" + toCsv(list, BRAND), "text/csv");
     } else {
       const { toXlsx } = await import("./xlsx.js"); // loaded only when needed
-      download(`${name}.xlsx`, toXlsx(list), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      download(`${name}.xlsx`, toXlsx(list, BRAND, await logoPng()), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     }
     setNotice({ text: `Exported ${list.length.toLocaleString("en-IN")} leads to ${name}.${kind}.`, bad: false });
   }

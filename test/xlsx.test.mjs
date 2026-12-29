@@ -32,3 +32,19 @@ test("csv and xlsx show starred and tries the same way", () => {
   const csv = toCsv(rows);
   assert.match(csv, /"yes","2"/);
 });
+
+test("branded xlsx opens with the logo and website, and the header moves down", () => {
+  const brand = { name: "ARX Infotech", site: "https://arxinfotech.in/", ratio: 5 };
+  const files = unzipSync(toXlsx(rows, brand, new Uint8Array([137, 80, 78, 71])));
+  const sheet = strFromU8(files["xl/worksheets/sheet1.xml"]);
+  assert.match(sheet, /https:\/\/arxinfotech\.in\//);
+  assert.match(sheet, /<autoFilter ref="A4:R6"\/>/);
+  assert.match(sheet, /<drawing r:id="rId2"\/>/);
+  assert.ok(files["xl/media/logo.png"] && files["xl/drawings/drawing1.xml"]);
+  assert.match(strFromU8(files["xl/worksheets/_rels/sheet1.xml.rels"]), /TargetMode="External"/);
+});
+
+test("branded csv starts with the company and website", () => {
+  const csv = toCsv(rows, { name: "ARX Infotech", site: "https://arxinfotech.in/" });
+  assert.ok(csv.startsWith('"Prepared by ARX Infotech","https://arxinfotech.in/"'));
+});

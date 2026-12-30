@@ -49,14 +49,14 @@ export const FOLLOW_UP =
   `*1. Choose a plan*\nStarter ₹5,000 · Basic ₹12,000 · Business ₹22,000 · Premium ₹35,000+\n_Price is negotiable. Tell me your budget._\n\n` +
   `*2. What I need from you*\n• Your logo (if you have one)\n• 5 to 10 photos of your work or shop\n• Your services or products, with prices\n• Address, timings and WhatsApp number\n\n` +
   `*3. What you get*\n• Works on phone, tablet and computer\n• Buttons for call, WhatsApp and Google Map\n• Hosting included (free on Starter, first year on the other plans)\n• Free support after delivery (2 months, 6 on Premium)\n\n` +
-  `*4. Payment*\n50% to start, 50% on delivery. Domain name cost is extra.\n\n` +
+  `*4. Payment*\n50% to start, 50% on delivery.\nDomain: you buy your own, in your own name and with your own ID, for the years you choose. The domain, its renewals and any legal matter about it are yours, not ours.\n\n` +
   `_When would be a good time for a quick call?_` +
   DIVIDER +
   `धन्यवाद 🙏\n\n*{name}*, आगे का तरीका:\n\n` +
   `*1. प्लान चुनें*\nStarter ₹5,000 · Basic ₹12,000 · Business ₹22,000 · Premium ₹35,000+\n_दाम पर बात हो सकती है। अपना बजट बताइए।_\n\n` +
   `*2. आपसे मुझे चाहिए*\n• आपका लोगो (अगर है)\n• अपने काम या दुकान की 5 से 10 फ़ोटो\n• आपकी सेवाएं या प्रोडक्ट, रेट के साथ\n• पता, समय और WhatsApp नंबर\n\n` +
   `*3. आपको मिलेगा*\n• फ़ोन, टैबलेट और कंप्यूटर पर चलने वाली वेबसाइट\n• कॉल, WhatsApp और Google Map बटन\n• होस्टिंग शामिल (Starter में फ्री, बाकी में पहला साल)\n• डिलीवरी के बाद मुफ़्त सपोर्ट (2 महीने, Premium में 6)\n\n` +
-  `*4. भुगतान*\n50% शुरू में, 50% डिलीवरी पर। डोमेन का खर्च अलग।\n\n` +
+  `*4. भुगतान*\n50% शुरू में, 50% डिलीवरी पर।\nडोमेन: आप खुद अपने नाम और अपनी आईडी से, जितने साल चाहें उतने के लिए खरीदेंगे। डोमेन, उसका रिन्यूअल और उससे जुड़ा कोई भी कानूनी मामला आपकी ज़िम्मेदारी है, हमारी नहीं।\n\n` +
   `_बात करने के लिए कौन सा समय ठीक रहेगा?_` +
   `\n\n${SIGN}`;
 

@@ -124,7 +124,7 @@ const planMessageBoth = (row, plan, tier) => {
     `*2. Basic: ₹12,000*\n10 to 12 pages, ready in about 8 days.\nGood if you have more services, products or photos to show, with search, delivery and order pages.\n\n` +
     `*3. Business: ₹22,000*\n15 or more pages and a working dashboard (charts, a phone view), ready in about 16 days.\nGood for a growing business that wants to run its stock, orders and enquiries from a dashboard.\n\n` +
     `*4. Premium: ₹35,000+*\nAs many pages as you need, with custom features and 3D, about 30 days.\nGood if you want a full system built for your brand, such as several branches or customer accounts.\n\n` +
-    `• Hosting: free on Starter, first year free on other plans\n• Free support for 2 months (6 months on Premium)\n• Domain name cost is extra\n• Payment: 50% to start, 50% on delivery\n\n` +
+    `• Hosting: free on Starter, first year free on other plans\n• Free support for 2 months (6 months on Premium)\n• Domain: you buy your own, in your own name and with your own ID, for the years you choose. The domain, its renewals and any legal matter about it are yours, not ours.\n• Payment: 50% to start, 50% on delivery\n\n` +
     `📄 *${tier.label} plan details (PDF)*\n${tierUrl(tier, "en")}\n\n` +
     `_Why a website? Customers search on Google before they visit. A website brings enquiries to your WhatsApp, even when your shop is closed._\n\n` +
     (many
@@ -140,7 +140,7 @@ const planMessageBoth = (row, plan, tier) => {
     `*Basic: ₹12,000*\n10 से 12 पेज, लगभग 8 दिन में तैयार।\nजब दिखाने को ज़्यादा सेवाएं, प्रोडक्ट या फ़ोटो हों, सर्च, डिलीवरी और ऑर्डर पेज के साथ।\n\n` +
     `*Business: ₹22,000*\n15 या ज़्यादा पेज और वर्किंग डैशबोर्ड (चार्ट, फ़ोन व्यू), लगभग 16 दिन में तैयार।\nबढ़ते बिज़नेस के लिए, जो स्टॉक, ऑर्डर और पूछताछ डैशबोर्ड से संभालना चाहता हो।\n\n` +
     `*Premium: ₹35,000+*\nजितने पेज चाहिए, कस्टम फ़ीचर और 3D के साथ, लगभग 30 दिन।\nआपके ब्रांड के लिए पूरा सिस्टम, जैसे कई ब्रांच या कस्टमर अकाउंट।\n\n` +
-    `• होस्टिंग: Starter में फ्री, बाकी में पहला साल फ्री\n• 2 महीने मुफ़्त सपोर्ट (Premium में 6 महीने)\n• डोमेन का खर्च अलग\n• भुगतान: 50% शुरू में, 50% डिलीवरी पर\n\n` +
+    `• होस्टिंग: Starter में फ्री, बाकी में पहला साल फ्री\n• 2 महीने मुफ़्त सपोर्ट (Premium में 6 महीने)\n• डोमेन: आप खुद अपने नाम और अपनी आईडी से, जितने साल चाहें उतने के लिए खरीदेंगे। डोमेन, उसका रिन्यूअल और उससे जुड़ा कोई भी कानूनी मामला आपकी ज़िम्मेदारी है, हमारी नहीं।\n• भुगतान: 50% शुरू में, 50% डिलीवरी पर\n\n` +
     `📄 *${tier.label} प्लान की पूरी जानकारी (PDF)*\n${tierUrl(tier, "hi")}\n\n` +
     `_वेबसाइट क्यों? ग्राहक आने से पहले Google पर खोजते हैं। वेबसाइट आपकी दुकान बंद होने पर भी पूछताछ आपके WhatsApp पर लाती है।_\n\n` +
     (many

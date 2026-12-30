@@ -49,7 +49,7 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total, onE
       .map(([t, n]): Option => [t, `${t} (${n})`]),
   ];
 
-  // The 25 demo sites, with how many leads each one fits in the chosen place, and the ones nothing fits yet.
+  // The 26 demo sites, with how many leads each one fits in the chosen place, and the ones nothing fits yet.
   const demoCounts = new Map<string, number>();
   for (const r of inCategory) demoCounts.set(r.demo || "none", (demoCounts.get(r.demo || "none") ?? 0) + 1);
   const demoOptions: Option[] = [
@@ -57,7 +57,7 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total, onE
     ...(demoCounts.get("none") ? [["none", `No demo yet (${demoCounts.get("none")})`] as Option] : []),
   ];
 
-  // Every business kind in the chosen place, whatever its category: the 25 demo groups first, then Google's own types.
+  // Every business kind in the chosen place, whatever its category: the 26 demo groups first, then Google's own types.
   const inPlace = inDistrict;
   const placeDemo = new Map<string, number>();
   const placeType = new Map<string, number>();

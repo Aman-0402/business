@@ -11,7 +11,8 @@ const SITE = "https://aman-0402.github.io/";
 // words are matched (short ones as whole words) against the lead's Google business type, then its name. not rules a plan out. First plan to match wins, so the specific ones come first.
 export const PLANS = [
   { key: "dental-clinic", label: "Dental clinic", demo: "Muskaan", words: ["dent", "orthodont"] },
-  { key: "bone-and-joint-clinic", label: "Bone and joint clinic", demo: "Rahat", words: ["ortho", "bone", "joint", "physio", "spine"] },
+  { key: "physiotherapy-clinic", label: "Physiotherapy clinic", demo: "Gati", words: ["physio", "rehab"] },
+  { key: "bone-and-joint-clinic", label: "Bone and joint clinic", demo: "Rahat", words: ["ortho", "bone", "joint", "spine"] },
   { key: "opticians", label: "Opticians", demo: "Drishti", words: ["optic", "eyewear", "spectacle", "eye care", "eye clinic", "lens"] },
   { key: "medical-store", label: "Medical store", demo: "ArogyaMedico", words: ["pharmac", "chemist", "medical store", "medical shop", "medical hall", "medico", "drug store", "drugstore", "medicine shop", "medicine store", "jan aushadhi", "generic medicine"] },
   { key: "clinic", label: "Clinic", demo: "CareUHere", words: ["clinic", "hospital", "doctor", "medical", "nursing", "diagnostic", "pathology", "homeopath", "ayurved", "pharmac", "chemist", "health", "dermatolog", "pediatric", "gynaec", "physician", "surgeon"] },

@@ -1,3 +1,4 @@
+import UpdateControls from "./UpdateControls";
 import { Fragment, type ChangeEvent } from "react";
 import {
   BarChart3, Ban, Braces, ClipboardCheck, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, CircleSlash, Download, HardDriveDownload,
@@ -155,6 +156,7 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
         )}
       </div>
       )}
+      <UpdateControls />
     </div>
   );
 }

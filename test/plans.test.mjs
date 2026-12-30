@@ -93,3 +93,17 @@ test("the message gives the page counts and days the plans now sell, in both lan
   assert.ok(!/Up to \d+ pages|\d+ पेज तक/.test(text), "the old up-to counts are gone");
   assert.ok(planFor(lead("Medical store", "pharmacy")).demo === "ArogyaMedico");
 });
+
+test("a clinic or hospital gets every health sample in one message, its own first, and is asked to pick one", () => {
+  const text = planMessage(lead("Dental clinic", "clinics", "Smile Care"), planFor(lead("Dental clinic")));
+  const [en, hi] = text.split("────────");
+  assert.match(en, /\*Sample 1: Dental clinic\*\nhttps:\/\/aman-0402\.github\.io\/Muskaan\//);
+  for (const demo of ["CareUHere", "JeevanJyoti", "Gati", "Rahat"]) assert.ok(en.includes(`https://aman-0402.github.io/${demo}/`), demo);
+  assert.match(en, /Sample 5/);
+  assert.match(en, /which sample\* and \*which plan/);
+  assert.match(hi, /सैंपल 5/);
+  assert.match(hi, /कौन सा सैंपल/);
+  // a coaching centre still gets one sample
+  const one = planMessage(lead("Coaching centre", "coaching"), planFor(lead("Coaching centre", "coaching")));
+  assert.ok(!one.includes("Sample 2"));
+});

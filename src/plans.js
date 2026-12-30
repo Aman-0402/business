@@ -62,6 +62,15 @@ export function planFor(row) {
   return key ? PLANS.find((p) => p.key === key) : undefined;
 }
 
+/** Kinds of business that get several samples in one message, so they can see them all and pick. */
+const SAMPLE_GROUPS = [["clinic", "hospital", "dental-clinic", "physiotherapy-clinic", "bone-and-joint-clinic"]];
+/** The samples to send with this plan: its whole group (its own first), or just itself. */
+export function samplesFor(plan) {
+  const group = SAMPLE_GROUPS.find((g) => g.includes(plan.key));
+  if (!group) return [plan];
+  return [plan.key, ...group.filter((k) => k !== plan.key)].map((k) => PLANS.find((p) => p.key === k));
+}
+
 export const planByKey = (key) => PLANS.find((p) => p.key === key);
 export const demoUrl = (plan) => `${SITE}${plan.demo}/`;
 
@@ -90,11 +99,17 @@ export const tierFileName = (tier) => `${tier.label}-website-plan.pdf`;
  */
 export const planMessage = (row, plan, tier = tierByKey("basic")) => {
   const general = plan.key === "general";
+  const samples = samplesFor(plan);
+  const many = samples.length > 1;
   const sample = demoUrl(plan);
+  const list = samples.map((s, i) => `*Sample ${i + 1}: ${s.label}*\n${demoUrl(s)}`).join("\n\n");
+  const listHi = samples.map((s, i) => `*सैंपल ${i + 1}: ${s.label}*\n${demoUrl(s)}`).join("\n\n");
   return (
     `Namaste *${row.name}* 🙏\n\n` +
     `I am *Aman Raj* from *ARX Infotech*. Here are our website plans for you.\n\n` +
-    `🌐 *${general ? "Sample websites for 25 kinds of business" : "See a live sample"}*\n${sample}\n\n` +
+    (many
+      ? `🌐 *See ${samples.length} live samples, look at each one and pick the style you like*\n\n${list}\n\n`
+      : `🌐 *${general ? "Sample websites for 25 kinds of business" : "See a live sample"}*\n${sample}\n\n`) +
     `*1. Starter: ₹5,000*\n5 pages, ready in about 4 days.\nGood for getting your business online with the basics.\n\n` +
     `*2. Basic: ₹12,000*\n10 to 12 pages, ready in about 8 days.\nGood if you have more services, products or photos to show, with search, delivery and order pages.\n\n` +
     `*3. Business: ₹22,000*\n15 or more pages and a working dashboard (charts, a phone view), ready in about 16 days.\nGood for a growing business that wants to run its stock, orders and enquiries from a dashboard.\n\n` +
@@ -102,11 +117,15 @@ export const planMessage = (row, plan, tier = tierByKey("basic")) => {
     `• Hosting: free on Starter, first year free on other plans\n• Free support for 2 months (6 months on Premium)\n• Domain name cost is extra\n• Payment: 50% to start, 50% on delivery\n\n` +
     `📄 *${tier.label} plan details (PDF)*\n${tierUrl(tier)}\n\n` +
     `_Why a website? Customers search on Google before they visit. A website brings enquiries to your WhatsApp, even when your shop is closed._\n\n` +
-    `Which plan suits you? Reply 1, 2, 3 or 4, or we can talk on a call.` +
+    (many
+      ? `After you see the samples, just message me: *which sample* and *which plan* you like (for example, "Sample 2, Plan 3"). Then we can talk on a call.`
+      : `Which plan suits you? Reply 1, 2, 3 or 4, or we can talk on a call.`) +
     DIVIDER +
     `नमस्ते *${row.name}* 🙏\n\n` +
     `मैं *अमन राज* हूँ, *ARX Infotech* से। आपके लिए हमारे वेबसाइट प्लान:\n\n` +
-    `🌐 *${general ? "25 तरह के बिज़नेस की सैंपल वेबसाइट" : "लाइव सैंपल देखें"}*\n${sample}\n\n` +
+    (many
+      ? `🌐 *${samples.length} लाइव सैंपल देखिए, हर एक देखकर अपना पसंदीदा स्टाइल चुनिए*\n\n${listHi}\n\n`
+      : `🌐 *${general ? "25 तरह के बिज़नेस की सैंपल वेबसाइट" : "लाइव सैंपल देखें"}*\n${sample}\n\n`) +
     `*Starter: ₹5,000*\n5 पेज, लगभग 4 दिन में तैयार।\nबेसिक चीज़ों के साथ बिज़नेस को ऑनलाइन लाने के लिए अच्छा।\n\n` +
     `*Basic: ₹12,000*\n10 से 12 पेज, लगभग 8 दिन में तैयार।\nजब दिखाने को ज़्यादा सेवाएं, प्रोडक्ट या फ़ोटो हों, सर्च, डिलीवरी और ऑर्डर पेज के साथ।\n\n` +
     `*Business: ₹22,000*\n15 या ज़्यादा पेज और वर्किंग डैशबोर्ड (चार्ट, फ़ोन व्यू), लगभग 16 दिन में तैयार।\nबढ़ते बिज़नेस के लिए, जो स्टॉक, ऑर्डर और पूछताछ डैशबोर्ड से संभालना चाहता हो।\n\n` +
@@ -114,7 +133,9 @@ export const planMessage = (row, plan, tier = tierByKey("basic")) => {
     `• होस्टिंग: Starter में फ्री, बाकी में पहला साल फ्री\n• 2 महीने मुफ़्त सपोर्ट (Premium में 6 महीने)\n• डोमेन का खर्च अलग\n• भुगतान: 50% शुरू में, 50% डिलीवरी पर\n\n` +
     `📄 *${tier.label} प्लान की पूरी जानकारी (PDF)*\n${tierUrl(tier)}\n\n` +
     `_वेबसाइट क्यों? ग्राहक आने से पहले Google पर खोजते हैं। वेबसाइट आपकी दुकान बंद होने पर भी पूछताछ आपके WhatsApp पर लाती है।_\n\n` +
-    `आपको कौन सा प्लान ठीक लगता है? 1, 2, 3 या 4 लिखकर भेजिए, या हम कॉल पर बात कर लें।` +
+    (many
+      ? `सैंपल देखने के बाद मुझे बस मैसेज कर दीजिए: *कौन सा सैंपल* और *कौन सा प्लान* पसंद आया (जैसे "सैंपल 2, प्लान 3")। फिर हम कॉल पर बात कर लेंगे।`
+      : `आपको कौन सा प्लान ठीक लगता है? 1, 2, 3 या 4 लिखकर भेजिए, या हम कॉल पर बात कर लें।`) +
     `\n\n${SIGN}`
   );
 };

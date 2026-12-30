@@ -19,6 +19,7 @@ const box = (title, text, note = "") =>
 
 const sample = { name: "{name}" };
 const planText = planMessage(sample, PLANS.find((p) => p.key === "coaching"), tierByKey("basic")).replace("basic-plan.pdf", "<plan>-plan.pdf");
+const clinicText = planMessage(sample, PLANS.find((p) => p.key === "clinic"), tierByKey("basic")).replace("basic-plan.pdf", "<plan>-plan.pdf");
 const generalText = planMessage(sample, PLANS.find((p) => p.key === "general"), tierByKey("basic")).replace("basic-plan.pdf", "<plan>-plan.pdf");
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WhatsApp messages</title><style>
@@ -51,6 +52,7 @@ ${box("Any other business", DEFAULT_MESSAGE, "Used when a category has no text o
 
 <h2 class="pb">2. Plans message (after they show interest)</h2>
 ${box("With a matching sample site", planText, "The PDF link is the one-page sheet of the plan you pick (starter, basic, business or premium). The sample link is the demo site for the business type.")}
+${box("Clinics and hospitals (all health samples together)", clinicText, "Sent to any clinic, hospital, dental, physio or bone and joint lead: every health sample in one message, their own kind first. They reply with the sample and plan they like.")}
 ${box("No matching sample (general plans)", generalText, "The sample link opens the list of all sample sites.")}
 
 <h2>3. Follow-up (they want to go ahead)</h2>

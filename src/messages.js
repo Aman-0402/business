@@ -7,16 +7,16 @@ export const SIGN = "- *Aman Raj*, ARX Infotech\narxinfotech.in";
 export const SIGN_HI = "- *अमन राज*, ARX Infotech\narxinfotech.in";
 
 /** One pitch: who it is for and what a site does for them (two lines per language), then the price and a closing question. */
-const pitch = (who, whoHi, gives) =>
+const pitch = (who, whoHi, gives, sample = ["I have a ready sample for your kind of business.", "आपके बिज़नेस जैसा सैंपल मेरे पास है।"]) =>
   `Namaste 🙏\n\nI am *Aman Raj* from *ARX Infotech*. I build websites for ${who} in {district}.\n\n` +
   `A website for *{name}* can:\n${gives.map((g) => `• ${g[0]}`).join("\n")}\n• make you easy to find on _Google_\n\n` +
-  `Websites start at *₹5,000*, ready in about 4 days. I have a ready sample for your kind of business.\n\n` +
-  `_May I send it to you?_` +
+  `Websites start at *₹5,000*, ready in about 4 days. ${sample[0]}\n\n` +
+  `_May I send ${sample[2] ?? "it"} to you?_` +
   DIVIDER +
   `नमस्ते 🙏\n\nमैं *अमन राज* हूँ, *ARX Infotech* से। मैं {district} में ${whoHi} के लिए वेबसाइट बनाता हूँ।\n\n` +
   `*{name}* की वेबसाइट:\n${gives.map((g) => `• ${g[1]}`).join("\n")}\n• _Google_ पर आसानी से मिलें\n\n` +
-  `वेबसाइट *₹5,000* से शुरू, लगभग 4 दिन में तैयार। आपके बिज़नेस जैसा सैंपल मेरे पास है।\n\n` +
-  `_क्या मैं आपको भेज दूँ?_\n\n${SIGN}`;
+  `वेबसाइट *₹5,000* से शुरू, लगभग 4 दिन में तैयार। ${sample[1]}\n\n` +
+  `_क्या मैं आपको ${sample[3] ?? "भेज दूँ"}?_\n\n${SIGN}`;
 
 export const DEFAULT_MESSAGE = pitch("local businesses", "लोकल बिज़नेस", [
   ["show your services, photos and prices", "सेवाएं, फ़ोटो और रेट दिखाए"],
@@ -25,7 +25,8 @@ export const DEFAULT_MESSAGE = pitch("local businesses", "लोकल बिज
 
 export const CATEGORY_MESSAGES = {
   coaching: pitch("coaching centres", "कोचिंग सेंटर", [["show your _courses, batches and results_", "आपके कोर्स, बैच और रिज़ल्ट दिखाए"], ["take enquiries from parents on _WhatsApp_", "अभिभावकों की पूछताछ WhatsApp पर लाए"]]),
-  clinics: pitch("clinics and hospitals", "क्लिनिक और अस्पताल", [["show your _doctors, timings and services_", "डॉक्टर, समय और सेवाएं दिखाए"], ["let patients _book an appointment_", "मरीज़ अपॉइंटमेंट बुक कर सकें"]]),
+  clinics: pitch("clinics and hospitals", "क्लिनिक और अस्पताल", [["show your _doctors, timings and services_", "डॉक्टर, समय और सेवाएं दिखाए"], ["let patients _book an appointment_", "मरीज़ अपॉइंटमेंट बुक कर सकें"]],
+    ["I have 5 ready sample websites for clinics and hospitals, so you can see each one and pick the style you like.", "क्लिनिक और अस्पताल के लिए मेरे पास 5 तैयार सैंपल वेबसाइट हैं, आप हर एक देखकर अपना पसंदीदा स्टाइल चुन सकते हैं।", "them", "सब भेज दूँ"]),
   hotels: pitch("hotels, restaurants and halls", "होटल, रेस्टोरेंट और हॉल", [["show _photos, rooms or menu_", "फ़ोटो, कमरे या मेन्यू दिखाए"], ["take _booking enquiries_ on WhatsApp", "बुकिंग की पूछताछ WhatsApp पर लाए"]]),
   shops: pitch("shops and showrooms", "दुकानें और शोरूम", [["show your _products and brands_", "आपके प्रोडक्ट और ब्रांड दिखाए"], ["let customers find you and _message you_", "ग्राहक आपको मैसेज कर सकें"]]),
   printing: pitch("printing businesses", "प्रिंटिंग बिज़नेस", [["show your _work, services and rates_", "आपका काम, सेवाएं और रेट दिखाए"], ["take _orders_ online", "ऑनलाइन ऑर्डर ले"]]),

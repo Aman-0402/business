@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Download, ExternalLink, FileText, MessageCircle, Share2 } from "lucide-react";
+import ChoicePicker from "./ChoicePicker";
 import CopyButton from "./CopyButton";
 import { PLANS, TIERS, imageChoices, imageUrl, planByKey, planFor, planMessage, planWhatsappUrl, tierByKey, tierFileName, tierUrl } from "./plans.js";
 import { FOLLOW_UP } from "./messages.js";
@@ -73,17 +74,12 @@ export default function PlanPdf({ row }: Props) {
   return (
     <section className="grid gap-2" aria-labelledby="plan-heading">
       <h3 id="plan-heading" className="flex items-center gap-2 text-sm font-medium"><FileText size={16} className="text-accent" aria-hidden />Plans to send</h3>
-      <label className="grid gap-1 text-sm text-muted">Plan sheet to send (Hindi and English, one page)
-        <select className="control text-ink" value={tierKey} onChange={(e) => { setTierKey(e.target.value); setImageKey(""); setNote(""); }}>
-          {TIERS.map((t) => <option key={t.key} value={t.key}>{t.label}: {t.price}</option>)}
-        </select>
-      </label>
-      <label className="grid gap-1 text-sm text-muted">Sample website for this business
-        <select className="control text-ink" value={key} onChange={(e) => { setKey(e.target.value); setNote(""); }}>
-          <option value="">Choose a sample…</option>
-          {PLANS.map((p) => <option key={p.key} value={p.key}>{p.label}{p.key === (suggested?.key ?? "general") ? " (suggested)" : ""}</option>)}
-        </select>
-      </label>
+      <ChoicePicker label="Plan sheet to send (Hindi and English, one page)" allLabel={null} value={tierKey}
+        options={TIERS.map((t): [string, string] => [t.key, `${t.label}: ${t.price}`])}
+        onChange={(v) => { setTierKey(v); setImageKey(""); setNote(""); }} />
+      <ChoicePicker label="Sample website for this business" allLabel={null} empty="Choose a sample..." value={key}
+        options={PLANS.map((p): [string, string] => [p.key, `${p.label}${p.key === (suggested?.key ?? "general") ? " (suggested)" : ""}`])}
+        onChange={(v) => { setKey(v); setNote(""); }} />
       {!suggested && key === "general" && <p className="text-sm text-muted">No sample matches this business type, so the general plans are chosen. Pick a closer one if you can.</p>}
       {plan && (
         <div className="flex flex-wrap gap-2">
@@ -101,11 +97,8 @@ export default function PlanPdf({ row }: Props) {
       )}
       {plan && (
         <div className="grid gap-2">
-          <label className="grid gap-1 text-sm text-muted">Image to send (English and Hindi)
-            <select className="control text-ink" value={imageKey || imageChoices(tier)[0].key} onChange={(e) => setImageKey(e.target.value)}>
-              {imageChoices(tier).map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
-            </select>
-          </label>
+          <ChoicePicker label="Image to send (English and Hindi)" allLabel={null} value={imageKey || imageChoices(tier)[0].key}
+            options={imageChoices(tier).map((c): [string, string] => [c.key, c.label])} onChange={setImageKey} />
           <div className="flex flex-wrap gap-2">
             {canShareFiles() && <button className="btn-primary" disabled={busy} onClick={() => void sendImage()}><Share2 size={16} aria-hidden />Send image</button>}
             <a className="btn" href={imageUrl(imageKey || imageChoices(tier)[0].key)} target="_blank" rel="noreferrer"><ExternalLink size={16} aria-hidden />Open image</a>

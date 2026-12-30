@@ -1,3 +1,4 @@
+import ChoicePicker from "./ChoicePicker";
 import { useState } from "react";
 import { selectRows } from "./data.js";
 import LeadTable from "./LeadTable";
@@ -46,13 +47,8 @@ export default function TodayView({ all, message, onOpen, onChange }: Props) {
   const inDistrict = all.filter((r) => !pick.district || r.district === pick.district);
 
   const select = (key: keyof typeof pick, label: string, values: string[], text = (v: string) => v) => (
-    <label className="grid min-w-0 gap-1 text-sm text-muted">{label}
-      <select className="control w-full min-w-0 text-ink" aria-label={label} value={pick[key]}
-        onChange={(e) => setPick({ ...pick, [key]: e.target.value, ...(key === "district" ? { area: "" } : {}) })}>
-        <option value="">All</option>
-        {values.map((v) => <option key={v} value={v}>{text(v)}</option>)}
-      </select>
-    </label>
+    <ChoicePicker label={label} options={values.map((v): [string, string] => [v, text(v)])} value={pick[key]}
+      onChange={(v) => setPick({ ...pick, [key]: v, ...(key === "district" ? { area: "" } : {}) })} />
   );
 
   return (

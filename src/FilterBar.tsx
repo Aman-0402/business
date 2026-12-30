@@ -1,6 +1,7 @@
-import { useId, useRef, useState } from "react";
+import { useRef } from "react";
 import { Braces, Download, Users, FileSpreadsheet, FileText, SlidersHorizontal, X } from "lucide-react";
 import { AREA_SEP, FOOD_TYPE, STATUSES, WEBSITE, isFood } from "./data.js";
+import ChoicePicker from "./ChoicePicker";
 import { PLANS } from "./plans.js";
 import type { Row } from "./types";
 import { CATEGORY_LABELS, NO_FILTER, PHONE_LABELS, PLANNED, RATING_LABELS, STATUS_LABELS, type Filter } from "./ui";
@@ -31,50 +32,6 @@ function counted(rows: Row[], key: "state" | "district" | "area" | "category", l
     .map(([v, n]) => [v, n ? `${label(v)} (${n})` : `${label(v)} (no leads yet)`]);
 }
 
-
-/** Several areas at once: tick the ones to keep. Used to hand an intern more than one area. */
-function AreaPicker({ options, value, locked, onChange }: { options: Option[]; value: string; locked?: string; onChange: (value: string) => void }) {
-  const chosen = value ? value.split(AREA_SEP) : [];
-  const toggle = (v: string) => onChange((chosen.includes(v) ? chosen.filter((a) => a !== v) : [...chosen, v]).join(AREA_SEP));
-  const summary = locked ?? (chosen.length === 0 ? "All" : chosen.length === 1 ? chosen[0] : `${chosen.length} areas`);
-  return (
-    <div className="grid min-w-0 gap-1 text-sm text-muted">Area
-      <details className="relative">
-        <summary aria-label="Area" className={`control flex w-full min-w-0 list-none items-center justify-between text-ink ${locked ? "pointer-events-none opacity-60" : "cursor-pointer"}`}>
-          <span className="truncate">{summary}</span><span aria-hidden>▾</span>
-        </summary>
-        <div className="absolute left-0 z-20 mt-1 grid max-h-72 w-72 max-w-[80vw] gap-0.5 overflow-auto rounded-lg border border-line bg-surface p-2 text-ink shadow-lg lg:left-auto lg:right-0">
-          <div className="mb-1 flex justify-between text-xs">
-            <button type="button" className="link cursor-pointer" onClick={() => onChange(options.map(([v]) => v).join(AREA_SEP))}>Select all</button>
-            <button type="button" className="link cursor-pointer" onClick={() => onChange("")}>Clear</button>
-          </div>
-          {options.map(([v, t]) => (
-            <label key={v} className="flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-1 hover:bg-bg">
-              <input type="checkbox" checked={chosen.includes(v)} onChange={() => toggle(v)} />{t}
-            </label>
-          ))}
-        </div>
-      </details>
-    </div>
-  );
-}
-
-/** Type a business kind (jewellery, hardware, dentist) and pick it: no need to know the category it is filed under. */
-function KindPicker({ choices, onPick }: { choices: { label: string; apply: Partial<Filter> }[]; onPick: (next: Partial<Filter>) => void }) {
-  const [text, setText] = useState("");
-  const listId = useId();
-  return (
-    <label className="col-span-full grid min-w-0 gap-1 text-sm text-muted lg:col-span-2">Find a business kind
-      <input className="control w-full min-w-0 text-ink" list={listId} value={text} placeholder="Type jewellery, hardware, dentist..." autoComplete="off"
-        onChange={(e) => {
-          setText(e.target.value);
-          const hit = choices.find((c) => c.label === e.target.value);
-          if (hit) { onPick(hit.apply); setText(""); }
-        }} />
-      <datalist id={listId}>{choices.map((c) => <option key={c.label} value={c.label} />)}</datalist>
-    </label>
-  );
-}
 
 export default function FilterBar({ all, filter, apply, sort, onSort, total, onExport, onAssign }: Props) {
   const sheet = useRef<HTMLDialogElement>(null);
@@ -144,24 +101,15 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total, onE
 
   const controls = (
     <>
-        <KindPicker choices={kindChoices} onPick={apply} />
-        {fields.map((f) => f.key === "area" ? (
-          <AreaPicker key={f.key} options={f.options} value={filter.area} locked={f.locked} onChange={(area) => apply({ area })} />
-        ) : (
-          <label key={f.key} className="grid min-w-0 gap-1 text-sm text-muted">{f.label}
-            <select className="control w-full min-w-0 text-ink disabled:cursor-not-allowed disabled:opacity-60" aria-label={f.label} value={String(filter[f.key])} disabled={!!f.locked}
-              onChange={(e) => apply({ [f.key]: e.target.value, ...f.reset })}>
-              <option value="">{f.locked ?? "All"}</option>
-              {f.options.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-            </select>
-          </label>
+        <ChoicePicker label="Find a business kind" className="col-span-full lg:col-span-2" empty="Search jewellery, hardware, dentist..." allLabel={null}
+          options={kindChoices.map((c): [string, string] => [c.label, c.label])} value=""
+          onChange={(label) => { const hit = kindChoices.find((c) => c.label === label); if (hit) apply(hit.apply); }} />
+        {fields.map((f) => (
+          <ChoicePicker key={f.key} label={f.label} options={f.options} value={String(filter[f.key])} locked={f.locked} multiple={f.key === "area"}
+            onChange={(v) => apply({ [f.key]: v, ...f.reset })} />
         ))}
         {categoryNote && <p className="col-span-full text-sm text-muted">{categoryNote}</p>}
-        <label className="grid min-w-0 gap-1 text-sm text-muted">Sort by
-          <select className="control w-full min-w-0 text-ink" aria-label="Sort by" value={sort} onChange={(e) => onSort(e.target.value)}>
-            {Object.entries(SORT_LABELS).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-          </select>
-        </label>
+        <ChoicePicker label="Sort by" options={Object.entries(SORT_LABELS)} value={sort} allLabel={null} onChange={onSort} />
     </>
   );
 

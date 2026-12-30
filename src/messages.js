@@ -8,12 +8,12 @@ export const SIGN_HI = "- *अमन राज*, ARX Infotech\narxinfotech.in";
 
 /** One pitch: who it is for and what a site does for them (two lines per language), then the price and a closing question. */
 const pitch = (who, whoHi, gives, sample = ["I have a ready sample for your kind of business.", "आपके बिज़नेस जैसा सैंपल मेरे पास है।"]) =>
-  `Namaste 🙏\n\nI am *Aman Raj* from *ARX Infotech*. I build websites for ${who} in {district}.\n\n` +
+  `Namaste 🙏\n\nI am *Aman Raj* from *ARX Infotech*. We build websites for ${who} in {district}, {state}, and for businesses all over India. We have many ready samples and many happy customers.\n\n` +
   `A website for *{name}* can:\n${gives.map((g) => `• ${g[0]}`).join("\n")}\n• make you easy to find on _Google_\n\n` +
   `Websites start at *₹5,000*, ready in about 4 days. ${sample[0]}\n\n` +
   `_May I send ${sample[2] ?? "it"} to you?_` +
   DIVIDER +
-  `नमस्ते 🙏\n\nमैं *अमन राज* हूँ, *ARX Infotech* से। मैं {district} में ${whoHi} के लिए वेबसाइट बनाता हूँ।\n\n` +
+  `नमस्ते 🙏\n\nमैं *अमन राज* हूँ, *ARX Infotech* से। हम {district}, {state} में और पूरे भारत में ${whoHi} के लिए वेबसाइट बनाते हैं। हमारे पास कई सैंपल तैयार हैं और बहुत से खुश ग्राहक हैं।\n\n` +
   `*{name}* की वेबसाइट:\n${gives.map((g) => `• ${g[1]}`).join("\n")}\n• _Google_ पर आसानी से मिलें\n\n` +
   `वेबसाइट *₹5,000* से शुरू, लगभग 4 दिन में तैयार। ${sample[1]}\n\n` +
   `_क्या मैं आपको ${sample[3] ?? "भेज दूँ"}?_\n\n${SIGN}`;

@@ -107,6 +107,7 @@ export const planMessage = (row, plan, tier = tierByKey("basic"), lang = "both")
   return inLanguage(planMessageBoth(row, plan, tier), lang);
 };
 
+const place = (row) => [row.district, row.state].filter(Boolean).join(", ") || "your area";
 const planMessageBoth = (row, plan, tier) => {
   const general = plan.key === "general";
   const samples = samplesFor(plan);
@@ -116,7 +117,7 @@ const planMessageBoth = (row, plan, tier) => {
   const listHi = samples.map((s, i) => `*सैंपल ${i + 1}: ${s.label}*\n${demoUrl(s)}`).join("\n\n");
   return (
     `Namaste *${row.name}* 🙏\n\n` +
-    `I am *Aman Raj* from *ARX Infotech*. Here are our website plans for you.\n\n` +
+    `I am *Aman Raj* from *ARX Infotech*. We build websites in ${place(row)} and all over India, with many samples and many happy customers. Here are our website plans for you.\n\n` +
     (many
       ? `🌐 *See ${samples.length} live samples, look at each one and pick the style you like*\n\n${list}\n\n`
       : `🌐 *${general ? "Sample websites for 25 kinds of business" : "See a live sample"}*\n${sample}\n\n`) +
@@ -132,7 +133,7 @@ const planMessageBoth = (row, plan, tier) => {
       : `Which plan suits you? Reply 1, 2, 3 or 4, or we can talk on a call.`) +
     DIVIDER +
     `नमस्ते *${row.name}* 🙏\n\n` +
-    `मैं *अमन राज* हूँ, *ARX Infotech* से। आपके लिए हमारे वेबसाइट प्लान:\n\n` +
+    `मैं *अमन राज* हूँ, *ARX Infotech* से। हम ${place(row)} और पूरे भारत में वेबसाइट बनाते हैं, हमारे पास कई सैंपल हैं और बहुत से खुश ग्राहक हैं। आपके लिए हमारे वेबसाइट प्लान:\n\n` +
     (many
       ? `🌐 *${samples.length} लाइव सैंपल देखिए, हर एक देखकर अपना पसंदीदा स्टाइल चुनिए*\n\n${listHi}\n\n`
       : `🌐 *${general ? "25 तरह के बिज़नेस की सैंपल वेबसाइट" : "लाइव सैंपल देखें"}*\n${sample}\n\n`) +

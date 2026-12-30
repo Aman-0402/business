@@ -17,7 +17,7 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, 
 const box = (title, text, note = "") =>
   `<section class="msg"><h3>${esc(title)}</h3>${note ? `<p class="note">${esc(note)}</p>` : ""}<pre>${esc(text)}</pre></section>`;
 
-const sample = { name: "{name}" };
+const sample = { name: "{name}", district: "{district}", state: "{state}" };
 const planText = planMessage(sample, PLANS.find((p) => p.key === "coaching"), tierByKey("basic")).replaceAll("basic-plan-en.pdf", "<plan>-plan-en.pdf").replaceAll("basic-plan-hi.pdf", "<plan>-plan-hi.pdf");
 const clinicText = planMessage(sample, PLANS.find((p) => p.key === "clinic"), tierByKey("basic")).replaceAll("basic-plan-en.pdf", "<plan>-plan-en.pdf").replaceAll("basic-plan-hi.pdf", "<plan>-plan-hi.pdf");
 const generalText = planMessage(sample, PLANS.find((p) => p.key === "general"), tierByKey("basic")).replaceAll("basic-plan-en.pdf", "<plan>-plan-en.pdf").replaceAll("basic-plan-hi.pdf", "<plan>-plan-hi.pdf");
@@ -43,7 +43,7 @@ pre { font: 10pt/1.45 "Segoe UI", system-ui, sans-serif; white-space: pre-wrap; 
 <li><b>They reply or show interest:</b> send the plans message with the plan sheet and live sample (section 2).</li>
 <li><b>They want to go ahead:</b> send the follow-up with plans, what you need and what they get (section 3).</li>
 </ol>
-<div class="key"><b>Fill in before sending:</b> {name} is the business name and {district} is its district. The dashboard's <b>Copy message</b> button does this for you and adds the real links. Never send in bulk, send each one by hand. Never message a lead marked do not contact.</div>
+<div class="key"><b>Fill in before sending:</b> {name} is the business name, {district} its district and {state} its state. The dashboard's <b>Copy message</b> button does this for you and adds the real links. Never send in bulk, send each one by hand. Never message a lead marked do not contact.</div>
 
 <h2>1. First message (cold pitch)</h2>
 <p class="sub">One text for each of the 16 categories, English first and Hindi below. Only the first line (who) and two bullets change.</p>

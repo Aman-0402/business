@@ -127,3 +127,14 @@ test("a message can go out in English only, Hindi only, or both, never mixed", a
   }
   assert.equal(inLanguage("my own text", "hi"), "my own text", "a text the owner typed is left alone");
 });
+
+test("the opening names the district and state and says we work all over India", async () => {
+  const { filledMessage } = await import("../src/data.js");
+  const { CATEGORY_MESSAGES } = await import("../src/messages.js");
+  const row = { name: "Smile Care", district: "Kanpur", state: "Uttar Pradesh", category: "clinics", mobile: "9876543210" };
+  const en = filledMessage(row, CATEGORY_MESSAGES.clinics, "en");
+  assert.match(en, /in Kanpur, Uttar Pradesh, and for businesses all over India\. We have many ready samples and many happy customers/);
+  assert.match(filledMessage(row, CATEGORY_MESSAGES.clinics, "hi"), /Kanpur, Uttar Pradesh में और पूरे भारत में/);
+  assert.ok(!filledMessage({ ...row, state: "" }, CATEGORY_MESSAGES.clinics, "en").includes("{state}"));
+  assert.match(planMessage(row, planFor({ ...row, type: "Dental clinic" }), tierByKey("basic"), "en"), /websites in Kanpur, Uttar Pradesh and all over India/);
+});

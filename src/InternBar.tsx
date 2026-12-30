@@ -1,5 +1,5 @@
 import type { ChangeEvent } from "react";
-import { Plus, Send, Upload } from "lucide-react";
+import { FilePlus2, PartyPopper, Plus, Send } from "lucide-react";
 import type { Intern } from "./types";
 
 type Props = {
@@ -10,7 +10,9 @@ type Props = {
 /** Intern: whose list this is, how far they are, and the two things they do: add a lead, send the report. */
 export default function InternBar({ meta, total, updated, unsent, onSend, onAdd, onLoad }: Props) {
   const share = total ? Math.round((updated / total) * 100) : 0;
+  const finished = total > 0 && updated >= total;
   return (
+    <div className="grid gap-3">
     <section className="panel grid gap-3 p-4" aria-label="Your list">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -30,12 +32,30 @@ export default function InternBar({ meta, total, updated, unsent, onSend, onAdd,
         </div>
         <p className="mt-1 flex flex-wrap justify-between gap-2 text-sm text-muted">
           <span>{updated} of {total} leads updated</span>
-          <label className="link cursor-pointer focus-within:outline-2">
-            <Upload size={14} className="mr-1 inline" aria-hidden />Load a new list
-            <input type="file" accept=".json" className="sr-only" onChange={onLoad} />
-          </label>
         </p>
       </div>
     </section>
+
+    <section aria-label="Get a new list"
+      className={`grid gap-3 rounded-xl border-2 p-4 sm:grid-cols-[1fr_auto] sm:items-center ${finished ? "border-accent bg-accent/10" : "border-line bg-surface"}`}>
+      <div className="flex items-start gap-3">
+        <span className={`grid size-11 flex-none place-items-center rounded-full ${finished ? "bg-accent text-white" : "bg-bg text-accent"}`} aria-hidden>
+          {finished ? <PartyPopper size={22} /> : <FilePlus2 size={22} />}
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold">{finished ? "You finished your list. Get more leads" : "Need more leads?"}</h2>
+          <ol className="mt-1 grid gap-0.5 text-sm text-muted">
+            <li><b className="text-ink">1.</b> Press Send to admin, so your work is reported{unsent > 0 ? ` (${unsent} not sent yet)` : ""}.</li>
+            <li><b className="text-ink">2.</b> Ask your admin for a new assignment file.</li>
+            <li><b className="text-ink">3.</b> Tap the button and pick that file. The new leads are added and your work stays.</li>
+          </ol>
+        </div>
+      </div>
+      <label className={`${finished ? "btn-primary" : "btn"} min-h-12 cursor-pointer justify-center text-base focus-within:outline-2`}>
+        <FilePlus2 size={18} aria-hidden />Click here to get a new assignment
+        <input type="file" accept=".json" className="sr-only" onChange={onLoad} />
+      </label>
+    </section>
+    </div>
   );
 }

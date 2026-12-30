@@ -115,7 +115,15 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
         </nav>
       )}
 
-      {locked ? <div className="mt-auto" /> : (
+      {locked ? (
+        <div className="mt-auto grid gap-1 border-t border-side-line pt-4">
+          <h2 className="side-heading">More leads</h2>
+          <label className="side-item focus-within:outline-2 focus-within:outline-side-ink">
+            <Upload size={16} aria-hidden />Get a new assignment
+            <input type="file" accept=".json" className="sr-only" onChange={onImport} />
+          </label>
+        </div>
+      ) : (
       <div className="mt-auto grid gap-1 border-t border-side-line pt-4">
         <h2 className="side-heading">Data</h2>
         {item("Intern reports", -1, screen === "reports", () => onScreen("reports"), ClipboardCheck)}

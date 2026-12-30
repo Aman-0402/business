@@ -2,7 +2,7 @@
 
 import { planFor } from "./plans.js";
 import { betterArea } from "./areas.js";
-import { inLanguage, messageFor } from "./messages.js";
+import { inLanguage, messageFor, upRuleFor } from "./messages.js";
 
 export const STATUSES = [
   "new", "no answer", "call later", "contacted",
@@ -200,7 +200,7 @@ export function selectRows(rows, { search = "", category = "", state = "", distr
 
 /** The text for one lead with {name} and {district} filled in, ready to copy into WhatsApp. */
 export const filledMessage = (row, template, lang = "both") =>
-  inLanguage(messageFor(row, template), lang).replaceAll("{name}", () => row.name).replaceAll("{district}", () => row.district).replaceAll(", {state}", () => (row.state ? `, ${row.state}` : ""));
+  inLanguage(messageFor(row, template), lang).replaceAll("{up_en}", () => upRuleFor(row, "en")).replaceAll("{up_hi}", () => upRuleFor(row, "hi")).replaceAll("{name}", () => row.name).replaceAll("{district}", () => row.district).replaceAll(", {state}", () => (row.state ? `, ${row.state}` : ""));
 
 export const whatsappUrl = (row, template, lang = "both") =>
   `https://wa.me/91${row.mobile.replace(/\D/g, "")}?text=${encodeURIComponent(filledMessage(row, template, lang))}`;

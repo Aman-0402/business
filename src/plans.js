@@ -2,7 +2,7 @@
 // (https://aman-0402.github.io/freelancer/pdf/packages/). They carry the logo, a watermark and the prices.
 // This file picks the right one for a lead and builds the WhatsApp text that goes with it.
 
-import { DIVIDER, SIGN, inLanguage } from "./messages.js";
+import { DIVIDER, SIGN, inLanguage, upRuleFor } from "./messages.js";
 
 export const PLAN_BASE = "https://aman-0402.github.io/freelancer/pdf/packages/";
 const SITE = "https://aman-0402.github.io/";
@@ -120,6 +120,7 @@ const planMessageBoth = (row, plan, tier, samples) => {
     (many
       ? `🌐 *See ${samples.length} live samples, look at each one and pick the style you like*\n\n${list}\n\n`
       : `🌐 *${general ? "Sample websites for 25 kinds of business" : "See a live sample"}*\n${sample}\n\n`) +
+    (plan.key === "medical-store" ? upRuleFor(row, "en") : "") +
     `*1. Starter: ₹5,000*\n5 pages, ready in about 4 days.\nGood for getting your business online with the basics.\n\n` +
     `*2. Basic: ₹12,000*\n10 to 12 pages, ready in about 8 days.\nGood if you have more services, products or photos to show, with search, delivery and order pages.\n\n` +
     `*3. Business: ₹22,000*\n15 or more pages and a working dashboard (charts, a phone view), ready in about 16 days.\nGood for a growing business that wants to run its stock, orders and enquiries from a dashboard.\n\n` +
@@ -136,6 +137,7 @@ const planMessageBoth = (row, plan, tier, samples) => {
     (many
       ? `🌐 *${samples.length} लाइव सैंपल देखिए, हर एक देखकर अपना पसंदीदा स्टाइल चुनिए*\n\n${listHi}\n\n`
       : `🌐 *${general ? "25 तरह के बिज़नेस की सैंपल वेबसाइट" : "लाइव सैंपल देखें"}*\n${sample}\n\n`) +
+    (plan.key === "medical-store" ? upRuleFor(row, "hi") : "") +
     `*Starter: ₹5,000*\n5 पेज, लगभग 4 दिन में तैयार।\nबेसिक चीज़ों के साथ बिज़नेस को ऑनलाइन लाने के लिए अच्छा।\n\n` +
     `*Basic: ₹12,000*\n10 से 12 पेज, लगभग 8 दिन में तैयार।\nजब दिखाने को ज़्यादा सेवाएं, प्रोडक्ट या फ़ोटो हों, सर्च, डिलीवरी और ऑर्डर पेज के साथ।\n\n` +
     `*Business: ₹22,000*\n15 या ज़्यादा पेज और वर्किंग डैशबोर्ड (चार्ट, फ़ोन व्यू), लगभग 16 दिन में तैयार।\nबढ़ते बिज़नेस के लिए, जो स्टॉक, ऑर्डर और पूछताछ डैशबोर्ड से संभालना चाहता हो।\n\n` +

@@ -36,12 +36,23 @@ export const CATEGORY_MESSAGES = {
   salon: pitch("salons and spas", "सैलून और स्पा", [["show your _services, rates and photos_", "सेवाएं, रेट और फ़ोटो दिखाए"], ["let customers _book a visit_", "ग्राहक विज़िट बुक कर सकें"]]),
   fitness: pitch("gyms and fitness studios", "जिम और फ़िटनेस स्टूडियो", [["show your _plans, trainers and timings_", "प्लान, ट्रेनर और समय दिखाए"], ["bring in _new members_", "नए मेंबर लाए"]]),
   vehicles: pitch("vehicle dealers and workshops", "वाहन डीलर और वर्कशॉप", [["show your _vehicles and services_", "गाड़ियां और सेवाएं दिखाए"], ["bring in _enquiries_ on WhatsApp", "WhatsApp पर पूछताछ लाए"]]),
-  pharmacy: pitch("medical stores and opticals", "मेडिकल स्टोर और ऑप्टिकल", [["show your _range and brands_", "आपकी रेंज और ब्रांड दिखाए"], ["let customers send an _order or prescription_", "ग्राहक ऑर्डर या पर्चा भेज सकें"]]),
+  pharmacy: pitch("medical stores and opticals", "मेडिकल स्टोर और ऑप्टिकल", [["show your _range and brands_", "आपकी रेंज और ब्रांड दिखाए"], ["let customers send an _order or prescription_", "ग्राहक ऑर्डर या पर्चा भेज सकें"]]).replace("Websites start at", "{up_en}Websites start at").replace("वेबसाइट *₹5,000* से शुरू", "{up_hi}वेबसाइट *₹5,000* से शुरू"),
   property: pitch("builders, interior designers and property dealers", "बिल्डर, इंटीरियर डिज़ाइनर और प्रॉपर्टी डीलर", [["show your _projects and photos_", "आपके प्रोजेक्ट और फ़ोटो दिखाए"], ["bring in _serious enquiries_", "गंभीर पूछताछ लाए"]]),
   homesupply: pitch("hardware, electrical and home supply shops", "हार्डवेयर, इलेक्ट्रिकल और होम सप्लाई दुकानें", [["show your _products and brands_", "आपके प्रोडक्ट और ब्रांड दिखाए"], ["take _enquiries_ on WhatsApp", "WhatsApp पर पूछताछ ले"]]),
   professionals: pitch("professionals", "प्रोफेशनल", [["show your _services and experience_", "आपकी सेवाएं और अनुभव दिखाए"], ["help new clients _trust and contact you_", "नए क्लाइंट भरोसा करके संपर्क करें"]]),
   industry: pitch("industrial and supply businesses", "इंडस्ट्रियल और सप्लाई बिज़नेस", [["show your _products, capacity and contacts_ to buyers", "प्रोडक्ट, क्षमता और संपर्क खरीदारों को दिखाए"], ["take _enquiries_ by call and WhatsApp", "कॉल और WhatsApp पर पूछताछ ले"]]),
 };
+
+/**
+ * The Uttar Pradesh pharmacy rule, as reported: the FSDA commissioner's order of 1 October 2026 asks every retail pharmacy to run a
+ * website with its licence, pharmacist and weekly stock. Known from news reports, not from the order itself, so it is worded as what
+ * FSDA "has asked" and never says approved or certified. Used only for leads in Uttar Pradesh.
+ */
+export const UP_RULE = {
+  en: "📋 *UP rule:* the Uttar Pradesh FSDA has asked every retail pharmacy to run a website showing its licence, pharmacist and weekly stock, with a QR code at the counter. Our sample (Arogya Medico) is built to show exactly these.\n\n",
+  hi: "📋 *यूपी नियम:* उत्तर प्रदेश FSDA ने हर रिटेल फार्मेसी को लाइसेंस, फार्मासिस्ट और हर हफ़्ते के स्टॉक वाली वेबसाइट रखने और काउंटर पर QR कोड लगाने को कहा है। हमारा सैंपल (Arogya Medico) यही सब दिखाने के लिए बना है।\n\n",
+};
+export const upRuleFor = (row, lang) => (row.state === "Uttar Pradesh" ? UP_RULE[lang] : "");
 
 /** The message for a customer who wants to go ahead: what they need to give, what they get, payment. */
 export const FOLLOW_UP =

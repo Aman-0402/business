@@ -3,7 +3,7 @@
 // Run: node scripts/make-messages-pdf.mjs
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
-import { CATEGORY_MESSAGES, DEFAULT_MESSAGE, FOLLOW_UP } from "../src/messages.js";
+import { CATEGORY_MESSAGES, DEFAULT_MESSAGE, FOLLOW_UP, UP_RULE } from "../src/messages.js";
 import { PLANS, planMessage, tierByKey } from "../src/plans.js";
 
 const LABELS = {
@@ -47,7 +47,7 @@ pre { font: 10pt/1.45 "Segoe UI", system-ui, sans-serif; white-space: pre-wrap; 
 
 <h2>1. First message (cold pitch)</h2>
 <p class="sub">One text for each of the 16 categories, English first and Hindi below. Only the first line (who) and two bullets change.</p>
-<div class="cols">${Object.keys(LABELS).map((k) => box(LABELS[k], CATEGORY_MESSAGES[k])).join("")}
+<div class="cols">${Object.keys(LABELS).map((k) => box(LABELS[k], CATEGORY_MESSAGES[k].replace("{up_en}", UP_RULE.en).replace("{up_hi}", UP_RULE.hi), k === "pharmacy" ? "The UP rule line shows only for leads in Uttar Pradesh. It comes from news reports of the FSDA order, so read the order before relying on it." : "")).join("")}
 ${box("Any other business", DEFAULT_MESSAGE, "Used when a category has no text of its own.")}</div>
 
 <h2 class="pb">2. Plans message (after they show interest)</h2>

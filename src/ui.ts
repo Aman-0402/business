@@ -63,7 +63,7 @@ export const RATING_LABELS: Record<string, string> = { "4": "4.0 and up", "4.5":
 export const PLANNED: { state: string; districts: string[] }[] = [
   { state: "Jharkhand", districts: ["Bokaro", "Dhanbad", "Ranchi"] },
   { state: "Rajasthan", districts: ["Bhiwadi", "Alwar"] },
-  { state: "Uttar Pradesh", districts: ["Kanpur", "Lucknow", "Prayagraj"] },
+  { state: "Uttar Pradesh", districts: ["Kanpur", "Lucknow", "Prayagraj", "Unnao", "Kanpur Dehat", "Barabanki", "Raebareli", "Sitapur", "Hardoi", "Fatehpur", "Kannauj", "Farrukhabad", "Etawah", "Auraiya", "Lakhimpur Kheri", "Sultanpur", "Amethi", "Varanasi", "Agra", "Meerut", "Ghaziabad", "Noida", "Gorakhpur", "Bareilly", "Aligarh", "Moradabad", "Jhansi", "Mathura", "Saharanpur", "Muzaffarnagar", "Firozabad", "Ayodhya", "Shahjahanpur", "Bahraich"] },
   { state: "Gujarat", districts: ["Vadodara", "Surat"] },
 ];
 

@@ -2,7 +2,7 @@
 
 export const CATEGORIES = {
   coaching: ["coaching centre", "tuition classes", "private school", "computer training institute"],
-  clinics: ["clinic", "hospital", "dentist", "diagnostic centre"],
+  clinics: ["clinic", "hospital", "dentist", "diagnostic centre", "nursing home", "pathology lab", "physiotherapy clinic", "eye hospital", "ayurvedic clinic", "homeopathic clinic", "skin doctor"],
   hotels: ["hotel", "restaurant", "marriage hall", "caterers"],
   shops: ["furniture showroom", "electronics shop", "jewellery shop", "clothing store"],
   printing: ["digital printing", "printing press", "flex banner printing", "sign board maker"],
@@ -12,7 +12,7 @@ export const CATEGORIES = {
   salon: ["salon", "beauty parlour", "spa", "bridal makeup"],
   fitness: ["gym", "yoga classes", "dance classes", "sports academy"],
   vehicles: ["car dealer", "bike showroom", "vehicle service centre", "driving school"],
-  pharmacy: ["medical store", "optician", "pet clinic"],
+  pharmacy: ["medical store", "optician", "pet clinic", "pharmacy", "jan aushadhi kendra"],
   property: ["real estate agent", "builders and developers", "architect", "interior designer"],
   homesupply: ["hardware shop", "building material supplier", "paint shop", "tiles showroom", "electrical shop"],
   professionals: ["chartered accountant", "tax consultant", "lawyer", "insurance agent"],
@@ -189,6 +189,51 @@ export const DISTRICTS = {
     has: inSurat, areaOf: suratAreaOf,
   },
 };
+
+/**
+ * Other Uttar Pradesh districts, near Kanpur and Lucknow first. Matched by pincode prefix (the pincode decides when the
+ * address has one), else by the city name. Pincode prefixes are a best guess where districts share a postal circle, so
+ * a few listings may land in a neighbour. Area names are filled later from the saved addresses (src/areas.js).
+ */
+const upDistrict = (name, pins, nameRe, extra = []) => ({
+  name, state: "Uttar Pradesh", city: name, areas: [name, `${name} city`, ...extra],
+  has: inCity(pins, nameRe), areaOf: localityIn([]),
+});
+Object.assign(DISTRICTS, {
+  // Near Kanpur and Lucknow
+  unnao: upDistrict("Unnao", ["2098"], /unnao/i),
+  "kanpur-dehat": upDistrict("Kanpur Dehat", ["2091", "2092", "2093"], /kanpur dehat|akbarpur|bilhaur|ghatampur|rura/i, ["Akbarpur Kanpur Dehat", "Bilhaur"]),
+  barabanki: upDistrict("Barabanki", ["225"], /barabanki/i),
+  raebareli: upDistrict("Raebareli", ["229"], /rae ?bareli/i),
+  sitapur: upDistrict("Sitapur", ["261"], /sitapur/i),
+  hardoi: upDistrict("Hardoi", ["241"], /hardoi/i),
+  fatehpur: upDistrict("Fatehpur", ["2126"], /fatehpur/i),
+  kannauj: upDistrict("Kannauj", ["2097"], /kannauj/i),
+  farrukhabad: upDistrict("Farrukhabad", ["2096"], /farrukhabad|fatehgarh/i, ["Fatehgarh Farrukhabad"]),
+  etawah: upDistrict("Etawah", ["2060", "2061"], /etawah/i),
+  auraiya: upDistrict("Auraiya", ["2062"], /auraiya|dibiyapur|bidhuna/i),
+  "lakhimpur-kheri": upDistrict("Lakhimpur Kheri", ["262"], /lakhimpur|kheri/i),
+  sultanpur: upDistrict("Sultanpur", ["228"], /sultanpur/i),
+  amethi: upDistrict("Amethi", ["227"], /amethi|gauriganj/i),
+  // The rest of the larger cities
+  varanasi: upDistrict("Varanasi", ["221"], /varanasi|benares|banaras/i),
+  agra: upDistrict("Agra", ["282"], /agra/i),
+  meerut: upDistrict("Meerut", ["250"], /meerut/i),
+  ghaziabad: upDistrict("Ghaziabad", ["2010", "2011", "2012"], /ghaziabad/i),
+  noida: upDistrict("Noida", ["2013"], /noida|greater noida/i, ["Greater Noida"]),
+  gorakhpur: upDistrict("Gorakhpur", ["273"], /gorakhpur/i),
+  bareilly: upDistrict("Bareilly", ["243"], /bareilly/i),
+  aligarh: upDistrict("Aligarh", ["202"], /aligarh/i),
+  moradabad: upDistrict("Moradabad", ["244"], /moradabad/i),
+  jhansi: upDistrict("Jhansi", ["284"], /jhansi/i),
+  mathura: upDistrict("Mathura", ["281"], /mathura|vrindavan/i, ["Vrindavan"]),
+  saharanpur: upDistrict("Saharanpur", ["247"], /saharanpur/i),
+  muzaffarnagar: upDistrict("Muzaffarnagar", ["251"], /muzaffarnagar/i),
+  firozabad: upDistrict("Firozabad", ["283"], /firozabad/i),
+  ayodhya: upDistrict("Ayodhya", ["224"], /ayodhya|faizabad/i, ["Faizabad"]),
+  shahjahanpur: upDistrict("Shahjahanpur", ["242"], /shahjahanpur/i),
+  bahraich: upDistrict("Bahraich", ["2718", "2719"], /bahraich/i),
+});
 
 /** Stable id from a Google Maps place URL. */
 export function placeId(url) {

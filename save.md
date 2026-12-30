@@ -36,3 +36,7 @@ Offered but not done: write the exact sales pitch for each demo.
 ## Plan sizes (2026-12-30)
 
 Starter 5 pages, Basic 10 to 12, Business 15 or more with a working dashboard, Premium as many as needed with custom features and 3D. The plans message in `src/plans.js` and the PDFs and images in the freelancer repo follow these. If the numbers change again, change `packages.ts` in the freelancer repo first, remake its PDFs and images, then this message.
+
+## UP pharmacy website rule (checked again 2026-12-31)
+
+A Hindi newspaper, Amrit Vichar (Bareilly), reports that the FSDA Commissioner, Dr Roshan Jacob, issued an order on 1 October for all pharmacies in Uttar Pradesh. A public website must show the shop name, licence number, licence holder, premises address, the pharmacist's name, registration number and photo, and stock updated every week. Hospital pharmacies, where patients cannot buy outside, must also show purchase and selling prices. Vendor pages say it applies from 1 November 2026, with a QR code at the counter, 34 hospital stores in Amroha got notices for no QR code and 9 Lucknow hospital pharmacies were suspended. Still not seen: the order itself (number and text), and whether small independent shops are covered. The messages say only what FSDA has asked, never approved or certified. Get the order from the district drug inspector or the FSDA site before relying on it.

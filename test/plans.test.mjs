@@ -154,3 +154,17 @@ test("the owner can choose which samples go in the message, and send the links a
   assert.ok(!only.includes("₹") && !/[\u0900-\u097F]/.test(only));
   assert.match(samplesMessage(row, two, "hi"), /2 लाइव सैंपल वेबसाइट/);
 });
+
+test("the UP pharmacy rule line shows only for Uttar Pradesh pharmacies, as what FSDA has asked", async () => {
+  const { filledMessage } = await import("../src/data.js");
+  const { CATEGORY_MESSAGES } = await import("../src/messages.js");
+  const up = { name: "Shree Medicos", district: "Unnao", state: "Uttar Pradesh", category: "pharmacy", type: "Medical store", mobile: "9876543210" };
+  assert.match(filledMessage(up, CATEGORY_MESSAGES.pharmacy, "en"), /UP rule:\* the Uttar Pradesh FSDA has asked every retail pharmacy/);
+  assert.match(filledMessage(up, CATEGORY_MESSAGES.pharmacy, "hi"), /यूपी नियम/);
+  const jh = { ...up, state: "Jharkhand", district: "Bokaro" };
+  const other = filledMessage(jh, CATEGORY_MESSAGES.pharmacy, "en");
+  assert.ok(!other.includes("FSDA") && !other.includes("{up_"));
+  assert.match(planMessage(up, planFor(up), tierByKey("basic"), "en"), /FSDA/);
+  assert.ok(!/FSDA/.test(planMessage(jh, planFor(jh), tierByKey("basic"), "en")));
+  assert.ok(!/approved|certified/i.test(filledMessage(up, CATEGORY_MESSAGES.pharmacy, "en")));
+});

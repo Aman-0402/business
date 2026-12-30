@@ -44,6 +44,7 @@ What to do instead: flat colour planes, one hard-edged shadow or a border, real 
 ## Per-site rules
 
 - **Loading logo.** Home only, once per browser session (`sessionStorage`), skipped with reduced motion, closes by itself in under 2.5 seconds and has a Skip button. Gati and Jeevan Jyoti keep their own openings (a goniometer sweep; lines meeting at a flame). The Arogya sites share a `Splash` component (`src/shared/ui.tsx`): a two-half capsule with a plus, the shop name and a Skip button.
+  Do not fade the loader text or overlay with `opacity`: Lighthouse samples contrast mid-fade and scores accessibility 97 at random. Reveal text with a `clip-path` and close the overlay with a `clip-path` wipe.
 - **Width.** `.wrap` or its equivalent is at most 1450px. Arogya dashboards (`#/admin`, `#/dashboard`) and the data tables inside them use the full width. A test at 1600, 1920 and 2560 should show the dashboard growing while the rest stays capped.
 - **Phones.** A menu button, never wrapping links, 44px touch targets, no sideways scroll from 320px to 2560px, no automatic 3D.
 - **Hindi.** Every visible string on the bilingual sites has a Hindi line in `src/hi.js`. The Hindi was written by the assistant and needs a Hindi speaker's read. `test/hi.test.mjs` fails if a literal string has no Hindi, and it also scans data files for capitalised strings, so keep inline `style` strings with capitalised words out of scanned files (use Tailwind classes).
@@ -65,7 +66,7 @@ What to do instead: flat colour planes, one hard-edged shadow or a border, real 
 2. Screenshots at 1536 x 685 at 1.25 scale, 1366 x 650, and a 390 px phone at 3x. The hero and its main button should be in view on the laptop sizes.
 3. An overflow audit at 320, 390, 768, 1024, 1366, 1600, 1920 and 2560 on Home and two inner pages, in English and Hindi. No horizontal scroll and no `.wrap` wider than 1450.
 4. Walk the pages at phone size by scrolling screen by screen (full-page captures leave scroll reveals blank).
-5. Lighthouse on the deployed address: performance, accessibility and best practices near 100. SEO is lower on purpose because every demo is `noindex`.
+5. Lighthouse (mobile) on the deployed address, three runs, because one run can be 10 points off from Total Blocking Time: performance, accessibility and best practices near 100. SEO is lower on purpose because every demo is `noindex`.
 6. Look at every photo at 2x for readable brands.
 7. Commit and push each repo after each change, with no co-author line, then check the Pages run went green.
 

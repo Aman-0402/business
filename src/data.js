@@ -175,6 +175,8 @@ const FOOD = /restaurant|caf[eé]|dhaba|bakery|sweet|biryani|pizza|fast food|eat
 export const isFood = (type) => FOOD.test(type) && !/internet|cyber/i.test(type);
 /** The Type filter value that means every food business. */
 export const FOOD_TYPE = "~food";
+/** The Area filter can hold several areas, joined with this. */
+export const AREA_SEP = "|";
 
 export function selectRows(rows, { search = "", category = "", state = "", district = "", area = "", phone = "", rating = "", website = "", status = "", due = false, starred = false, type = "", demo = "" }, sort = "best") {
   const q = search.trim().toLowerCase();
@@ -186,7 +188,7 @@ export function selectRows(rows, { search = "", category = "", state = "", distr
       (!district || r.district === district) &&
       (!phone || (phone === "none" ? !r.phone : Boolean(r[phone]))) &&
       (!rating || (r.rating ?? 0) >= Number(rating)) &&
-      (!area || r.area === area) &&
+      (!area || area.split(AREA_SEP).includes(r.area)) &&
       (!website || (website === "gap" ? r.websiteStatus !== "website" : r.websiteStatus === website)) &&
       (!status || r.status === status) &&
       (!due || isDue(r)) &&

@@ -76,7 +76,7 @@ const WEBSITE_WORDS: Record<string, string> = { none: "No website", social: "Soc
 
 export function filterParts(f: Filter): string[] {
   return [
-    f.state, f.district, f.area, f.category && (CATEGORY_LABELS[f.category] ?? f.category),
+    f.state, f.district, f.area.split("|").join(" + "), f.category && (CATEGORY_LABELS[f.category] ?? f.category),
     f.type === "~food" ? "food" : f.type,
     f.website && (WEBSITE_WORDS[f.website] ?? f.website),
     f.phone && (PHONE_LABELS[f.phone] ?? f.phone), f.rating && `Rating ${RATING_LABELS[f.rating] ?? f.rating}`,

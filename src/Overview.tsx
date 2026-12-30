@@ -21,6 +21,12 @@ type Props = {
 
 const percent = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
 
+/** Adds the area to the chosen ones, or takes it out when it is already chosen. */
+const toggleArea = (current: string, area: string) => {
+  const list = current ? current.split("|") : [];
+  return (list.includes(area) ? list.filter((a) => a !== area) : [...list, area]).join("|");
+};
+
 export default function Overview({ view, forWebsite, forArea, forCategory, filter, apply }: Props) {
   const noSite = view.filter((r) => r.websiteStatus !== "website");
   const gapRows = forWebsite.filter((r) => r.websiteStatus !== "website");
@@ -99,8 +105,8 @@ export default function Overview({ view, forWebsite, forArea, forCategory, filte
           <ul className="mt-3 grid gap-1">
             {areas.map(([area, n]) => (
               <li key={area}>
-                <button aria-pressed={filter.area === area}
-                  onClick={() => apply({ area: filter.area === area ? "" : area })}
+                <button aria-pressed={filter.area.split("|").includes(area)}
+                  onClick={() => apply({ area: toggleArea(filter.area, area) })}
                   className="grid min-h-9 w-full cursor-pointer grid-cols-[6.5rem_1fr_2.5rem] items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-bg aria-pressed:bg-bg aria-pressed:font-semibold">
                   <span className="truncate">{area}</span>
                   <span className="h-2">

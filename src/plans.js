@@ -30,6 +30,7 @@ export const PLANS = [
   { key: "event-decoration", label: "Event decoration", demo: "AanganUtsav", words: ["event", "decor", "tent", "banquet", "party", "hall", "dj ", "sound", "flower"] },
   { key: "photo-studio", label: "Photo studio", demo: "Kshan", words: ["photo", "video", "studio", "album"] },
   { key: "vehicle-rental", label: "Vehicle rental", demo: "WheeloRide", words: ["rent a car", "car rental", "bike rental", "vehicle rental", "scooter rental", "self drive", "rental"] },
+  { key: "hardware-store", label: "Hardware store", demo: "Buniyaad", not: ["computer", "laptop", "mobile"], words: ["hardware", "building material", "construction material", "builders material", "cement", " tmt ", "steel", "bricks", " brick ", "sanitary", "plumbing material", "plumbing shop", "plumbing store", " paint ", " paints ", " tiles ", " tile ", "electricals", "electrical shop", "electrical store", "electrical goods"] },
   { key: "taxi", label: "Taxi", demo: "SafarSathi", words: ["taxi", "cab", "tour", "travel", "transport", "ticket", "yatra", "bus"] },
   { key: "car-and-bike-service", label: "Car and bike service", demo: "Ustaad", words: ["car repair", "bike repair", "garage", "workshop", "service centre", "service center", "mechanic", "car wash", "tyre", "tire", "auto", "motor", "two wheeler", "showroom", "dealer"] },
   { key: "real-estate", label: "Real estate", demo: "Aashiyana", words: ["real estate", "property", "builder", "developer", "estate", "construction", "realty", "plot", "apartment"] },
@@ -44,7 +45,7 @@ export const PLANS = [
 const BY_CATEGORY = {
   coaching: "coaching", clinics: "clinic", hotels: "restaurant", printing: "print-shop", events: "event-decoration",
   photo: "photo-studio", travel: "taxi", salon: "salon", fitness: "gym", vehicles: "car-and-bike-service",
-  pharmacy: "medical-store", property: "real-estate",
+  pharmacy: "medical-store", property: "real-estate", homesupply: "hardware-store",
 };
 
 const lower = (text) => ` ${String(text ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ")} `;

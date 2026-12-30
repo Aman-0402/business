@@ -24,6 +24,20 @@ test("matches the specific plan from Google's business type", () => {
   assert.equal(planFor(lead("Preschool", "coaching")).key, "preschool");
 });
 
+test("hardware and building material shops get the hardware plan without stealing builders or computer shops", () => {
+  assert.equal(planFor(lead("Hardware store", "homesupply")).key, "hardware-store");
+  assert.equal(planFor(lead("Building material supplier", "industry")).key, "hardware-store");
+  assert.equal(planFor(lead("Cement dealer", "shops")).key, "hardware-store");
+  assert.equal(planFor(lead("", "shops", "Shree Sanitary and Tiles")).key, "hardware-store");
+  assert.equal(planFor(lead("Something odd", "homesupply")).key, "hardware-store", "the category is the fallback");
+  assert.equal(planFor(lead("Real estate agency", "property")).key, "real-estate");
+  assert.equal(planFor(lead("Construction company", "property")).key, "real-estate");
+  assert.equal(planFor(lead("Builder", "property")).key, "real-estate");
+  assert.notEqual(planFor(lead("Computer hardware store", "shops"))?.key, "hardware-store");
+  assert.equal(planFor(lead("Textile shop", "shops")).key, "boutique", "textile is not tile");
+  assert.equal(planFor(lead("Auto electrical", "vehicles")).key, "car-and-bike-service");
+});
+
 test("falls back to the category, and to nothing when it has no plan", () => {
   assert.equal(planFor(lead("", "clinics")).key, "clinic");
   assert.equal(planFor(lead("", "pharmacy")).key, "medical-store");
@@ -37,7 +51,7 @@ test("the name is used when the type tells nothing", () => {
 
 test("every plan has a unique key", () => {
   assert.equal(new Set(PLANS.map((p) => p.key)).size, PLANS.length);
-  assert.equal(PLANS.length, 28);
+  assert.equal(PLANS.length, 29);
   assert.equal(planFor(lead("Something odd", "industry")), undefined, "general is never auto-picked");
 });
 

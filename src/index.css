@@ -202,7 +202,34 @@ dialog.modal {
   margin: auto; width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); overflow: auto;
   border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); color: var(--ink); padding: 0;
 }
-dialog.modal::backdrop { background: oklch(8% 0.03 266 / 0.65); }
+dialog.modal::backdrop, dialog.picker::backdrop { background: oklch(8% 0.03 266 / 0.65); }
+
+/* Pick-from-a-list pop-ups (filters, status, plans): wider on bigger screens so more choices fit without scrolling */
+dialog.picker {
+  margin: auto; width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem); overflow: auto;
+  border: 1px solid var(--line); border-radius: 1.25rem; background: var(--surface); color: var(--ink); padding: 0;
+  box-shadow: 0 24px 60px oklch(8% 0.05 266 / 0.35);
+}
+@media (min-width: 768px) { dialog.picker { width: min(46rem, calc(100vw - 4rem)); } }
+@media (min-width: 1280px) { dialog.picker { width: min(64rem, calc(100vw - 8rem)); } }
+@media (min-width: 1920px) { dialog.picker { width: min(88rem, calc(100vw - 16rem)); } }
+.picker-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+@media (min-width: 640px) { .picker-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .picker-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1536px) { .picker-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1920px) { .picker-grid { grid-template-columns: repeat(5, 1fr); } }
+/* One choice: a box of its own with room around it */
+.option {
+  display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; width: 100%; padding: 0.75rem 1rem; text-align: left; cursor: pointer;
+  border: 1.5px solid var(--line); border-radius: 0.875rem; background: var(--surface); color: var(--ink);
+  transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+}
+.option:hover { border-color: var(--accent); background: var(--bg); }
+.option:active { transform: scale(0.98); }
+.option[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 10%, var(--surface)); font-weight: 600; }
+.option .count { margin-left: auto; flex: none; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 0.125rem 0.625rem; }
+.option .tick { flex: none; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .option { transition: none; } .option:active { transform: none; } }
 
 /* Loading and refreshing */
 .skeleton, .skeleton-dark {

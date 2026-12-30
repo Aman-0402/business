@@ -96,4 +96,4 @@ export function exportName(f: Filter): string {
 export const NO_FILTER: Filter = { search: "", category: "", state: "", district: "", area: "", phone: "", rating: "", website: "", status: "", due: false, starred: false, type: "", demo: "" };
 
 /** The main screens of the dashboard. */
-export type Screen = "today" | "leads" | "data" | "reports" | "duplicates" | "interns";
+export type Screen = "today" | "leads" | "data" | "reports" | "duplicates" | "interns" | "dashboard";

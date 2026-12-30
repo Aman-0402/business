@@ -13,7 +13,6 @@ import InternBar from "./InternBar";
 import LeadPanel from "./LeadPanel";
 import LeadTable from "./LeadTable";
 import NewLeadDialog from "./NewLeadDialog";
-import Overview from "./Overview";
 import Presets from "./Presets";
 import ReportsView from "./ReportsView";
 import SearchBox from "./SearchBox";
@@ -29,6 +28,7 @@ import { CATEGORY_LABELS, exportName, filterTitle, NO_FILTER, STATUS_LABELS, typ
 import BackupReminder, { markBackedUp } from "./BackupReminder";
 import DuplicatesView from "./DuplicatesView";
 import InternsView from "./InternsView";
+import DashboardView from "./DashboardView";
 
 const CALL_QUEUE = 200;
 const CONFIRM_ABOVE = 10;
@@ -87,7 +87,6 @@ export default function App() {
   const [report, setReport] = useState<Report[]>([]);
   const [page, setPage] = useState(0);
   const drawer = useRef<HTMLDialogElement>(null);
-  const [summary, setSummary] = useState(false);
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? "light");
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -291,7 +290,8 @@ export default function App() {
   const reports = screen === "reports";
   const dups = screen === "duplicates";
   const interns = screen === "interns";
-  const title = interns ? "Interns and tasks" : dups ? "Duplicates" : reports ? "Intern reports" : data ? "Data" : today ? "Today" : filter.starred ? "Starred" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
+  const dash = screen === "dashboard";
+  const title = dash ? "Dashboard" : interns ? "Interns and tasks" : dups ? "Duplicates" : reports ? "Intern reports" : data ? "Data" : today ? "Today" : filter.starred ? "Starred" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
 
   const pageRows = rows.slice(current * PAGE, (current + 1) * PAGE);
   const toggle = (id: string) => setSelected((s) => {
@@ -420,7 +420,7 @@ export default function App() {
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold leading-tight">{title}</h1>
             <p className="hidden text-sm text-muted sm:block">
-              {interns ? "Which leads and areas each intern has, and how far they got" : dups ? "The same business listed more than once" : reports ? "What your interns did. Review it, then add it to your data" : data ? "One file per district. Add a file to update the website" : today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
+              {dash ? "Where the website gaps are. Tap a bar or a card to open those leads" : interns ? "Which leads and areas each intern has, and how far they got" : dups ? "The same business listed more than once" : reports ? "What your interns did. Review it, then add it to your data" : data ? "One file per district. Add a file to update the website" : today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
             </p>
           </div>
           <SearchBox value={filter.search} onSearch={(text) => { setScreen("leads"); apply({ search: text }); }} />
@@ -434,7 +434,7 @@ export default function App() {
               <input type="file" accept=".json" multiple className="sr-only" onChange={importFromInput} />
             </label>
           )}
-          {!today && !data && !reports && !dups && !interns && all.length > 0 && (
+          {!today && !data && !reports && !dups && !interns && !dash && all.length > 0 && (
             <button className="btn" onClick={startCalling} title="Go through leads one at a time">
               <PhoneCall size={16} aria-hidden /><span className="max-sm:sr-only">Call mode</span>
             </button>
@@ -475,6 +475,11 @@ export default function App() {
               <input type="file" accept=".json" multiple className="sr-only" onChange={importFromInput} />
             </label>
           </section>
+        ) : dash ? (
+          <div className={`transition-opacity ${stale ? "opacity-60" : ""}`} aria-busy={stale}>
+            <DashboardView all={all} rows={rows} forWebsite={forWebsite} forArea={forArea} forCategory={forCategory} filter={filter} apply={apply}
+              show={(next) => { apply(next); setScreen("leads"); }} />
+          </div>
         ) : interns ? (
           <InternsView rows={all} onAssign={() => { setScreen("leads"); setNotice({ text: "Filter the leads you want to give, then press Assign to intern under the filters. Pick the intern name from the list.", bad: false }); }} />
         ) : dups ? (
@@ -489,14 +494,6 @@ export default function App() {
           <TodayView all={all} message={message} onOpen={setOpenId} onChange={change} />
         ) : (
           <div className={`grid gap-4 transition-opacity ${stale ? "opacity-60" : ""}`} aria-busy={stale}>
-            <button className="btn justify-between lg:hidden" aria-expanded={summary} onClick={() => setSummary(!summary)}>
-              <span>{rows.filter((r) => r.websiteStatus !== "website").length} of {rows.length} have no website</span>
-              <span className="text-accent">{summary ? "Hide summary" : "Summary"}</span>
-            </button>
-            <div className={summary ? "" : "hidden lg:block"}>
-              <Overview view={rows} forWebsite={forWebsite} forArea={forArea} forCategory={forCategory} filter={filter} apply={apply} />
-            </div>
-
             <Presets filter={filter} sort={sort} onApply={showView} />
             <FilterBar all={all} filter={filter} apply={apply} sort={sort} total={rows.length}
               onExport={locked ? undefined : (kind) => void exportLeads(kind, "filtered")}

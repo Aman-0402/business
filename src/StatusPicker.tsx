@@ -21,27 +21,27 @@ function Popup({ value, onPick, onClose }: { value?: string; onPick: (s: string)
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { dialog.current?.showModal(); }, []);
   return (
-    <dialog ref={dialog} className="modal" aria-label="Choose a status"
+    <dialog ref={dialog} className="picker" aria-label="Choose a status"
       onClose={(e) => { e.stopPropagation(); onClose(); }}
       onClick={(e) => e.target === dialog.current && dialog.current.close()}>
-      <div className="grid gap-4 p-4">
+      <div className="grid gap-5 p-5 lg:p-7">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Choose a status</h2>
+          <h2 className="text-xl font-semibold">Choose a status</h2>
           <button className="btn size-11 px-0" aria-label="Close" onClick={() => dialog.current?.close()}><X size={18} aria-hidden /></button>
         </div>
         {STATUS_GROUPS.map(([title, keys]) => (
           <section key={title} className="grid gap-2">
             <h3 className="text-sm font-medium text-muted">{title}</h3>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="picker-grid">
               {keys.map((key) => {
                 const Icon = STATUS_ICONS[key];
                 const on = key === value;
                 return (
-                  <button key={key} type="button" className="btn chip justify-start text-left" aria-pressed={on}
+                  <button key={key} type="button" className="option" aria-pressed={on}
                     onClick={() => { onPick(key); dialog.current?.close(); }}>
                     {Icon && <Icon size={16} className="shrink-0 text-accent" aria-hidden />}
                     <span className="flex-1">{STATUS_LABELS[key]}</span>
-                    {on && <Check size={16} aria-hidden />}
+                    {on && <Check size={18} className="tick" aria-hidden />}
                   </button>
                 );
               })}

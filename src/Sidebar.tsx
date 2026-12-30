@@ -1,6 +1,6 @@
 import { Fragment, type ChangeEvent } from "react";
 import {
-  Ban, Braces, ClipboardCheck, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, CircleSlash, Download, HardDriveDownload,
+  BarChart3, Ban, Braces, ClipboardCheck, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, CircleSlash, Download, HardDriveDownload,
   Clock, Copy, Database, DoorClosed, FileSpreadsheet, FileText, Hammer, Handshake, IndianRupee, LayoutGrid, PackageCheck, PhoneMissed, PhoneOff, PhoneOutgoing, Send, RefreshCw, Star, Upload, Users, type LucideIcon,
 } from "lucide-react";
 import { isDue } from "./data.js";
@@ -65,6 +65,7 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
       </div>
 
       <div className="grid gap-1">
+        {!locked && item("Dashboard", -1, screen === "dashboard", () => onScreen("dashboard"), BarChart3)}
         {item("Today", all.filter((r) => isDue(r)).length, screen === "today", () => onScreen("today"), CalendarCheck)}
       </div>
 

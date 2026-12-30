@@ -35,12 +35,12 @@ function Popup({ label, options, value, multiple, allLabel, onChange, onClose }:
   const close = () => dialog.current?.close();
   const toggle = (v: string) => onChange((chosen.includes(v) ? chosen.filter((a) => a !== v) : [...chosen, v]).join(SEP));
   return (
-    <dialog ref={dialog} className="modal" aria-label={`Choose ${label.toLowerCase()}`}
+    <dialog ref={dialog} className="picker" aria-label={`Choose ${label.toLowerCase()}`}
       onClose={(e) => { e.stopPropagation(); onClose(); }}
       onClick={(e) => e.target === dialog.current && close()}>
-      <div className="grid gap-3 p-4">
+      <div className="grid gap-4 p-5 lg:p-7">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{label}</h2>
+          <h2 className="text-xl font-semibold">{label}</h2>
           <button className="btn size-11 px-0" aria-label="Close" onClick={close}><X size={18} aria-hidden /></button>
         </div>
         {options.length > 8 && (
@@ -59,25 +59,31 @@ function Popup({ label, options, value, multiple, allLabel, onChange, onClose }:
             </span>
           </div>
         )}
-        <div className="grid max-h-[55dvh] gap-1.5 overflow-auto sm:grid-cols-2" role={multiple ? "group" : "listbox"} aria-label={label}>
+        <div className="picker-grid max-h-[42dvh] overflow-auto p-1 sm:max-h-[58dvh]" role={multiple ? "group" : "listbox"} aria-label={label}>
           {!multiple && allLabel !== null && !q && (
-            <button type="button" className="btn chip justify-start text-left" aria-pressed={value === ""} onClick={() => { onChange(""); close(); }}>
-              <span className="flex-1">{allLabel ?? "All"}</span>{value === "" && <Check size={16} aria-hidden />}
+            <button type="button" className="option" aria-pressed={value === ""} onClick={() => { onChange(""); close(); }}>
+              <span className="flex-1">{allLabel ?? "All"}</span>{value === "" && <Check size={18} className="tick" aria-hidden />}
             </button>
           )}
           {shown.map(([v, t]) => {
             const on = multiple ? chosen.includes(v) : v === value;
+            const m = /^(.*?) \((\d[\d,]*)\)$/.exec(t);
+            const name = m ? m[1] : t;
+            const count = m ? m[2] : "";
             return (
-              <button key={v} type="button" className="btn chip justify-start text-left" aria-pressed={on}
+              <button key={v} type="button" className="option" aria-pressed={on}
                 onClick={() => { if (multiple) toggle(v); else { onChange(v); close(); } }}>
-                <span className="flex-1">{t}</span>{on && <Check size={16} aria-hidden />}
+                {multiple && <span className={`grid size-5 flex-none place-items-center rounded-md border-2 ${on ? "border-accent bg-accent text-white" : "border-line"}`} aria-hidden>{on && <Check size={14} />}</span>}
+                <span className="min-w-0">{name}</span>
+                {count && <span className="count">{count}</span>}
+                {!multiple && on && <Check size={18} className="tick" aria-hidden />}
               </button>
             );
           })}
           {found.length === 0 && <p className="col-span-full py-4 text-center text-sm text-muted">Nothing matches "{text}".</p>}
           {found.length > SHOW && <p className="col-span-full py-2 text-center text-sm text-muted">Showing {SHOW} of {found.length.toLocaleString("en-IN")}. Type to narrow the list.</p>}
         </div>
-        {multiple && <button className="btn-primary" onClick={close}>Done</button>}
+        {multiple && <button className="btn-primary min-h-12 text-base" onClick={close}>Done</button>}
       </div>
     </dialog>
   );

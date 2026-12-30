@@ -2,7 +2,7 @@
 
 ## Demo sites to build next (2026-12-30)
 
-None of these is built yet. Wait for the owner to pick one.
+Medical store is built (Arogya Medico, 2026-12-30), so it is struck out below. The others are not built yet. Wait for the owner to pick one.
 
 Counts come from the saved leads (37,115 in total, 6,966 with no matching demo). "No site" is the share with no website of their own.
 
@@ -11,13 +11,13 @@ Counts come from the saved leads (37,115 in total, 6,966 with no matching demo).
 | 1 | Hardware and building material (also paint, tile, plywood, marble, cement, bathroom) | 2,166 | 80% | Product categories and brands, "send your list on WhatsApp", delivery area |
 | 2 | Electronics and mobile shop | 1,269 | 77% | Brands, offers, repair services, EMI |
 | 3 | Lawyer and CA or tax consultant | 1,033 | 77% | Practice areas, trust section, book a consultation (a different tone from the shop demos) |
-| 4 | Medical store | 1,137 | 93% | Range and brands, send an order or prescription. Only the optician demo covers pharmacy today |
+| 4 | ~~Medical store~~ built: Arogya Medico | 1,137 | 93% | Range and brands, send an order or prescription, with the UP pharmacy website rule |
 | 5 | Furniture and mattress | 760 | 74% | Range, photos, offers |
 | 6 | Hospital (bigger than a clinic) | 890 | 73% | Departments, doctors, facilities, emergency number, appointment |
 | 7 | Driving school, dance, sports and music classes | 793 | 70% | Courses, fees, timings, trial class |
 | 8 | Travel agency and tours | 591 | 66% | Tour packages, enquiry form (the taxi demo covers cabs only) |
 
-Medical store for Uttar Pradesh: build it together with the UP FSDA website rule (licence number, pharmacist details, address, weekly stock, QR for the counter) only after the real order is seen. Today the sources are only commercial pages, see the 2026-12-30 log in `Agent.md`.
+Medical store for Uttar Pradesh is built as Arogya Medico with the UP FSDA website rule (licence number, pharmacist details, address, weekly stock, QR for the counter). The rule was read from news reports, not the order itself: check the real order before a client relies on it. Next in the owner's order: Gati (physiotherapy), Jeevan Jyoti (hospital), then hardware.
 
 Lower priority:
 

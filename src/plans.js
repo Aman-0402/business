@@ -13,6 +13,7 @@ export const PLANS = [
   { key: "dental-clinic", label: "Dental clinic", demo: "Muskaan", words: ["dent", "orthodont"] },
   { key: "bone-and-joint-clinic", label: "Bone and joint clinic", demo: "Rahat", words: ["ortho", "bone", "joint", "physio", "spine"] },
   { key: "opticians", label: "Opticians", demo: "Drishti", words: ["optic", "eyewear", "spectacle", "eye care", "eye clinic", "lens"] },
+  { key: "medical-store", label: "Medical store", demo: "ArogyaMedico", words: ["pharmac", "chemist", "medical store", "medical shop", "medical hall", "medico", "drug store", "drugstore", "medicine shop", "medicine store", "jan aushadhi", "generic medicine"] },
   { key: "clinic", label: "Clinic", demo: "CareUHere", words: ["clinic", "hospital", "doctor", "medical", "nursing", "diagnostic", "pathology", "homeopath", "ayurved", "pharmac", "chemist", "health", "dermatolog", "pediatric", "gynaec", "physician", "surgeon"] },
   { key: "preschool", label: "Preschool", demo: "Kilkari", words: ["preschool", "pre school", "play school", "playschool", "nursery", "kindergarten", "day care", "daycare", "creche"] },
   { key: "coaching", label: "Coaching", demo: "PadhaiPoint", words: ["coaching", "tuition", "classes", "institute", "academy", "education", "training", "tutor", "study", "school", "computer centre", "computer center"] },
@@ -41,7 +42,7 @@ export const PLANS = [
 const BY_CATEGORY = {
   coaching: "coaching", clinics: "clinic", hotels: "restaurant", printing: "print-shop", events: "event-decoration",
   photo: "photo-studio", travel: "taxi", salon: "salon", fitness: "gym", vehicles: "car-and-bike-service",
-  pharmacy: "opticians", property: "real-estate",
+  pharmacy: "medical-store", property: "real-estate",
 };
 
 const lower = (text) => ` ${String(text ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ")} `;
@@ -90,7 +91,7 @@ export const planMessage = (row, plan, tier = tierByKey("basic")) => {
   return (
     `Namaste *${row.name}* 🙏\n\n` +
     `I am *Aman Raj* from *ARX Infotech*. Here are our website plans for you.\n\n` +
-    `🌐 *${general ? "Sample websites for 24 kinds of business" : "See a live sample"}*\n${sample}\n\n` +
+    `🌐 *${general ? "Sample websites for 25 kinds of business" : "See a live sample"}*\n${sample}\n\n` +
     `*1. Starter: ₹5,000*\nUp to 3 pages, ready in about 4 days.\nGood for getting your business online with the basics.\n\n` +
     `*2. Basic: ₹12,000*\nUp to 6 pages, ready in about 6 days.\nGood if you have more services, products or photos to show.\n\n` +
     `*3. Business: ₹22,000*\nUp to 10 pages, ready in about 14 days.\nGood for a growing business that needs a detailed website.\n\n` +
@@ -102,7 +103,7 @@ export const planMessage = (row, plan, tier = tierByKey("basic")) => {
     DIVIDER +
     `नमस्ते *${row.name}* 🙏\n\n` +
     `मैं *अमन राज* हूँ, *ARX Infotech* से। आपके लिए हमारे वेबसाइट प्लान:\n\n` +
-    `🌐 *${general ? "24 तरह के बिज़नेस की सैंपल वेबसाइट" : "लाइव सैंपल देखें"}*\n${sample}\n\n` +
+    `🌐 *${general ? "25 तरह के बिज़नेस की सैंपल वेबसाइट" : "लाइव सैंपल देखें"}*\n${sample}\n\n` +
     `*Starter: ₹5,000*\n3 पेज तक, लगभग 4 दिन में तैयार।\nबेसिक चीज़ों के साथ बिज़नेस को ऑनलाइन लाने के लिए अच्छा।\n\n` +
     `*Basic: ₹12,000*\n6 पेज तक, लगभग 6 दिन में तैयार।\nजब दिखाने को ज़्यादा सेवाएं, प्रोडक्ट या फ़ोटो हों।\n\n` +
     `*Business: ₹22,000*\n10 पेज तक, लगभग 14 दिन में तैयार।\nबढ़ते बिज़नेस के लिए, पूरी डिटेल वाली वेबसाइट।\n\n` +

@@ -32,3 +32,7 @@ Best for the pitch: hardware, electronics and lawyer or CA. Shops say yes fast, 
 Same as the earlier demos: its own repository and brand name, English, a plan PDF made in the freelancer generator, an entry in `PLANS` in `src/plans.js`, and a log entry in `Agent.md`.
 
 Offered but not done: write the exact sales pitch for each demo.
+
+## Plan sizes (2026-12-30)
+
+Starter 5 pages, Basic 10 to 12, Business 15 or more with a working dashboard, Premium as many as needed with custom features and 3D. The plans message in `src/plans.js` and the PDFs and images in the freelancer repo follow these. If the numbers change again, change `packages.ts` in the freelancer repo first, remake its PDFs and images, then this message.

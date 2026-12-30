@@ -92,10 +92,10 @@ export const planMessage = (row, plan, tier = tierByKey("basic")) => {
     `Namaste *${row.name}* 🙏\n\n` +
     `I am *Aman Raj* from *ARX Infotech*. Here are our website plans for you.\n\n` +
     `🌐 *${general ? "Sample websites for 25 kinds of business" : "See a live sample"}*\n${sample}\n\n` +
-    `*1. Starter: ₹5,000*\nUp to 3 pages, ready in about 4 days.\nGood for getting your business online with the basics.\n\n` +
-    `*2. Basic: ₹12,000*\nUp to 6 pages, ready in about 6 days.\nGood if you have more services, products or photos to show.\n\n` +
-    `*3. Business: ₹22,000*\nUp to 10 pages, ready in about 14 days.\nGood for a growing business that needs a detailed website.\n\n` +
-    `*4. Premium: ₹35,000+*\nFull system with bookings and admin, about 25 days.\nGood if you want to take and manage bookings on your website.\n\n` +
+    `*1. Starter: ₹5,000*\n5 pages, ready in about 4 days.\nGood for getting your business online with the basics.\n\n` +
+    `*2. Basic: ₹12,000*\n10 to 12 pages, ready in about 8 days.\nGood if you have more services, products or photos to show, with search, delivery and order pages.\n\n` +
+    `*3. Business: ₹22,000*\n15 or more pages and a working dashboard (charts, a phone view), ready in about 16 days.\nGood for a growing business that wants to run its stock, orders and enquiries from a dashboard.\n\n` +
+    `*4. Premium: ₹35,000+*\nAs many pages as you need, with custom features and 3D, about 30 days.\nGood if you want a full system built for your brand, such as several branches or customer accounts.\n\n` +
     `• Hosting: free on Starter, first year free on other plans\n• Free support for 2 months (6 months on Premium)\n• Domain name cost is extra\n• Payment: 50% to start, 50% on delivery\n\n` +
     `📄 *${tier.label} plan details (PDF)*\n${tierUrl(tier)}\n\n` +
     `_Why a website? Customers search on Google before they visit. A website brings enquiries to your WhatsApp, even when your shop is closed._\n\n` +
@@ -104,10 +104,10 @@ export const planMessage = (row, plan, tier = tierByKey("basic")) => {
     `नमस्ते *${row.name}* 🙏\n\n` +
     `मैं *अमन राज* हूँ, *ARX Infotech* से। आपके लिए हमारे वेबसाइट प्लान:\n\n` +
     `🌐 *${general ? "25 तरह के बिज़नेस की सैंपल वेबसाइट" : "लाइव सैंपल देखें"}*\n${sample}\n\n` +
-    `*Starter: ₹5,000*\n3 पेज तक, लगभग 4 दिन में तैयार।\nबेसिक चीज़ों के साथ बिज़नेस को ऑनलाइन लाने के लिए अच्छा।\n\n` +
-    `*Basic: ₹12,000*\n6 पेज तक, लगभग 6 दिन में तैयार।\nजब दिखाने को ज़्यादा सेवाएं, प्रोडक्ट या फ़ोटो हों।\n\n` +
-    `*Business: ₹22,000*\n10 पेज तक, लगभग 14 दिन में तैयार।\nबढ़ते बिज़नेस के लिए, पूरी डिटेल वाली वेबसाइट।\n\n` +
-    `*Premium: ₹35,000+*\nबुकिंग और एडमिन वाला पूरा सिस्टम, लगभग 25 दिन।\nजब वेबसाइट पर बुकिंग लेनी और संभालनी हो।\n\n` +
+    `*Starter: ₹5,000*\n5 पेज, लगभग 4 दिन में तैयार।\nबेसिक चीज़ों के साथ बिज़नेस को ऑनलाइन लाने के लिए अच्छा।\n\n` +
+    `*Basic: ₹12,000*\n10 से 12 पेज, लगभग 8 दिन में तैयार।\nजब दिखाने को ज़्यादा सेवाएं, प्रोडक्ट या फ़ोटो हों, सर्च, डिलीवरी और ऑर्डर पेज के साथ।\n\n` +
+    `*Business: ₹22,000*\n15 या ज़्यादा पेज और वर्किंग डैशबोर्ड (चार्ट, फ़ोन व्यू), लगभग 16 दिन में तैयार।\nबढ़ते बिज़नेस के लिए, जो स्टॉक, ऑर्डर और पूछताछ डैशबोर्ड से संभालना चाहता हो।\n\n` +
+    `*Premium: ₹35,000+*\nजितने पेज चाहिए, कस्टम फ़ीचर और 3D के साथ, लगभग 30 दिन।\nआपके ब्रांड के लिए पूरा सिस्टम, जैसे कई ब्रांच या कस्टमर अकाउंट।\n\n` +
     `• होस्टिंग: Starter में फ्री, बाकी में पहला साल फ्री\n• 2 महीने मुफ़्त सपोर्ट (Premium में 6 महीने)\n• डोमेन का खर्च अलग\n• भुगतान: 50% शुरू में, 50% डिलीवरी पर\n\n` +
     `📄 *${tier.label} प्लान की पूरी जानकारी (PDF)*\n${tierUrl(tier)}\n\n` +
     `_वेबसाइट क्यों? ग्राहक आने से पहले Google पर खोजते हैं। वेबसाइट आपकी दुकान बंद होने पर भी पूछताछ आपके WhatsApp पर लाती है।_\n\n` +

@@ -57,3 +57,18 @@ test("the general plan links the list of sample sites", () => {
   assert.match(text, /\*Shree Traders\*/);
   assert.ok(text.includes("https://aman-0402.github.io/freelancer/work/"));
 });
+
+test("the message gives the page counts and days the plans now sell, in both languages", () => {
+  const text = planMessage(lead("Medical store", "pharmacy", "Shree Medicos"), planFor(lead("Medical store", "pharmacy")));
+  const [en, hi] = text.split("────────");
+  assert.match(en, /\*1\. Starter: ₹5,000\*\n5 pages, ready in about 4 days/);
+  assert.match(en, /\*2\. Basic: ₹12,000\*\n10 to 12 pages, ready in about 8 days/);
+  assert.match(en, /\*3\. Business: ₹22,000\*\n15 or more pages and a working dashboard.*about 16 days/);
+  assert.match(en, /\*4\. Premium: ₹35,000\+\*\nAs many pages as you need.*about 30 days/);
+  assert.match(hi, /\*Starter: ₹5,000\*\n5 पेज, लगभग 4 दिन/);
+  assert.match(hi, /\*Basic: ₹12,000\*\n10 से 12 पेज, लगभग 8 दिन/);
+  assert.match(hi, /\*Business: ₹22,000\*\n15 या ज़्यादा पेज और वर्किंग डैशबोर्ड.*लगभग 16 दिन/);
+  assert.match(hi, /\*Premium: ₹35,000\+\*\nजितने पेज चाहिए.*लगभग 30 दिन/);
+  assert.ok(!/Up to \d+ pages|\d+ पेज तक/.test(text), "the old up-to counts are gone");
+  assert.ok(planFor(lead("Medical store", "pharmacy")).demo === "ArogyaMedico");
+});

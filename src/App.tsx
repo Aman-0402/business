@@ -21,13 +21,14 @@ import SendDialog from "./SendDialog";
 import Skeleton from "./Skeleton";
 import Sidebar from "./Sidebar";
 import TodayView from "./TodayView";
-import { isAssignment, isReport, sentSnapshot, startAssignment, unsentCount, updatedCount } from "./intern.js";
+import { isAssignment, isReport, mergeAssignment, sentSnapshot, startAssignment, unsentCount, updatedCount } from "./intern.js";
 import { canShareFiles, shareFile } from "./share.js";
 import { readIntern, readStore, writeIntern, writeStore } from "./storage.js";
 import type { Crm, Intern, Lead, Row, Store } from "./types";
 import { CATEGORY_LABELS, exportName, filterTitle, NO_FILTER, STATUS_LABELS, type Filter, type Screen } from "./ui";
 import BackupReminder, { markBackedUp } from "./BackupReminder";
 import DuplicatesView from "./DuplicatesView";
+import InternsView from "./InternsView";
 
 const CALL_QUEUE = 200;
 const CONFIRM_ABOVE = 10;
@@ -181,6 +182,19 @@ export default function App() {
       setNotice({ text: "This is an intern assignment, but this browser already holds lead data. Open it on the intern's phone, or in a private window.", bad: true });
       return;
     }
+    // A second file for the same intern adds to the list they already have, and their work stays.
+    if (intern && String(file.intern ?? "").trim().toLowerCase() === intern.intern.trim().toLowerCase()) {
+      const merged = mergeAssignment(store, intern, file);
+      setStore(merged.store as Store);
+      setIntern(merged.meta as Intern);
+      void writeIntern(merged.meta);
+      setScreen("leads");
+      setPage(0);
+      setNotice({ text: merged.added > 0
+        ? `${merged.added} new leads added to your list (${Object.keys(merged.store.leads).length} in all). Your earlier work is kept.`
+        : "That file has no new leads: you already have all of them.", bad: merged.added === 0 });
+      return;
+    }
     if (intern && unsentCount(store, intern) > 0
       && !window.confirm(`You have ${unsentCount(store, intern)} updates not sent to the admin yet. Load the new list anyway?`)) return;
     const { store: fresh, meta } = startAssignment(file);
@@ -276,7 +290,8 @@ export default function App() {
   const data = screen === "data";
   const reports = screen === "reports";
   const dups = screen === "duplicates";
-  const title = dups ? "Duplicates" : reports ? "Intern reports" : data ? "Data" : today ? "Today" : filter.starred ? "Starred" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
+  const interns = screen === "interns";
+  const title = interns ? "Interns and tasks" : dups ? "Duplicates" : reports ? "Intern reports" : data ? "Data" : today ? "Today" : filter.starred ? "Starred" : filter.due ? "Follow-ups due" : filter.status ? STATUS_LABELS[filter.status] : "All leads";
 
   const pageRows = rows.slice(current * PAGE, (current + 1) * PAGE);
   const toggle = (id: string) => setSelected((s) => {
@@ -405,7 +420,7 @@ export default function App() {
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold leading-tight">{title}</h1>
             <p className="hidden text-sm text-muted sm:block">
-              {dups ? "The same business listed more than once" : reports ? "What your interns did. Review it, then add it to your data" : data ? "One file per district. Add a file to update the website" : today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
+              {interns ? "Which leads and areas each intern has, and how far they got" : dups ? "The same business listed more than once" : reports ? "What your interns did. Review it, then add it to your data" : data ? "One file per district. Add a file to update the website" : today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
             </p>
           </div>
           <SearchBox value={filter.search} onSearch={(text) => { setScreen("leads"); apply({ search: text }); }} />
@@ -419,7 +434,7 @@ export default function App() {
               <input type="file" accept=".json" multiple className="sr-only" onChange={importFromInput} />
             </label>
           )}
-          {!today && !data && !reports && !dups && all.length > 0 && (
+          {!today && !data && !reports && !dups && !interns && all.length > 0 && (
             <button className="btn" onClick={startCalling} title="Go through leads one at a time">
               <PhoneCall size={16} aria-hidden /><span className="max-sm:sr-only">Call mode</span>
             </button>
@@ -460,6 +475,8 @@ export default function App() {
               <input type="file" accept=".json" multiple className="sr-only" onChange={importFromInput} />
             </label>
           </section>
+        ) : interns ? (
+          <InternsView rows={all} onAssign={() => { setScreen("leads"); setNotice({ text: "Filter the leads you want to give, then press Assign to intern under the filters. Pick the intern name from the list.", bad: false }); }} />
         ) : dups ? (
           <DuplicatesView rows={all} onOpen={setOpenId}
             onRemove={(ids) => { setStore((s) => ids.reduce((acc, id) => removeLead(acc, id) as Store, s)); setNotice({ text: `Deleted ${ids.length} ${ids.length === 1 ? "lead" : "leads"}.`, bad: false }); }} />

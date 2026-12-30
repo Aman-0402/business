@@ -1,7 +1,7 @@
 import { Fragment, type ChangeEvent } from "react";
 import {
   Ban, Braces, ClipboardCheck, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, CircleSlash, Download, HardDriveDownload,
-  Clock, Copy, Database, DoorClosed, FileSpreadsheet, FileText, Hammer, Handshake, IndianRupee, LayoutGrid, PackageCheck, PhoneMissed, PhoneOff, PhoneOutgoing, Send, RefreshCw, Star, Upload, type LucideIcon,
+  Clock, Copy, Database, DoorClosed, FileSpreadsheet, FileText, Hammer, Handshake, IndianRupee, LayoutGrid, PackageCheck, PhoneMissed, PhoneOff, PhoneOutgoing, Send, RefreshCw, Star, Upload, Users, type LucideIcon,
 } from "lucide-react";
 import { isDue } from "./data.js";
 import type { Row } from "./types";
@@ -118,6 +118,7 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
       <div className="mt-auto grid gap-1 border-t border-side-line pt-4">
         <h2 className="side-heading">Data</h2>
         {item("Intern reports", -1, screen === "reports", () => onScreen("reports"), ClipboardCheck)}
+        {item("Interns and tasks", -1, screen === "interns", () => onScreen("interns"), Users)}
         {item("Duplicates", -1, screen === "duplicates", () => onScreen("duplicates"), Copy)}
         {item("Districts and files", new Set(all.map((r) => r.district)).size, screen === "data", () => onScreen("data"), Database)}
         <label className="side-item focus-within:outline-2 focus-within:outline-side-ink">

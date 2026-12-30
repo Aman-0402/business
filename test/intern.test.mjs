@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EMPTY, mergeLeads, toRows } from "../src/data.js";
-import { applyReport, cleanUpdate, isAssignment, isReport, makeAssignment, makeReport, reviewReport, sentSnapshot, startAssignment, unsentCount, updatedCount } from "../src/intern.js";
+import { applyReport, cleanUpdate, isAssignment, isReport, makeAssignment, makeReport, mergeAssignment, reviewReport, sentSnapshot, startAssignment, unsentCount, updatedCount } from "../src/intern.js";
 
 const admin = {
   ...mergeLeads(EMPTY, [
@@ -86,4 +86,18 @@ test("untrusted report values are cleaned, and corrected details show on the row
   const a = rows.find((r) => r.id === "a");
   assert.equal(a.phone, "999");
   assert.equal(a.websiteStatus, "social");
+});
+
+test("a second file for the same intern adds new leads and keeps their work", () => {
+  const first = startAssignment(makeAssignment(admin, ["a", "b"], "Riya", "T1"));
+  first.store.crm = { ...first.store.crm, b: { status: "interested", notes: "Call Monday" } };
+  const more = makeAssignment(admin, ["b", "c"], "Riya", "T2");
+  const merged = mergeAssignment(first.store, first.meta, more);
+  assert.equal(merged.added, 1);
+  assert.deepEqual(Object.keys(merged.store.leads).sort(), ["a", "b", "c"]);
+  assert.equal(merged.store.crm.b.notes, "Call Monday", "work on a lead they already had is kept");
+  assert.equal(merged.meta.id, first.meta.id, "same list, so later reports still cover everything");
+  assert.equal(updatedCount(merged.store, merged.meta), 1, "the new lead counts as untouched");
+  assert.deepEqual(Object.keys(makeReport(merged.store, merged.meta).updates), ["b"]);
+  assert.equal(mergeAssignment(merged.store, merged.meta, more).added, 0);
 });

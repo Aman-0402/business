@@ -64,6 +64,28 @@ export function startAssignment(file) {
   };
 }
 
+/**
+ * The intern's side, when a second file for the same intern arrives: its leads are added to the list they already have.
+ * Leads they already hold are left alone, so their work is kept, and later reports still cover everything.
+ */
+export function mergeAssignment(store, meta, file) {
+  const { store: incoming } = startAssignment(file);
+  const leads = { ...store.leads };
+  const crm = { ...store.crm };
+  const base = { ...meta.base };
+  let added = 0;
+  for (const [id, lead] of Object.entries(incoming.leads)) {
+    if (leads[id]) continue;
+    leads[id] = lead;
+    added++;
+    if (incoming.crm[id]) {
+      crm[id] = incoming.crm[id];
+      base[id] = incoming.crm[id];
+    }
+  }
+  return { store: { ...store, leads, crm }, meta: { ...meta, base, title: String(file.title ?? meta.title) }, added };
+}
+
 /** Leads whose notes differ from what was last sent (or what they were given). */
 function changedIds(store, meta) {
   return Object.keys(store.leads).filter((id) => !same(store.crm[id], meta.sent[id] ?? meta.base[id]));

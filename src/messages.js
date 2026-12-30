@@ -60,6 +60,18 @@ export const FOLLOW_UP =
   `_बात करने के लिए कौन सा समय ठीक रहेगा?_` +
   `\n\n${SIGN}`;
 
+/**
+ * One language of a text that holds English, a divider and Hindi. "both" keeps it whole. A text without the divider
+ * (one the owner typed) is returned as it is. The signature is in the Hindi half only, so English gets it added.
+ */
+export function inLanguage(text, lang = "both") {
+  if (lang === "both") return text;
+  const [en, hi] = text.split(DIVIDER);
+  if (hi === undefined) return text;
+  if (lang === "hi") return hi.replace(SIGN, SIGN_HI);
+  return en.includes(SIGN) ? en : `${en}\n\n${SIGN}`;
+}
+
 /** The text for one lead: the category text, unless the owner typed their own. */
 export const messageFor = (row, template) =>
   template === DEFAULT_MESSAGE ? CATEGORY_MESSAGES[row.category] ?? DEFAULT_MESSAGE : template;

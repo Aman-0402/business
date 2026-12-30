@@ -18,9 +18,9 @@ const box = (title, text, note = "") =>
   `<section class="msg"><h3>${esc(title)}</h3>${note ? `<p class="note">${esc(note)}</p>` : ""}<pre>${esc(text)}</pre></section>`;
 
 const sample = { name: "{name}" };
-const planText = planMessage(sample, PLANS.find((p) => p.key === "coaching"), tierByKey("basic")).replace("basic-plan.pdf", "<plan>-plan.pdf");
-const clinicText = planMessage(sample, PLANS.find((p) => p.key === "clinic"), tierByKey("basic")).replace("basic-plan.pdf", "<plan>-plan.pdf");
-const generalText = planMessage(sample, PLANS.find((p) => p.key === "general"), tierByKey("basic")).replace("basic-plan.pdf", "<plan>-plan.pdf");
+const planText = planMessage(sample, PLANS.find((p) => p.key === "coaching"), tierByKey("basic")).replaceAll("basic-plan-en.pdf", "<plan>-plan-en.pdf").replaceAll("basic-plan-hi.pdf", "<plan>-plan-hi.pdf");
+const clinicText = planMessage(sample, PLANS.find((p) => p.key === "clinic"), tierByKey("basic")).replaceAll("basic-plan-en.pdf", "<plan>-plan-en.pdf").replaceAll("basic-plan-hi.pdf", "<plan>-plan-hi.pdf");
+const generalText = planMessage(sample, PLANS.find((p) => p.key === "general"), tierByKey("basic")).replaceAll("basic-plan-en.pdf", "<plan>-plan-en.pdf").replaceAll("basic-plan-hi.pdf", "<plan>-plan-hi.pdf");
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WhatsApp messages</title><style>
 @page { size: A4; margin: 14mm 14mm 16mm }

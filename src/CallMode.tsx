@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight, MapPin, MessageCircle, Navigation, Phone, Star, X } from "lucide-react";
 import { UNREACHABLE, WEBSITE, addDays, directionsUrl, today, whatsappUrl } from "./data.js";
+import { useLanguage } from "./language";
+import LanguagePicker from "./LanguagePicker";
 import { safeHref, telHref } from "./LeadPanel";
 import type { Crm, Row } from "./types";
 import { STATUS_LABELS } from "./ui";
@@ -21,6 +23,7 @@ const BIG = "btn h-14 flex-1 flex-col gap-0.5 text-sm";
 
 /** One lead at a time, with big buttons: for calling down a list or walking a market. */
 export default function CallMode({ all, ids, message, onChange, onClose }: Props) {
+  const lang = useLanguage();
   const ref = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -95,9 +98,10 @@ export default function CallMode({ all, ids, message, onChange, onClose }: Props
                   <Phone size={20} aria-hidden />Call {row.phone}
                 </a>
               )}
+              {row.mobile && <LanguagePicker />}
               <div className="flex gap-2">
                 {row.mobile && (
-                  <a className={BIG} href={whatsappUrl(row, message)} target="_blank" rel="noreferrer">
+                  <a className={BIG} href={whatsappUrl(row, message, lang)} target="_blank" rel="noreferrer">
                     <MessageCircle size={18} aria-hidden />WhatsApp
                   </a>
                 )}

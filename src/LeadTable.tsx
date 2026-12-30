@@ -1,6 +1,7 @@
 import { Globe, MapPin, MessageCircle, Navigation, Phone, Star } from "lucide-react";
 import StatusPicker from "./StatusPicker";
 import { UNREACHABLE, WEBSITE, directionsUrl, isDue, whatsappUrl } from "./data.js";
+import { useLanguage } from "./language";
 import { safeHref, telHref } from "./LeadPanel";
 import type { Crm, Row } from "./types";
 import { STATUS_LABELS } from "./ui";
@@ -24,6 +25,7 @@ const initials = (name: string) =>
   name.split(/\s+/).map((w) => w.match(/[\p{L}\p{N}]/u)?.[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
 
 export default function LeadTable({ rows, message, onOpen, onChange, selected, onSelect }: Props) {
+  const lang = useLanguage();
   return (
     <div className="panel overflow-hidden">
       <div className={`hidden border-b border-line px-4 py-2 text-sm text-muted ${GRID}`} aria-hidden>
@@ -80,7 +82,7 @@ export default function LeadTable({ rows, message, onOpen, onChange, selected, o
                     aria-label={`Call ${row.name}`}><Phone size={18} aria-hidden /><span className={LABEL}>Call</span></a>
                 )}
                 {row.mobile && !blocked && (
-                  <a className={ACTION} href={whatsappUrl(row, message)} target="_blank" rel="noreferrer"
+                  <a className={ACTION} href={whatsappUrl(row, message, lang)} target="_blank" rel="noreferrer"
                     title="Open in WhatsApp" aria-label={`WhatsApp ${row.name}`}><MessageCircle size={18} aria-hidden /><span className={LABEL}>WhatsApp</span></a>
                 )}
                 {safeHref(row.website) && (

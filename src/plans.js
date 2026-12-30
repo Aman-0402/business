@@ -2,7 +2,7 @@
 // (https://aman-0402.github.io/freelancer/pdf/packages/). They carry the logo, a watermark and the prices.
 // This file picks the right one for a lead and builds the WhatsApp text that goes with it.
 
-import { DIVIDER, SIGN } from "./messages.js";
+import { DIVIDER, SIGN, inLanguage } from "./messages.js";
 
 export const PLAN_BASE = "https://aman-0402.github.io/freelancer/pdf/packages/";
 const SITE = "https://aman-0402.github.io/";
@@ -82,22 +82,32 @@ export const TIERS = [
   { key: "premium", label: "Premium", price: "₹35,000+" },
 ];
 export const tierByKey = (key) => TIERS.find((t) => t.key === key);
-export const tierUrl = (tier) => `${PLAN_BASE}${tier.key}-plan.pdf`;
+/** The plan sheet file: both languages in one PDF (English page, then Hindi page), English only, or Hindi only. */
+const FILE_SUFFIX = { both: "", en: "-en", hi: "-hi" };
+export const tierUrl = (tier, lang = "both") => `${PLAN_BASE}${tier.key}-plan${FILE_SUFFIX[lang]}.pdf`;
 /** WhatsApp share images (1080 x 1350) made in the freelancer repo: one card per plan, all plans at a glance, how it works. */
 export const IMAGE_BASE = "https://aman-0402.github.io/freelancer/img/share/";
-export const imageChoices = (tier) => [
-  { key: `plan-${tier.key}`, label: `${tier.label} plan card` },
-  { key: "all-plans", label: "All four plans at a glance" },
-  { key: "how-it-works", label: "How it works (4 steps)" },
-];
+export const imageChoices = (tier, lang = "both") =>
+  (lang === "both" ? ["en", "hi"] : [lang]).flatMap((l) => {
+    const name = l === "hi" ? "Hindi" : "English";
+    return [
+      { key: `plan-${tier.key}-${l}`, label: `${tier.label} plan card (${name})` },
+      { key: `all-plans-${l}`, label: `All four plans at a glance (${name})` },
+      { key: `how-it-works-${l}`, label: `How it works, 4 steps (${name})` },
+    ];
+  });
 export const imageUrl = (key) => `${IMAGE_BASE}${key}.png`;
-export const tierFileName = (tier) => `${tier.label}-website-plan.pdf`;
+export const tierFileName = (tier, lang = "both") => `${tier.label}-website-plan${FILE_SUFFIX[lang]}.pdf`;
 
 /**
  * The WhatsApp text that goes with a plan, Hindi then English, ready to copy: *bold*, _italic_, links on their own lines.
  * It names all four plans and links the sheet of the plan the owner picked, plus the sample site for this business type.
  */
-export const planMessage = (row, plan, tier = tierByKey("basic")) => {
+export const planMessage = (row, plan, tier = tierByKey("basic"), lang = "both") => {
+  return inLanguage(planMessageBoth(row, plan, tier), lang);
+};
+
+const planMessageBoth = (row, plan, tier) => {
   const general = plan.key === "general";
   const samples = samplesFor(plan);
   const many = samples.length > 1;
@@ -115,7 +125,7 @@ export const planMessage = (row, plan, tier = tierByKey("basic")) => {
     `*3. Business: ₹22,000*\n15 or more pages and a working dashboard (charts, a phone view), ready in about 16 days.\nGood for a growing business that wants to run its stock, orders and enquiries from a dashboard.\n\n` +
     `*4. Premium: ₹35,000+*\nAs many pages as you need, with custom features and 3D, about 30 days.\nGood if you want a full system built for your brand, such as several branches or customer accounts.\n\n` +
     `• Hosting: free on Starter, first year free on other plans\n• Free support for 2 months (6 months on Premium)\n• Domain name cost is extra\n• Payment: 50% to start, 50% on delivery\n\n` +
-    `📄 *${tier.label} plan details (PDF)*\n${tierUrl(tier)}\n\n` +
+    `📄 *${tier.label} plan details (PDF)*\n${tierUrl(tier, "en")}\n\n` +
     `_Why a website? Customers search on Google before they visit. A website brings enquiries to your WhatsApp, even when your shop is closed._\n\n` +
     (many
       ? `After you see the samples, just message me: *which sample* and *which plan* you like (for example, "Sample 2, Plan 3"). Then we can talk on a call.`
@@ -131,7 +141,7 @@ export const planMessage = (row, plan, tier = tierByKey("basic")) => {
     `*Business: ₹22,000*\n15 या ज़्यादा पेज और वर्किंग डैशबोर्ड (चार्ट, फ़ोन व्यू), लगभग 16 दिन में तैयार।\nबढ़ते बिज़नेस के लिए, जो स्टॉक, ऑर्डर और पूछताछ डैशबोर्ड से संभालना चाहता हो।\n\n` +
     `*Premium: ₹35,000+*\nजितने पेज चाहिए, कस्टम फ़ीचर और 3D के साथ, लगभग 30 दिन।\nआपके ब्रांड के लिए पूरा सिस्टम, जैसे कई ब्रांच या कस्टमर अकाउंट।\n\n` +
     `• होस्टिंग: Starter में फ्री, बाकी में पहला साल फ्री\n• 2 महीने मुफ़्त सपोर्ट (Premium में 6 महीने)\n• डोमेन का खर्च अलग\n• भुगतान: 50% शुरू में, 50% डिलीवरी पर\n\n` +
-    `📄 *${tier.label} प्लान की पूरी जानकारी (PDF)*\n${tierUrl(tier)}\n\n` +
+    `📄 *${tier.label} प्लान की पूरी जानकारी (PDF)*\n${tierUrl(tier, "hi")}\n\n` +
     `_वेबसाइट क्यों? ग्राहक आने से पहले Google पर खोजते हैं। वेबसाइट आपकी दुकान बंद होने पर भी पूछताछ आपके WhatsApp पर लाती है।_\n\n` +
     (many
       ? `सैंपल देखने के बाद मुझे बस मैसेज कर दीजिए: *कौन सा सैंपल* और *कौन सा प्लान* पसंद आया (जैसे "सैंपल 2, प्लान 3")। फिर हम कॉल पर बात कर लेंगे।`
@@ -140,5 +150,5 @@ export const planMessage = (row, plan, tier = tierByKey("basic")) => {
   );
 };
 
-export const planWhatsappUrl = (row, plan, tier) =>
-  `https://wa.me/91${String(row.mobile).replace(/\D/g, "")}?text=${encodeURIComponent(planMessage(row, plan, tier))}`;
+export const planWhatsappUrl = (row, plan, tier, lang = "both") =>
+  `https://wa.me/91${String(row.mobile).replace(/\D/g, "")}?text=${encodeURIComponent(planMessage(row, plan, tier, lang))}`;

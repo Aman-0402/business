@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
 import { Star } from "lucide-react";
 import { DEFAULT_MESSAGE, UNREACHABLE, WEBSITE, directionsUrl, filledMessage, whatsappUrl } from "./data.js";
-import { messageFor } from "./messages.js";
+import { inLanguage, messageFor } from "./messages.js";
+import LanguagePicker from "./LanguagePicker";
+import { useLanguage } from "./language";
 import type { Crm, Row } from "./types";
 import CopyButton from "./CopyButton";
 import PlanPdf from "./PlanPdf";
@@ -25,6 +27,7 @@ type Props = {
 const FIX_FIELDS = [["name", "Business name"], ["phone", "Phone"], ["website", "Website"], ["address", "Address"]] as const;
 
 export default function LeadPanel({ row, message, onMessage, onChange, onRemove, onClose, locked }: Props) {
+  const lang = useLanguage();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
   const blocked = UNREACHABLE.includes(row.status);
@@ -96,8 +99,9 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
           <p className="text-sm text-warn">Marked {STATUS_LABELS[row.status].toLowerCase()}. Call and WhatsApp are hidden.</p>
         ) : row.mobile && (
           <div className="grid gap-2">
+            <LanguagePicker />
             <label className="grid gap-1 text-sm font-medium">WhatsApp message
-              <textarea className="control min-h-24 py-2" value={messageFor(row, message)} onChange={(e) => onMessage(e.target.value)} />
+              <textarea className="control min-h-24 py-2" value={inLanguage(messageFor(row, message), lang)} onChange={(e) => onMessage(e.target.value)} />
             </label>
             <p className="text-sm text-muted">
               {"{name}"} becomes the business name.{" "}
@@ -107,8 +111,8 @@ export default function LeadPanel({ row, message, onMessage, onChange, onRemove,
               {message !== DEFAULT_MESSAGE && <> <button type="button" className="link cursor-pointer" onClick={() => onMessage(DEFAULT_MESSAGE)}>Back to category texts</button></>}
             </p>
             <div className="flex flex-wrap gap-2">
-              <a className="btn" href={whatsappUrl(row, message)} target="_blank" rel="noreferrer">Open in WhatsApp</a>
-              <CopyButton text={filledMessage(row, message)} label="Copy message" />
+              <a className="btn" href={whatsappUrl(row, message, lang)} target="_blank" rel="noreferrer">Open in WhatsApp</a>
+              <CopyButton text={filledMessage(row, message, lang)} label="Copy message" />
             </div>
           </div>
         )}

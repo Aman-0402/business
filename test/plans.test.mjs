@@ -58,6 +58,8 @@ test("every plan has a unique key", () => {
 test("the four plan sheets have a live-looking address", () => {
   assert.deepEqual(TIERS.map((t) => t.key), ["starter", "basic", "business", "premium"]);
   assert.match(tierUrl(TIERS[0]), /^https:\/\/aman-0402\.github\.io\/freelancer\/pdf\/packages\/starter-plan\.pdf$/);
+  assert.match(tierUrl(TIERS[0], "hi"), /starter-plan-hi\.pdf$/);
+  assert.match(tierUrl(TIERS[0], "en"), /starter-plan-en\.pdf$/);
 });
 
 test("the message is English then Hindi, names the business and links the sheet and the sample", () => {
@@ -66,7 +68,7 @@ test("the message is English then Hindi, names the business and links the sheet 
   assert.match(text, /नमस्ते \*Smile Care\*/);
   assert.match(text, /Namaste \*Smile Care\*/);
   assert.ok(text.indexOf("Namaste") < text.indexOf("नमस्ते"), "English first, Hindi below");
-  assert.ok(text.includes("business-plan.pdf"));
+  assert.ok(text.includes("business-plan-en.pdf") && text.includes("business-plan-hi.pdf"), "each language links its own sheet");
   assert.ok(text.includes("https://aman-0402.github.io/Muskaan/"));
   assert.match(text, /\*Premium: ₹35,000\+\*/);
   assert.match(text, /50% to start, 50% on delivery/);
@@ -106,4 +108,22 @@ test("a clinic or hospital gets every health sample in one message, its own firs
   // a coaching centre still gets one sample
   const one = planMessage(lead("Coaching centre", "coaching"), planFor(lead("Coaching centre", "coaching")));
   assert.ok(!one.includes("Sample 2"));
+});
+
+test("a message can go out in English only, Hindi only, or both, never mixed", async () => {
+  const { inLanguage, FOLLOW_UP, CATEGORY_MESSAGES, SIGN, SIGN_HI } = await import("../src/messages.js");
+  const row = lead("Dental clinic", "clinics", "Smile Care");
+  const plan = planFor(row);
+  const both = planMessage(row, plan, tierByKey("basic"));
+  const en = planMessage(row, plan, tierByKey("basic"), "en");
+  const hi = planMessage(row, plan, tierByKey("basic"), "hi");
+  assert.equal(both, planMessage(row, plan, tierByKey("basic"), "both"));
+  assert.ok(!/[\u0900-\u097F]/.test(en), "no Devanagari in the English message");
+  assert.ok(en.includes("Namaste") && en.endsWith(SIGN) && en.includes("basic-plan-en.pdf") && !en.includes("-hi.pdf"));
+  assert.ok(hi.includes("नमस्ते") && !hi.includes("Namaste") && hi.endsWith(SIGN_HI) && hi.includes("basic-plan-hi.pdf"));
+  for (const text of [FOLLOW_UP, CATEGORY_MESSAGES.clinics]) {
+    assert.ok(!/[\u0900-\u097F]/.test(inLanguage(text, "en")));
+    assert.ok(/[\u0900-\u097F]/.test(inLanguage(text, "hi")));
+  }
+  assert.equal(inLanguage("my own text", "hi"), "my own text", "a text the owner typed is left alone");
 });

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
 /** Copies text to the clipboard (WhatsApp keeps *bold* and _italic_ marks as typed). Falls back to a hidden textarea on old browsers. */
-async function copyText(text: string) {
+export async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);
     return true;

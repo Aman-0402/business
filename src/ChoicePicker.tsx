@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Search, X } from "lucide-react";
+import CopyButton from "./CopyButton";
 
 export type Opt = [value: string, label: string];
 
@@ -18,13 +19,15 @@ type Props = {
   empty?: string;
   /** With a value of "", picking still calls onChange and the button stays on `empty` (used by the business-kind finder). */
   className?: string;
+  /** With multiple: adds a Copy all button that copies every choice as a numbered list, headed by this title (for sending on WhatsApp). */
+  copyTitle?: string;
 };
 
 const SHOW = 200;
 const SEP = "|";
 
 /** The pop-up: a search box and one big tap target per choice. Built only while open. */
-function Popup({ label, options, value, multiple, allLabel, onChange, onClose }: Omit<Props, "locked" | "empty" | "className"> & { onClose: () => void }) {
+function Popup({ label, options, value, multiple, allLabel, copyTitle, onChange, onClose }: Omit<Props, "locked" | "empty" | "className"> & { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState("");
   const chosen = multiple ? (value ? value.split(SEP) : []) : [value];
@@ -49,6 +52,9 @@ function Popup({ label, options, value, multiple, allLabel, onChange, onClose }:
             <input className="control w-full pl-9" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder={`Search ${label.toLowerCase()}`}
               aria-label={`Search ${label.toLowerCase()}`} autoComplete="off" />
           </label>
+        )}
+        {multiple && copyTitle && (
+          <CopyButton label={`Copy all ${options.length} to send`} text={`*${copyTitle}* (${options.length})\n\n${options.map(([, t], i) => `${i + 1}. ${t}`).join("\n")}\n\nReply with the numbers or names you can cover.`} />
         )}
         {multiple && (
           <div className="flex items-center justify-between text-sm">
@@ -90,7 +96,7 @@ function Popup({ label, options, value, multiple, allLabel, onChange, onClose }:
 }
 
 /** A filter field as a button that opens a pop-up, in place of a long drop-down. */
-export default function ChoicePicker({ label, options, value, onChange, multiple, allLabel, locked, empty, className = "" }: Props) {
+export default function ChoicePicker({ label, options, value, onChange, multiple, allLabel, locked, empty, className = "", copyTitle }: Props) {
   const [open, setOpen] = useState(false);
   const count = multiple && value ? value.split(SEP).length : 0;
   const current = multiple
@@ -105,7 +111,7 @@ export default function ChoicePicker({ label, options, value, onChange, multiple
         <span className={`min-w-0 flex-1 truncate ${current ? "font-medium" : ""}`}>{text}</span>
         <ChevronDown size={16} className="shrink-0 text-muted" aria-hidden />
       </button>
-      {open && <Popup label={label} options={options} value={value} onChange={onChange} multiple={multiple} allLabel={allLabel} onClose={() => setOpen(false)} />}
+      {open && <Popup label={label} options={options} value={value} onChange={onChange} multiple={multiple} allLabel={allLabel} copyTitle={copyTitle} onClose={() => setOpen(false)} />}
     </div>
   );
 }

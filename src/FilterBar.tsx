@@ -105,7 +105,7 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total, onE
           options={kindChoices.map((c): [string, string] => [c.label, c.label])} value=""
           onChange={(label) => { const hit = kindChoices.find((c) => c.label === label); if (hit) apply(hit.apply); }} />
         {fields.map((f) => (
-          <ChoicePicker key={f.key} label={f.label} options={f.options} value={String(filter[f.key])} locked={f.locked} multiple={f.key === "area"}
+          <ChoicePicker key={f.key} label={f.label} options={f.options} value={String(filter[f.key])} locked={f.locked} multiple={f.key === "area"} copyTitle={f.key === "area" ? `Areas in ${filter.district || "this district"}` : undefined}
             onChange={(v) => apply({ [f.key]: v, ...f.reset })} />
         ))}
         {categoryNote && <p className="col-span-full text-sm text-muted">{categoryNote}</p>}

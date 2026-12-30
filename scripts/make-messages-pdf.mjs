@@ -3,8 +3,8 @@
 // Run: node scripts/make-messages-pdf.mjs
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
-import { CATEGORY_MESSAGES, DEFAULT_MESSAGE } from "../src/messages.js";
-import { PLANS, planMessage } from "../src/plans.js";
+import { CATEGORY_MESSAGES, DEFAULT_MESSAGE, FOLLOW_UP } from "../src/messages.js";
+import { PLANS, planMessage, tierByKey } from "../src/plans.js";
 
 const LABELS = {
   coaching: "Coaching and schools", clinics: "Clinics and hospitals", hotels: "Hotels and events", shops: "Shops and showrooms",
@@ -13,48 +13,13 @@ const LABELS = {
   property: "Property and interiors", homesupply: "Home supplies", professionals: "Professional services", industry: "Industry and suppliers",
 };
 
-const FOLLOW_UP = `Thank you for replying \u{1F64F}
-
-Here is how it works, *{name}*:
-
-*1. Choose a plan*
-\u2022 *Starter* \u20B95,000: up to 3 pages, ready in about 4 days
-\u2022 *Basic* \u20B912,000: up to 6 pages, about 6 days
-\u2022 *Business* \u20B922,000: up to 10 pages, about 14 days
-\u2022 *Premium* \u20B935,000+: full system with bookings and admin, about 25 days
-
-_Price is negotiable. Tell me your budget._
-
-*2. What I need from you*
-\u2022 Your logo (if you have one)
-\u2022 5 to 10 photos of your work or shop
-\u2022 Your services or products, with prices
-\u2022 Address, timings and WhatsApp number
-
-*3. What you get*
-\u2022 Works on phone, tablet and computer
-\u2022 Buttons for call, WhatsApp and Google Map
-\u2022 Hosting included (free on Starter, first year on the other plans)
-\u2022 Free support after delivery (2 months, 6 on Premium)
-
-\u{1F4C4} Full plans and prices (PDF):
-{PDF link}
-
-\u{1F310} Live sample website:
-{demo link}
-
-_When would be a good time for a quick call?_
-
-- *Aman Raj*, ARX Infotech
-arxinfotech.in`;
-
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const box = (title, text, note = "") =>
   `<section class="msg"><h3>${esc(title)}</h3>${note ? `<p class="note">${esc(note)}</p>` : ""}<pre>${esc(text)}</pre></section>`;
 
 const sample = { name: "{name}" };
-const planText = planMessage(sample, PLANS.find((p) => p.key === "coaching")).replace("coaching-website-plans.pdf", "<plan>-website-plans.pdf");
-const generalText = planMessage(sample, PLANS.find((p) => p.key === "general"));
+const planText = planMessage(sample, PLANS.find((p) => p.key === "coaching"), tierByKey("basic")).replace("basic-plan.pdf", "<plan>-plan.pdf");
+const generalText = planMessage(sample, PLANS.find((p) => p.key === "general"), tierByKey("basic")).replace("basic-plan.pdf", "<plan>-plan.pdf");
 
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WhatsApp messages</title><style>
 @page { size: A4; margin: 14mm 14mm 16mm }
@@ -74,22 +39,22 @@ pre { font: 10pt/1.45 "Segoe UI", system-ui, sans-serif; white-space: pre-wrap; 
 <p class="sub">Every text used to sell a website, in the order you send them. Copy a text as it is: WhatsApp turns *bold* and _italic_ by itself.</p>
 <ol class="steps">
 <li><b>First message:</b> the cold pitch for the business's category (section 1).</li>
-<li><b>They reply or show interest:</b> send the plans message with the PDF and live sample (section 2).</li>
+<li><b>They reply or show interest:</b> send the plans message with the plan sheet and live sample (section 2).</li>
 <li><b>They want to go ahead:</b> send the follow-up with plans, what you need and what they get (section 3).</li>
 </ol>
 <div class="key"><b>Fill in before sending:</b> {name} is the business name and {district} is its district. The dashboard's <b>Copy message</b> button does this for you and adds the real links. Never send in bulk, send each one by hand. Never message a lead marked do not contact.</div>
 
 <h2>1. First message (cold pitch)</h2>
-<p class="sub">One text for each of the 16 categories. Only the first line (who) and two bullets change.</p>
+<p class="sub">One text for each of the 16 categories, Hindi first and English below. Only the first line (who) and two bullets change.</p>
 <div class="cols">${Object.keys(LABELS).map((k) => box(LABELS[k], CATEGORY_MESSAGES[k])).join("")}
 ${box("Any other business", DEFAULT_MESSAGE, "Used when a category has no text of its own.")}</div>
 
 <h2 class="pb">2. Plans message (after they show interest)</h2>
-${box("With a matching sample site", planText, "<plan> is the file for the business type, for example coaching. The live sample link is that type's demo site.")}
-${box("No matching sample (general plans)", generalText, "Links the general PDF and the list of all sample sites.")}
+${box("With a matching sample site", planText, "The PDF link is the one-page sheet of the plan you pick (starter, basic, business or premium). The sample link is the demo site for the business type.")}
+${box("No matching sample (general plans)", generalText, "The sample link opens the list of all sample sites.")}
 
 <h2>3. Follow-up (they want to go ahead)</h2>
-${box("Plans, needs and what they get", FOLLOW_UP, "Not yet a button in the dashboard. Copy from here and paste in the PDF and sample links.")}
+${box("Plans, needs and what they get", FOLLOW_UP, "In the dashboard: Copy follow-up, in the plan section of a lead.")}
 <div class="key"><b>Not in any message:</b> payment terms (say them on the call) and the cost of a domain name, which the client pays.</div>
 </body></html>`;
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PLANS, planFor, planMessage, planUrl, planWhatsappUrl } from "../src/plans.js";
+import { PLANS, TIERS, planFor, planMessage, planWhatsappUrl, tierByKey, tierUrl } from "../src/plans.js";
 
 const lead = (type, category = "clinics", name = "Some Place") => ({ type, category, name, mobile: "98765 43210" });
 
@@ -23,27 +23,32 @@ test("the name is used when the type tells nothing", () => {
   assert.equal(planFor(lead("", "shops", "Nagina Jewellers")).key, "jewellery");
 });
 
-test("every plan has a unique key and a live-looking address", () => {
+test("every plan has a unique key", () => {
   assert.equal(new Set(PLANS.map((p) => p.key)).size, PLANS.length);
   assert.equal(PLANS.length, 25);
   assert.equal(planFor(lead("Something odd", "industry")), undefined, "general is never auto-picked");
-  assert.match(planUrl(PLANS[0]), /^https:\/\/aman-0402\.github\.io\/freelancer\/pdf\/packages\/[a-z-]+-website-plans\.pdf$/);
 });
 
-test("the message names the business and carries both links", () => {
+test("the four plan sheets have a live-looking address", () => {
+  assert.deepEqual(TIERS.map((t) => t.key), ["starter", "basic", "business", "premium"]);
+  assert.match(tierUrl(TIERS[0]), /^https:\/\/aman-0402\.github\.io\/freelancer\/pdf\/packages\/starter-plan\.pdf$/);
+});
+
+test("the message is Hindi then English, names the business and links the sheet and the sample", () => {
   const plan = planFor(lead("Dental clinic"));
-  const text = planMessage(lead("Dental clinic", "clinics", "Smile Care"), plan);
-  assert.match(text, /Smile Care/);
-  assert.ok(text.includes(planUrl(plan)));
+  const text = planMessage(lead("Dental clinic", "clinics", "Smile Care"), plan, tierByKey("business"));
+  assert.match(text, /नमस्ते \*Smile Care\*/);
+  assert.match(text, /Namaste \*Smile Care\*/);
+  assert.ok(text.indexOf("नमस्ते") < text.indexOf("Namaste"));
+  assert.ok(text.includes("business-plan.pdf"));
   assert.ok(text.includes("https://aman-0402.github.io/Muskaan/"));
+  assert.match(text, /\*Premium: ₹35,000\+\*/);
+  assert.match(text, /50% to start, 50% on delivery/);
   assert.match(planWhatsappUrl(lead("Dental clinic"), plan), /^https:\/\/wa\.me\/919876543210\?text=/);
 });
 
-test("the message uses WhatsApp bold and italic, and the general plan links the sample list", () => {
-  const row = lead("Hardware store", "shops", "Shree Traders");
-  const text = planMessage(row, PLANS.find((p) => p.key === "general"));
+test("the general plan links the list of sample sites", () => {
+  const text = planMessage(lead("Hardware store", "shops", "Shree Traders"), PLANS.find((p) => p.key === "general"));
   assert.match(text, /\*Shree Traders\*/);
-  assert.match(text, /_negotiable_/);
-  assert.ok(text.includes("general-website-plans.pdf"));
   assert.ok(text.includes("https://aman-0402.github.io/freelancer/work/"));
 });

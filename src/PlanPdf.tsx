@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Download, ExternalLink, FileText, MessageCircle, Share2 } from "lucide-react";
 import CopyButton from "./CopyButton";
-import { PLANS, planByKey, planFileName, planFor, planMessage, planUrl, planWhatsappUrl } from "./plans.js";
+import { PLANS, TIERS, planByKey, planFor, planMessage, planWhatsappUrl, tierByKey, tierFileName, tierUrl } from "./plans.js";
+import { FOLLOW_UP } from "./messages.js";
 import { canShareFiles, shareFile } from "./share.js";
 import type { Row } from "./types";
 import { UNREACHABLE } from "./data.js";
@@ -15,13 +16,15 @@ type Props = { row: Row };
 export default function PlanPdf({ row }: Props) {
   const suggested = planFor(row);
   const [key, setKey] = useState(suggested?.key ?? "general");
+  const [tierKey, setTierKey] = useState("basic");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const plan = planByKey(key);
+  const tier = tierByKey(tierKey)!;
   const blocked = UNREACHABLE.includes(row.status);
 
   async function fetchPdf() {
-    const response = await fetch(planUrl(plan!));
+    const response = await fetch(tierUrl(tier));
     if (!response.ok) throw new Error(String(response.status));
     return response.arrayBuffer();
   }
@@ -33,13 +36,13 @@ export default function PlanPdf({ row }: Props) {
     try {
       const bytes = await fetchPdf();
       if (action === "share") {
-        const result = await shareFile(planFileName(plan), bytes, "application/pdf", planMessage(row, plan));
+        const result = await shareFile(tierFileName(tier), bytes, "application/pdf", planMessage(row, plan!, tier));
         if (result === "unsupported") setNote("This browser cannot share files. Use Download or Send link instead.");
         else if (result === "shared") setNote("Shared.");
       } else {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
-        a.download = planFileName(plan);
+        a.download = tierFileName(tier);
         a.click();
         URL.revokeObjectURL(a.href);
       }
@@ -52,10 +55,15 @@ export default function PlanPdf({ row }: Props) {
 
   return (
     <section className="grid gap-2" aria-labelledby="plan-heading">
-      <h3 id="plan-heading" className="flex items-center gap-2 text-sm font-medium"><FileText size={16} className="text-accent" aria-hidden />Website plans PDF</h3>
-      <label className="grid gap-1 text-sm text-muted">Plan for this business
+      <h3 id="plan-heading" className="flex items-center gap-2 text-sm font-medium"><FileText size={16} className="text-accent" aria-hidden />Plans to send</h3>
+      <label className="grid gap-1 text-sm text-muted">Plan sheet to send (Hindi and English, one page)
+        <select className="control text-ink" value={tierKey} onChange={(e) => { setTierKey(e.target.value); setNote(""); }}>
+          {TIERS.map((t) => <option key={t.key} value={t.key}>{t.label}: {t.price}</option>)}
+        </select>
+      </label>
+      <label className="grid gap-1 text-sm text-muted">Sample website for this business
         <select className="control text-ink" value={key} onChange={(e) => { setKey(e.target.value); setNote(""); }}>
-          <option value="">Choose a plan…</option>
+          <option value="">Choose a sample…</option>
           {PLANS.map((p) => <option key={p.key} value={p.key}>{p.label}{p.key === (suggested?.key ?? "general") ? " (suggested)" : ""}</option>)}
         </select>
       </label>
@@ -66,17 +74,18 @@ export default function PlanPdf({ row }: Props) {
             <button className="btn-primary" disabled={busy} onClick={() => void run("share")}><Share2 size={16} aria-hidden />Send file</button>
           )}
           {row.mobile && !blocked && (
-            <a className="btn" href={planWhatsappUrl(row, plan)} target="_blank" rel="noreferrer"><MessageCircle size={16} aria-hidden />Send link on WhatsApp</a>
+            <a className="btn" href={planWhatsappUrl(row, plan, tier)} target="_blank" rel="noreferrer"><MessageCircle size={16} aria-hidden />Send link on WhatsApp</a>
           )}
-          <CopyButton text={planMessage(row, plan)} label="Copy message" />
+          <CopyButton text={planMessage(row, plan, tier)} label="Copy message" />
+          <CopyButton text={FOLLOW_UP.replaceAll("{name}", () => row.name)} label="Copy follow-up" />
           <button className="btn" disabled={busy} onClick={() => void run("download")}><Download size={16} aria-hidden />Download</button>
-          <a className="btn" href={planUrl(plan)} target="_blank" rel="noreferrer"><ExternalLink size={16} aria-hidden />Open</a>
+          <a className="btn" href={tierUrl(tier)} target="_blank" rel="noreferrer"><ExternalLink size={16} aria-hidden />Open</a>
         </div>
       )}
       {plan && (
         <details className="text-sm">
           <summary className="cursor-pointer text-muted">See the message</summary>
-          <pre className="mt-1 whitespace-pre-wrap break-words rounded-lg border border-line bg-bg p-3 font-sans text-sm">{planMessage(row, plan)}</pre>
+          <pre className="mt-1 whitespace-pre-wrap break-words rounded-lg border border-line bg-bg p-3 font-sans text-sm">{planMessage(row, plan, tier)}</pre>
         </details>
       )}
       <p className="min-h-5 text-sm text-muted" role="status">{busy ? "Loading the PDF…" : note}</p>

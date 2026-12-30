@@ -1,40 +1,62 @@
-// WhatsApp texts for each category. {name} and {district} are filled in per lead.
+// WhatsApp texts, Hindi first and English below. {name} and {district} are filled in per lead.
 // A text the owner types in the lead panel replaces these for every lead.
+// WhatsApp formatting: *bold*, _italic_. A bullet is a plain dot. Copy and send as it is.
 
-// WhatsApp formatting: *bold*, _italic_, and a bullet is a plain dot. Copy and send as it is.
-const SIGN = "\n\n- *Aman Raj*, ARX Infotech\narxinfotech.in";
+export const DIVIDER = "\n\n────────\n\n";
+export const SIGN = "- *Aman Raj*, ARX Infotech\narxinfotech.in";
+export const SIGN_HI = "- *अमन राज*, ARX Infotech\narxinfotech.in";
 
-/** One pitch: who it is for, what a site does for them (three short lines), and a closing question. */
-const pitch = (who, gives) =>
-  `Namaste \u{1F64F}\n\nI am *Aman Raj* from *ARX Infotech*. I build websites for ${who} in {district}.\n\n` +
-  `A website for *{name}* can:\n${gives.map((g) => `\u2022 ${g}`).join("\n")}\n\n` +
-  `Websites start at *\u20B95,000*, ready in about 4 days. I have a ready sample for your kind of business.\n\n` +
-  `_May I send it to you?_${SIGN}`;
+/** One pitch: who it is for and what a site does for them (two lines per language), then the price and a closing question. */
+const pitch = (who, whoHi, gives) =>
+  `नमस्ते 🙏\n\nमैं *अमन राज* हूँ, *ARX Infotech* से। मैं {district} में ${whoHi} के लिए वेबसाइट बनाता हूँ।\n\n` +
+  `*{name}* की वेबसाइट:\n${gives.map((g) => `• ${g[1]}`).join("\n")}\n• _Google_ पर आसानी से मिलें\n\n` +
+  `वेबसाइट *₹5,000* से शुरू, लगभग 4 दिन में तैयार। आपके बिज़नेस जैसा सैंपल मेरे पास है।\n\n` +
+  `_क्या मैं आपको भेज दूँ?_` +
+  DIVIDER +
+  `Namaste 🙏\n\nI am *Aman Raj* from *ARX Infotech*. I build websites for ${who} in {district}.\n\n` +
+  `A website for *{name}* can:\n${gives.map((g) => `• ${g[0]}`).join("\n")}\n• make you easy to find on _Google_\n\n` +
+  `Websites start at *₹5,000*, ready in about 4 days. I have a ready sample for your kind of business.\n\n` +
+  `_May I send it to you?_\n\n${SIGN}`;
 
-export const DEFAULT_MESSAGE = pitch("local businesses", [
-  "show your services, photos and prices",
-  "bring in enquiries on _WhatsApp_",
-  "make you easy to find on _Google_",
+export const DEFAULT_MESSAGE = pitch("local businesses", "लोकल बिज़नेस", [
+  ["show your services, photos and prices", "सेवाएं, फ़ोटो और रेट दिखाए"],
+  ["bring in enquiries on _WhatsApp_", "WhatsApp पर पूछताछ लाए"],
 ]);
 
 export const CATEGORY_MESSAGES = {
-  coaching: pitch("coaching centres", ["show your _courses, batches and results_", "take enquiries from parents on _WhatsApp_", "make you easy to find on _Google_"]),
-  clinics: pitch("clinics and hospitals", ["show your _doctors, timings and services_", "let patients _book an appointment_", "make you easy to find on _Google_"]),
-  hotels: pitch("hotels, restaurants and halls", ["show _photos, rooms or menu_", "take _booking enquiries_ on WhatsApp", "make you easy to find on _Google_"]),
-  shops: pitch("shops and showrooms", ["show your _products and brands_", "let customers find you and _message you_", "make you easy to find on _Google_"]),
-  printing: pitch("printing businesses", ["show your _work, services and rates_", "take _orders_ online", "make you easy to find on _Google_"]),
-  events: pitch("event companies", ["show your _past events and packages_", "take _booking enquiries_", "make you easy to find on _Google_"]),
-  photo: pitch("photographers and video studios", ["be a _portfolio_ of your best work", "bring in _wedding and event bookings_", "make you easy to find on _Google_"]),
-  travel: pitch("travel and taxi businesses", ["show your _tours, cars and fares_", "take _bookings_ on WhatsApp", "make you easy to find on _Google_"]),
-  salon: pitch("salons and spas", ["show your _services, rates and photos_", "let customers _book a visit_", "make you easy to find on _Google_"]),
-  fitness: pitch("gyms and fitness studios", ["show your _plans, trainers and timings_", "bring in _new members_", "make you easy to find on _Google_"]),
-  vehicles: pitch("vehicle dealers and workshops", ["show your _vehicles and services_", "bring in _enquiries_ on WhatsApp", "make you easy to find on _Google_"]),
-  pharmacy: pitch("medical stores and opticals", ["show your _range and brands_", "let customers send an _order or prescription_", "make you easy to find on _Google_"]),
-  property: pitch("builders, interior designers and property dealers", ["show your _projects and photos_", "bring in _serious enquiries_", "make you easy to find on _Google_"]),
-  homesupply: pitch("hardware, electrical and home supply shops", ["show your _products and brands_", "take _enquiries_ on WhatsApp", "make you easy to find on _Google_"]),
-  professionals: pitch("professionals", ["show your _services and experience_", "help new clients _trust and contact you_", "make you easy to find on _Google_"]),
-  industry: pitch("industrial and supply businesses", ["show your _products, capacity and contacts_ to buyers", "take _enquiries_ by call and WhatsApp", "make you easy to find on _Google_"]),
+  coaching: pitch("coaching centres", "कोचिंग सेंटर", [["show your _courses, batches and results_", "आपके कोर्स, बैच और रिज़ल्ट दिखाए"], ["take enquiries from parents on _WhatsApp_", "अभिभावकों की पूछताछ WhatsApp पर लाए"]]),
+  clinics: pitch("clinics and hospitals", "क्लिनिक और अस्पताल", [["show your _doctors, timings and services_", "डॉक्टर, समय और सेवाएं दिखाए"], ["let patients _book an appointment_", "मरीज़ अपॉइंटमेंट बुक कर सकें"]]),
+  hotels: pitch("hotels, restaurants and halls", "होटल, रेस्टोरेंट और हॉल", [["show _photos, rooms or menu_", "फ़ोटो, कमरे या मेन्यू दिखाए"], ["take _booking enquiries_ on WhatsApp", "बुकिंग की पूछताछ WhatsApp पर लाए"]]),
+  shops: pitch("shops and showrooms", "दुकानें और शोरूम", [["show your _products and brands_", "आपके प्रोडक्ट और ब्रांड दिखाए"], ["let customers find you and _message you_", "ग्राहक आपको मैसेज कर सकें"]]),
+  printing: pitch("printing businesses", "प्रिंटिंग बिज़नेस", [["show your _work, services and rates_", "आपका काम, सेवाएं और रेट दिखाए"], ["take _orders_ online", "ऑनलाइन ऑर्डर ले"]]),
+  events: pitch("event companies", "इवेंट कंपनियां", [["show your _past events and packages_", "पुराने इवेंट और पैकेज दिखाए"], ["take _booking enquiries_", "बुकिंग की पूछताछ ले"]]),
+  photo: pitch("photographers and video studios", "फ़ोटोग्राफ़र और वीडियो स्टूडियो", [["be a _portfolio_ of your best work", "आपके बेहतरीन काम का पोर्टफ़ोलियो बने"], ["bring in _wedding and event bookings_", "शादी और इवेंट की बुकिंग लाए"]]),
+  travel: pitch("travel and taxi businesses", "ट्रैवल और टैक्सी बिज़नेस", [["show your _tours, cars and fares_", "टूर, गाड़ियां और किराया दिखाए"], ["take _bookings_ on WhatsApp", "WhatsApp पर बुकिंग ले"]]),
+  salon: pitch("salons and spas", "सैलून और स्पा", [["show your _services, rates and photos_", "सेवाएं, रेट और फ़ोटो दिखाए"], ["let customers _book a visit_", "ग्राहक विज़िट बुक कर सकें"]]),
+  fitness: pitch("gyms and fitness studios", "जिम और फ़िटनेस स्टूडियो", [["show your _plans, trainers and timings_", "प्लान, ट्रेनर और समय दिखाए"], ["bring in _new members_", "नए मेंबर लाए"]]),
+  vehicles: pitch("vehicle dealers and workshops", "वाहन डीलर और वर्कशॉप", [["show your _vehicles and services_", "गाड़ियां और सेवाएं दिखाए"], ["bring in _enquiries_ on WhatsApp", "WhatsApp पर पूछताछ लाए"]]),
+  pharmacy: pitch("medical stores and opticals", "मेडिकल स्टोर और ऑप्टिकल", [["show your _range and brands_", "आपकी रेंज और ब्रांड दिखाए"], ["let customers send an _order or prescription_", "ग्राहक ऑर्डर या पर्चा भेज सकें"]]),
+  property: pitch("builders, interior designers and property dealers", "बिल्डर, इंटीरियर डिज़ाइनर और प्रॉपर्टी डीलर", [["show your _projects and photos_", "आपके प्रोजेक्ट और फ़ोटो दिखाए"], ["bring in _serious enquiries_", "गंभीर पूछताछ लाए"]]),
+  homesupply: pitch("hardware, electrical and home supply shops", "हार्डवेयर, इलेक्ट्रिकल और होम सप्लाई दुकानें", [["show your _products and brands_", "आपके प्रोडक्ट और ब्रांड दिखाए"], ["take _enquiries_ on WhatsApp", "WhatsApp पर पूछताछ ले"]]),
+  professionals: pitch("professionals", "प्रोफेशनल", [["show your _services and experience_", "आपकी सेवाएं और अनुभव दिखाए"], ["help new clients _trust and contact you_", "नए क्लाइंट भरोसा करके संपर्क करें"]]),
+  industry: pitch("industrial and supply businesses", "इंडस्ट्रियल और सप्लाई बिज़नेस", [["show your _products, capacity and contacts_ to buyers", "प्रोडक्ट, क्षमता और संपर्क खरीदारों को दिखाए"], ["take _enquiries_ by call and WhatsApp", "कॉल और WhatsApp पर पूछताछ ले"]]),
 };
+
+/** The message for a customer who wants to go ahead: what they need to give, what they get, payment. */
+export const FOLLOW_UP =
+  `धन्यवाद 🙏\n\n*{name}*, आगे का तरीका:\n\n` +
+  `*1. प्लान चुनें*\nStarter ₹5,000 · Basic ₹12,000 · Business ₹22,000 · Premium ₹35,000+\n_दाम पर बात हो सकती है। अपना बजट बताइए।_\n\n` +
+  `*2. आपसे मुझे चाहिए*\n• आपका लोगो (अगर है)\n• अपने काम या दुकान की 5 से 10 फ़ोटो\n• आपकी सेवाएं या प्रोडक्ट, रेट के साथ\n• पता, समय और WhatsApp नंबर\n\n` +
+  `*3. आपको मिलेगा*\n• फ़ोन, टैबलेट और कंप्यूटर पर चलने वाली वेबसाइट\n• कॉल, WhatsApp और Google Map बटन\n• होस्टिंग शामिल (Starter में फ्री, बाकी में पहला साल)\n• डिलीवरी के बाद मुफ़्त सपोर्ट (2 महीने, Premium में 6)\n\n` +
+  `*4. भुगतान*\n50% शुरू में, 50% डिलीवरी पर। डोमेन का खर्च अलग।\n\n` +
+  `_बात करने के लिए कौन सा समय ठीक रहेगा?_` +
+  DIVIDER +
+  `Thank you 🙏\n\n*{name}*, here is how it works:\n\n` +
+  `*1. Choose a plan*\nStarter ₹5,000 · Basic ₹12,000 · Business ₹22,000 · Premium ₹35,000+\n_Price is negotiable. Tell me your budget._\n\n` +
+  `*2. What I need from you*\n• Your logo (if you have one)\n• 5 to 10 photos of your work or shop\n• Your services or products, with prices\n• Address, timings and WhatsApp number\n\n` +
+  `*3. What you get*\n• Works on phone, tablet and computer\n• Buttons for call, WhatsApp and Google Map\n• Hosting included (free on Starter, first year on the other plans)\n• Free support after delivery (2 months, 6 on Premium)\n\n` +
+  `*4. Payment*\n50% to start, 50% on delivery. Domain name cost is extra.\n\n` +
+  `_When would be a good time for a quick call?_\n\n${SIGN}`;
 
 /** The text for one lead: the category text, unless the owner typed their own. */
 export const messageFor = (row, template) =>

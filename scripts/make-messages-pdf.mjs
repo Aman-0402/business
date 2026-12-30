@@ -45,7 +45,7 @@ pre { font: 10pt/1.45 "Segoe UI", system-ui, sans-serif; white-space: pre-wrap; 
 <div class="key"><b>Fill in before sending:</b> {name} is the business name and {district} is its district. The dashboard's <b>Copy message</b> button does this for you and adds the real links. Never send in bulk, send each one by hand. Never message a lead marked do not contact.</div>
 
 <h2>1. First message (cold pitch)</h2>
-<p class="sub">One text for each of the 16 categories, Hindi first and English below. Only the first line (who) and two bullets change.</p>
+<p class="sub">One text for each of the 16 categories, English first and Hindi below. Only the first line (who) and two bullets change.</p>
 <div class="cols">${Object.keys(LABELS).map((k) => box(LABELS[k], CATEGORY_MESSAGES[k])).join("")}
 ${box("Any other business", DEFAULT_MESSAGE, "Used when a category has no text of its own.")}</div>
 

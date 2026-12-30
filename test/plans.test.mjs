@@ -34,12 +34,12 @@ test("the four plan sheets have a live-looking address", () => {
   assert.match(tierUrl(TIERS[0]), /^https:\/\/aman-0402\.github\.io\/freelancer\/pdf\/packages\/starter-plan\.pdf$/);
 });
 
-test("the message is Hindi then English, names the business and links the sheet and the sample", () => {
+test("the message is English then Hindi, names the business and links the sheet and the sample", () => {
   const plan = planFor(lead("Dental clinic"));
   const text = planMessage(lead("Dental clinic", "clinics", "Smile Care"), plan, tierByKey("business"));
   assert.match(text, /नमस्ते \*Smile Care\*/);
   assert.match(text, /Namaste \*Smile Care\*/);
-  assert.ok(text.indexOf("नमस्ते") < text.indexOf("Namaste"));
+  assert.ok(text.indexOf("Namaste") < text.indexOf("नमस्ते"), "English first, Hindi below");
   assert.ok(text.includes("business-plan.pdf"));
   assert.ok(text.includes("https://aman-0402.github.io/Muskaan/"));
   assert.match(text, /\*Premium: ₹35,000\+\*/);

@@ -70,6 +70,14 @@ export const TIERS = [
 ];
 export const tierByKey = (key) => TIERS.find((t) => t.key === key);
 export const tierUrl = (tier) => `${PLAN_BASE}${tier.key}-plan.pdf`;
+/** WhatsApp share images (1080 x 1350) made in the freelancer repo: one card per plan, all plans at a glance, how it works. */
+export const IMAGE_BASE = "https://aman-0402.github.io/freelancer/img/share/";
+export const imageChoices = (tier) => [
+  { key: `plan-${tier.key}`, label: `${tier.label} plan card` },
+  { key: "all-plans", label: "All four plans at a glance" },
+  { key: "how-it-works", label: "How it works (4 steps)" },
+];
+export const imageUrl = (key) => `${IMAGE_BASE}${key}.png`;
 export const tierFileName = (tier) => `${tier.label}-website-plan.pdf`;
 
 /**
@@ -80,17 +88,6 @@ export const planMessage = (row, plan, tier = tierByKey("basic")) => {
   const general = plan.key === "general";
   const sample = demoUrl(plan);
   return (
-    `नमस्ते *${row.name}* 🙏\n\n` +
-    `मैं *अमन राज* हूँ, *ARX Infotech* से। आपके लिए हमारे वेबसाइट प्लान:\n\n` +
-    `🌐 *${general ? "24 तरह के बिज़नेस की सैंपल वेबसाइट" : "लाइव सैंपल देखें"}*\n${sample}\n\n` +
-    `*Starter: ₹5,000*\n3 पेज तक, लगभग 4 दिन में तैयार।\nबेसिक चीज़ों के साथ बिज़नेस को ऑनलाइन लाने के लिए अच्छा।\n\n` +
-    `*Basic: ₹12,000*\n6 पेज तक, लगभग 6 दिन में तैयार।\nजब दिखाने को ज़्यादा सेवाएं, प्रोडक्ट या फ़ोटो हों।\n\n` +
-    `*Business: ₹22,000*\n10 पेज तक, लगभग 14 दिन में तैयार।\nबढ़ते बिज़नेस के लिए, पूरी डिटेल वाली वेबसाइट।\n\n` +
-    `*Premium: ₹35,000+*\nबुकिंग और एडमिन वाला पूरा सिस्टम, लगभग 25 दिन।\nजब वेबसाइट पर बुकिंग लेनी और संभालनी हो।\n\n` +
-    `• होस्टिंग: Starter में फ्री, बाकी में पहला साल फ्री\n• 2 महीने मुफ़्त सपोर्ट (Premium में 6 महीने)\n• डोमेन का खर्च अलग\n• भुगतान: 50% शुरू में, 50% डिलीवरी पर\n\n` +
-    `📄 *${tier.label} प्लान की पूरी जानकारी (PDF)*\n${tierUrl(tier)}\n\n` +
-    `आपको कौन सा प्लान ठीक लगता है? 1, 2, 3 या 4 लिखकर भेजिए, या हम कॉल पर बात कर लें।` +
-    DIVIDER +
     `Namaste *${row.name}* 🙏\n\n` +
     `I am *Aman Raj* from *ARX Infotech*. Here are our website plans for you.\n\n` +
     `🌐 *${general ? "Sample websites for 24 kinds of business" : "See a live sample"}*\n${sample}\n\n` +
@@ -101,7 +98,20 @@ export const planMessage = (row, plan, tier = tierByKey("basic")) => {
     `• Hosting: free on Starter, first year free on other plans\n• Free support for 2 months (6 months on Premium)\n• Domain name cost is extra\n• Payment: 50% to start, 50% on delivery\n\n` +
     `📄 *${tier.label} plan details (PDF)*\n${tierUrl(tier)}\n\n` +
     `_Why a website? Customers search on Google before they visit. A website brings enquiries to your WhatsApp, even when your shop is closed._\n\n` +
-    `Which plan suits you? Reply 1, 2, 3 or 4, or we can talk on a call.\n\n${SIGN}`
+    `Which plan suits you? Reply 1, 2, 3 or 4, or we can talk on a call.` +
+    DIVIDER +
+    `नमस्ते *${row.name}* 🙏\n\n` +
+    `मैं *अमन राज* हूँ, *ARX Infotech* से। आपके लिए हमारे वेबसाइट प्लान:\n\n` +
+    `🌐 *${general ? "24 तरह के बिज़नेस की सैंपल वेबसाइट" : "लाइव सैंपल देखें"}*\n${sample}\n\n` +
+    `*Starter: ₹5,000*\n3 पेज तक, लगभग 4 दिन में तैयार।\nबेसिक चीज़ों के साथ बिज़नेस को ऑनलाइन लाने के लिए अच्छा।\n\n` +
+    `*Basic: ₹12,000*\n6 पेज तक, लगभग 6 दिन में तैयार।\nजब दिखाने को ज़्यादा सेवाएं, प्रोडक्ट या फ़ोटो हों।\n\n` +
+    `*Business: ₹22,000*\n10 पेज तक, लगभग 14 दिन में तैयार।\nबढ़ते बिज़नेस के लिए, पूरी डिटेल वाली वेबसाइट।\n\n` +
+    `*Premium: ₹35,000+*\nबुकिंग और एडमिन वाला पूरा सिस्टम, लगभग 25 दिन।\nजब वेबसाइट पर बुकिंग लेनी और संभालनी हो।\n\n` +
+    `• होस्टिंग: Starter में फ्री, बाकी में पहला साल फ्री\n• 2 महीने मुफ़्त सपोर्ट (Premium में 6 महीने)\n• डोमेन का खर्च अलग\n• भुगतान: 50% शुरू में, 50% डिलीवरी पर\n\n` +
+    `📄 *${tier.label} प्लान की पूरी जानकारी (PDF)*\n${tierUrl(tier)}\n\n` +
+    `_वेबसाइट क्यों? ग्राहक आने से पहले Google पर खोजते हैं। वेबसाइट आपकी दुकान बंद होने पर भी पूछताछ आपके WhatsApp पर लाती है।_\n\n` +
+    `आपको कौन सा प्लान ठीक लगता है? 1, 2, 3 या 4 लिखकर भेजिए, या हम कॉल पर बात कर लें।` +
+    `\n\n${SIGN}`
   );
 };
 

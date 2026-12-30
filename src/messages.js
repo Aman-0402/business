@@ -8,15 +8,15 @@ export const SIGN_HI = "- *अमन राज*, ARX Infotech\narxinfotech.in";
 
 /** One pitch: who it is for and what a site does for them (two lines per language), then the price and a closing question. */
 const pitch = (who, whoHi, gives) =>
-  `नमस्ते 🙏\n\nमैं *अमन राज* हूँ, *ARX Infotech* से। मैं {district} में ${whoHi} के लिए वेबसाइट बनाता हूँ।\n\n` +
-  `*{name}* की वेबसाइट:\n${gives.map((g) => `• ${g[1]}`).join("\n")}\n• _Google_ पर आसानी से मिलें\n\n` +
-  `वेबसाइट *₹5,000* से शुरू, लगभग 4 दिन में तैयार। आपके बिज़नेस जैसा सैंपल मेरे पास है।\n\n` +
-  `_क्या मैं आपको भेज दूँ?_` +
-  DIVIDER +
   `Namaste 🙏\n\nI am *Aman Raj* from *ARX Infotech*. I build websites for ${who} in {district}.\n\n` +
   `A website for *{name}* can:\n${gives.map((g) => `• ${g[0]}`).join("\n")}\n• make you easy to find on _Google_\n\n` +
   `Websites start at *₹5,000*, ready in about 4 days. I have a ready sample for your kind of business.\n\n` +
-  `_May I send it to you?_\n\n${SIGN}`;
+  `_May I send it to you?_` +
+  DIVIDER +
+  `नमस्ते 🙏\n\nमैं *अमन राज* हूँ, *ARX Infotech* से। मैं {district} में ${whoHi} के लिए वेबसाइट बनाता हूँ।\n\n` +
+  `*{name}* की वेबसाइट:\n${gives.map((g) => `• ${g[1]}`).join("\n")}\n• _Google_ पर आसानी से मिलें\n\n` +
+  `वेबसाइट *₹5,000* से शुरू, लगभग 4 दिन में तैयार। आपके बिज़नेस जैसा सैंपल मेरे पास है।\n\n` +
+  `_क्या मैं आपको भेज दूँ?_\n\n${SIGN}`;
 
 export const DEFAULT_MESSAGE = pitch("local businesses", "लोकल बिज़नेस", [
   ["show your services, photos and prices", "सेवाएं, फ़ोटो और रेट दिखाए"],
@@ -44,19 +44,20 @@ export const CATEGORY_MESSAGES = {
 
 /** The message for a customer who wants to go ahead: what they need to give, what they get, payment. */
 export const FOLLOW_UP =
+  `Thank you 🙏\n\n*{name}*, here is how it works:\n\n` +
+  `*1. Choose a plan*\nStarter ₹5,000 · Basic ₹12,000 · Business ₹22,000 · Premium ₹35,000+\n_Price is negotiable. Tell me your budget._\n\n` +
+  `*2. What I need from you*\n• Your logo (if you have one)\n• 5 to 10 photos of your work or shop\n• Your services or products, with prices\n• Address, timings and WhatsApp number\n\n` +
+  `*3. What you get*\n• Works on phone, tablet and computer\n• Buttons for call, WhatsApp and Google Map\n• Hosting included (free on Starter, first year on the other plans)\n• Free support after delivery (2 months, 6 on Premium)\n\n` +
+  `*4. Payment*\n50% to start, 50% on delivery. Domain name cost is extra.\n\n` +
+  `_When would be a good time for a quick call?_` +
+  DIVIDER +
   `धन्यवाद 🙏\n\n*{name}*, आगे का तरीका:\n\n` +
   `*1. प्लान चुनें*\nStarter ₹5,000 · Basic ₹12,000 · Business ₹22,000 · Premium ₹35,000+\n_दाम पर बात हो सकती है। अपना बजट बताइए।_\n\n` +
   `*2. आपसे मुझे चाहिए*\n• आपका लोगो (अगर है)\n• अपने काम या दुकान की 5 से 10 फ़ोटो\n• आपकी सेवाएं या प्रोडक्ट, रेट के साथ\n• पता, समय और WhatsApp नंबर\n\n` +
   `*3. आपको मिलेगा*\n• फ़ोन, टैबलेट और कंप्यूटर पर चलने वाली वेबसाइट\n• कॉल, WhatsApp और Google Map बटन\n• होस्टिंग शामिल (Starter में फ्री, बाकी में पहला साल)\n• डिलीवरी के बाद मुफ़्त सपोर्ट (2 महीने, Premium में 6)\n\n` +
   `*4. भुगतान*\n50% शुरू में, 50% डिलीवरी पर। डोमेन का खर्च अलग।\n\n` +
   `_बात करने के लिए कौन सा समय ठीक रहेगा?_` +
-  DIVIDER +
-  `Thank you 🙏\n\n*{name}*, here is how it works:\n\n` +
-  `*1. Choose a plan*\nStarter ₹5,000 · Basic ₹12,000 · Business ₹22,000 · Premium ₹35,000+\n_Price is negotiable. Tell me your budget._\n\n` +
-  `*2. What I need from you*\n• Your logo (if you have one)\n• 5 to 10 photos of your work or shop\n• Your services or products, with prices\n• Address, timings and WhatsApp number\n\n` +
-  `*3. What you get*\n• Works on phone, tablet and computer\n• Buttons for call, WhatsApp and Google Map\n• Hosting included (free on Starter, first year on the other plans)\n• Free support after delivery (2 months, 6 on Premium)\n\n` +
-  `*4. Payment*\n50% to start, 50% on delivery. Domain name cost is extra.\n\n` +
-  `_When would be a good time for a quick call?_\n\n${SIGN}`;
+  `\n\n${SIGN}`;
 
 /** The text for one lead: the category text, unless the owner typed their own. */
 export const messageFor = (row, template) =>

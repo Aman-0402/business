@@ -13,6 +13,11 @@ Counts come from the saved leads (37,115 in total, 6,966 with no matching demo).
 | 3 | Lawyer and CA or tax consultant | 1,033 | 77% | Practice areas, trust section, book a consultation (a different tone from the shop demos) |
 | 4 | Medical store | 1,137 | 93% | Range and brands, send an order or prescription. Only the optician demo covers pharmacy today |
 | 5 | Furniture and mattress | 760 | 74% | Range, photos, offers |
+| 6 | Hospital (bigger than a clinic) | 890 | 73% | Departments, doctors, facilities, emergency number, appointment |
+| 7 | Driving school, dance, sports and music classes | 793 | 70% | Courses, fees, timings, trial class |
+| 8 | Travel agency and tours | 591 | 66% | Tour packages, enquiry form (the taxi demo covers cabs only) |
+
+Medical store for Uttar Pradesh: build it together with the UP FSDA website rule (licence number, pharmacist details, address, weekly stock, QR for the counter) only after the real order is seen. Today the sources are only commercial pages, see the 2026-12-30 log in `Agent.md`.
 
 Lower priority:
 

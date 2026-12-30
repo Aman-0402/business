@@ -12,7 +12,11 @@ test("matches the specific plan from Google's business type", () => {
   assert.equal(planFor(lead("Medical store", "pharmacy")).key, "medical-store");
   assert.equal(planFor(lead("Pharmacy", "clinics")).key, "medical-store");
   assert.equal(planFor(lead("", "shops", "Shree Medicos")).key, "medical-store");
-  assert.equal(planFor(lead("Hospital", "clinics")).key, "clinic", "a hospital is not a chemist");
+  assert.equal(planFor(lead("Hospital", "clinics")).key, "hospital", "a hospital is not a chemist");
+  assert.equal(planFor(lead("Nursing home", "clinics")).key, "hospital");
+  assert.equal(planFor(lead("", "clinics", "City Multispeciality Hospital")).key, "hospital");
+  assert.equal(planFor(lead("Dental hospital", "clinics")).key, "dental-clinic", "the specific plan wins");
+  assert.equal(planFor(lead("Doctor", "clinics")).key, "clinic");
   assert.equal(planFor(lead("Physiotherapist", "clinics")).key, "physiotherapy-clinic");
   assert.equal(planFor(lead("Orthopedic clinic", "clinics")).key, "bone-and-joint-clinic");
   assert.equal(planFor(lead("", "clinics", "Active Physio and Rehab Centre")).key, "physiotherapy-clinic");
@@ -33,7 +37,7 @@ test("the name is used when the type tells nothing", () => {
 
 test("every plan has a unique key", () => {
   assert.equal(new Set(PLANS.map((p) => p.key)).size, PLANS.length);
-  assert.equal(PLANS.length, 27);
+  assert.equal(PLANS.length, 28);
   assert.equal(planFor(lead("Something odd", "industry")), undefined, "general is never auto-picked");
 });
 

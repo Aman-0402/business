@@ -103,16 +103,15 @@ export const tierFileName = (tier, lang = "both") => `${tier.label}-website-plan
  * The WhatsApp text that goes with a plan, Hindi then English, ready to copy: *bold*, _italic_, links on their own lines.
  * It names all four plans and links the sheet of the plan the owner picked, plus the sample site for this business type.
  */
-export const planMessage = (row, plan, tier = tierByKey("basic"), lang = "both") => {
-  return inLanguage(planMessageBoth(row, plan, tier), lang);
+export const planMessage = (row, plan, tier = tierByKey("basic"), lang = "both", samples = samplesFor(plan)) => {
+  return inLanguage(planMessageBoth(row, plan, tier, samples), lang);
 };
 
 const place = (row) => [row.district, row.state].filter(Boolean).join(", ") || "your area";
-const planMessageBoth = (row, plan, tier) => {
+const planMessageBoth = (row, plan, tier, samples) => {
   const general = plan.key === "general";
-  const samples = samplesFor(plan);
   const many = samples.length > 1;
-  const sample = demoUrl(plan);
+  const sample = demoUrl(samples[0] ?? plan);
   const list = samples.map((s, i) => `*Sample ${i + 1}: ${s.label}*\n${demoUrl(s)}`).join("\n\n");
   const listHi = samples.map((s, i) => `*सैंपल ${i + 1}: ${s.label}*\n${demoUrl(s)}`).join("\n\n");
   return (
@@ -151,5 +150,17 @@ const planMessageBoth = (row, plan, tier) => {
   );
 };
 
-export const planWhatsappUrl = (row, plan, tier, lang = "both") =>
-  `https://wa.me/91${String(row.mobile).replace(/\D/g, "")}?text=${encodeURIComponent(planMessage(row, plan, tier, lang))}`;
+export const planWhatsappUrl = (row, plan, tier, lang = "both", samples = samplesFor(plan)) =>
+  `https://wa.me/91${String(row.mobile).replace(/\D/g, "")}?text=${encodeURIComponent(planMessage(row, plan, tier, lang, samples))}`;
+
+/** Just the chosen sample sites, numbered, in one short message with no prices: to send first, so they can look and pick. */
+export const samplesMessage = (row, samples, lang = "both") => {
+  const en = samples.map((s, i) => `*Sample ${i + 1}: ${s.label}*\n${demoUrl(s)}`).join("\n\n");
+  const hi = samples.map((s, i) => `*सैंपल ${i + 1}: ${s.label}*\n${demoUrl(s)}`).join("\n\n");
+  return inLanguage(
+    `Namaste *${row.name}* 🙏\n\nI am *Aman Raj* from *ARX Infotech*. Here ${samples.length === 1 ? "is a live sample" : `are ${samples.length} live samples`} of websites we have built. Open each one and see which style you like.\n\n${en}\n\n_Tell me which sample you like and I will send the plans and prices._` +
+      DIVIDER +
+      `नमस्ते *${row.name}* 🙏\n\nमैं *अमन राज* हूँ, *ARX Infotech* से। हमारी बनाई ${samples.length === 1 ? "लाइव सैंपल वेबसाइट" : `${samples.length} लाइव सैंपल वेबसाइट`} यहाँ हैं। हर एक खोलकर देखिए कि कौन सा स्टाइल पसंद आया।\n\n${hi}\n\n_बताइए कौन सा सैंपल पसंद आया, मैं प्लान और दाम भेज दूँगा।_\n\n${SIGN}`,
+    lang,
+  );
+};

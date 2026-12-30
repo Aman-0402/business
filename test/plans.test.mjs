@@ -138,3 +138,19 @@ test("the opening names the district and state and says we work all over India",
   assert.ok(!filledMessage({ ...row, state: "" }, CATEGORY_MESSAGES.clinics, "en").includes("{state}"));
   assert.match(planMessage(row, planFor({ ...row, type: "Dental clinic" }), tierByKey("basic"), "en"), /websites in Kanpur, Uttar Pradesh and all over India/);
 });
+
+test("the owner can choose which samples go in the message, and send the links alone", async () => {
+  const { samplesMessage, samplesFor, planByKey } = await import("../src/plans.js");
+  const row = lead("Dental clinic", "clinics", "Smile Care");
+  const plan = planFor(row);
+  const two = [planByKey("hospital"), planByKey("clinic")];
+  const text = planMessage(row, plan, tierByKey("basic"), "en", two);
+  assert.match(text, /See 2 live samples/);
+  assert.ok(text.includes("JeevanJyoti") && text.includes("CareUHere") && !text.includes("Muskaan"));
+  const one = planMessage(row, plan, tierByKey("basic"), "en", [planByKey("gym")]);
+  assert.ok(one.includes("/FitAkhada/") && !one.includes("Sample 1"), "one sample reads as a single link");
+  const only = samplesMessage(row, samplesFor(plan), "en");
+  assert.match(only, /Here are 5 live samples/);
+  assert.ok(!only.includes("₹") && !/[\u0900-\u097F]/.test(only));
+  assert.match(samplesMessage(row, two, "hi"), /2 लाइव सैंपल वेबसाइट/);
+});

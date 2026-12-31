@@ -24,6 +24,15 @@ test("matches the specific plan from Google's business type", () => {
   assert.equal(planFor(lead("Preschool", "coaching")).key, "preschool");
 });
 
+test("a marketplace gets the marketplace plan, a vegetable market does not", () => {
+  assert.equal(planFor(lead("Online marketplace", "shops")).key, "online-marketplace");
+  assert.equal(planFor(lead("", "shops", "Seller Hub Multi Vendor Marketplace")).key, "online-marketplace");
+  assert.notEqual(planFor(lead("Vegetable market", "shops"))?.key, "online-marketplace");
+  assert.notEqual(planFor(lead("Supermarket", "shops"))?.key, "online-marketplace");
+  const plan = PLANS.find((p) => p.key === "online-marketplace");
+  assert.equal(plan.demo, "Marketlane");
+});
+
 test("hardware and building material shops get the hardware plan without stealing builders or computer shops", () => {
   assert.equal(planFor(lead("Hardware store", "homesupply")).key, "hardware-store");
   assert.equal(planFor(lead("Building material supplier", "industry")).key, "hardware-store");
@@ -51,7 +60,7 @@ test("the name is used when the type tells nothing", () => {
 
 test("every plan has a unique key", () => {
   assert.equal(new Set(PLANS.map((p) => p.key)).size, PLANS.length);
-  assert.equal(PLANS.length, 29);
+  assert.equal(PLANS.length, 30);
   assert.equal(planFor(lead("Something odd", "industry")), undefined, "general is never auto-picked");
 });
 

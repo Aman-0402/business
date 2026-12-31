@@ -38,6 +38,7 @@ export const PLANS = [
   { key: "watch-shop", label: "Watch shop", demo: "Lamha", words: ["watch", "clock"] },
   { key: "boutique", label: "Boutique", demo: "Rangrez", words: ["boutique", "tailor", "cloth", "garment", "saree", "fashion", "textile", "apparel", "readymade", "ethnic", "lehenga", "wear"] },
   { key: "print-shop", label: "Print shop", demo: "Chhapai", words: ["print", "xerox", "flex", "stationer", "photocopy", "banner", "offset"] },
+  { key: "online-marketplace", label: "Online marketplace", demo: "Marketlane", words: ["marketplace", "market place", "multi vendor", "multivendor", "multi seller", "online mall"] },
   { key: "general", label: "General (any business)", demo: "freelancer/work", words: [] },
 ];
 

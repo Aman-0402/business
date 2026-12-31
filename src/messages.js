@@ -13,15 +13,21 @@ export const SIGN_HI = "- *अमन राज*, ARX Infotech\narxinfotech.in";
 
 /** One pitch: who it is for and what a site does for them (two lines per language), then the price and a closing question. */
 const pitch = (who, whoHi, gives, sample = ["I have a ready sample for your kind of business.", "आपके बिज़नेस जैसा सैंपल मेरे पास है।"]) =>
-  `Namaste 🙏\n\nI am *Aman Raj*, a website developer from *ARX Infotech*. We build websites for ${who} all over India and in other countries too. We have many ready samples and many happy customers.\n🔗 See my work: ${PORTFOLIO}\n${ARX_EN}\n\n` +
+  `Namaste 🙏\n\nI am *Aman Raj*, a website developer from *ARX Infotech*. We build websites for ${who} in {district}, and all over India and in other countries too. We have many ready samples and many happy customers.\n🔗 See my work: ${PORTFOLIO}\n${ARX_EN}\n\n` +
   `A website for *{name}* can:\n${gives.map((g) => `• ${g[0]}`).join("\n")}\n• make you easy to find on _Google_\n\n` +
   `Websites start at *₹5,000*, ready in about 4 days. ${sample[0]}\n\n` +
   `_May I send ${sample[2] ?? "it"} to you?_` +
   DIVIDER +
-  `नमस्ते 🙏\n\nमैं *अमन राज* हूँ, *ARX Infotech* से, वेबसाइट डेवलपर। हम पूरे भारत में और दूसरे देशों में भी ${whoHi} के लिए वेबसाइट बनाते हैं। हमारे पास कई सैंपल तैयार हैं और बहुत से खुश ग्राहक हैं।\n🔗 मेरा काम देखें: ${PORTFOLIO}\n${ARX_HI}\n\n` +
+  `नमस्ते 🙏\n\nमैं *अमन राज* हूँ, *ARX Infotech* से, वेबसाइट डेवलपर। हम {district} में, पूरे भारत में और दूसरे देशों में भी ${whoHi} के लिए वेबसाइट बनाते हैं। हमारे पास कई सैंपल तैयार हैं और बहुत से खुश ग्राहक हैं।\n🔗 मेरा काम देखें: ${PORTFOLIO}\n${ARX_HI}\n\n` +
   `*{name}* की वेबसाइट:\n${gives.map((g) => `• ${g[1]}`).join("\n")}\n• _Google_ पर आसानी से मिलें\n\n` +
   `वेबसाइट *₹5,000* से शुरू, लगभग 4 दिन में तैयार। ${sample[1]}\n\n` +
   `_क्या मैं आपको ${sample[3] ?? "भेज दूँ"}?_\n\n${SIGN}`;
+
+/**
+ * An older built-in default that an earlier version saved in the browser as if the owner had typed it. It named one town
+ * (Bokaro, Kanpur) for every lead, so it is dropped and the current texts are used.
+ */
+export const isOldDefault = (text) => /^Namaste, I build websites for businesses in [^.{}]*\{?[A-Za-z ]*\}?\. May I show you a sample website for /.test(text);
 
 export const DEFAULT_MESSAGE = pitch("local businesses", "लोकल बिज़नेस", [
   ["show your services, photos and prices", "सेवाएं, फ़ोटो और रेट दिखाए"],

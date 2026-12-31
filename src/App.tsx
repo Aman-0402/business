@@ -9,6 +9,7 @@ import { BRAND, logoPng } from "./brand.js";
 import CallMode from "./CallMode";
 import DataView, { type Report } from "./DataView";
 import FilterBar from "./FilterBar";
+import { isOldDefault } from "./messages.js";
 import InternBar from "./InternBar";
 import { UpGuideView, UpNotice, noticeSeen, useGuidePage } from "./UpGuide";
 import LeadPanel from "./LeadPanel";
@@ -63,7 +64,10 @@ export default function App() {
   // What is already on disk, so it is not written back and tabs do not echo each other.
   const saved = useRef<Store>(EMPTY);
   const tabs = useRef<BroadcastChannel | null>(null);
-  const [message, setMessage] = useState(() => localStorage.getItem(MESSAGE_KEY) ?? DEFAULT_MESSAGE);
+  const [message, setMessage] = useState(() => {
+    const saved = localStorage.getItem(MESSAGE_KEY);
+    return saved && !isOldDefault(saved) ? saved : DEFAULT_MESSAGE;
+  });
   const [filter, setFilter] = useState(NO_FILTER);
   const [sort, setSort] = useState("best");
   const [screen, setScreen] = useState<Screen>("leads");
@@ -130,7 +134,9 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(MESSAGE_KEY, message);
+      // Only a text the owner typed is kept. The built-in texts are not saved, so a later change to them reaches every browser.
+      if (message === DEFAULT_MESSAGE) localStorage.removeItem(MESSAGE_KEY);
+      else localStorage.setItem(MESSAGE_KEY, message);
     } catch {
       // Storage full: the message just resets next visit.
     }

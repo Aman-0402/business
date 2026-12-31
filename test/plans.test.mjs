@@ -128,22 +128,25 @@ test("a message can go out in English only, Hindi only, or both, never mixed", a
   assert.equal(inLanguage("my own text", "hi"), "my own text", "a text the owner typed is left alone");
 });
 
-test("the opening names no area: all over India and other countries", async () => {
+test("the opening names the lead's own district and says all over India and other countries", async () => {
   const { filledMessage } = await import("../src/data.js");
-  const { CATEGORY_MESSAGES } = await import("../src/messages.js");
-  const row = { name: "Smile Care", district: "Kanpur", state: "Uttar Pradesh", category: "clinics", mobile: "9876543210" };
-  const en = filledMessage(row, CATEGORY_MESSAGES.clinics, "en");
-  assert.match(en, /a website developer from \*ARX Infotech\*\. We build websites for clinics and hospitals all over India and in other countries too/);
-  assert.ok(!/Kanpur|Uttar Pradesh/.test(en));
-  const hi = filledMessage(row, CATEGORY_MESSAGES.clinics, "hi");
-  assert.match(hi, /पूरे भारत में और दूसरे देशों में भी/);
-  assert.ok(!/Kanpur|Uttar Pradesh/.test(hi));
-  const plan = planMessage(row, planFor({ ...row, type: "Dental clinic" }), tierByKey("basic"), "en");
-  assert.match(plan, /all over India and in other countries too/);
+  const { CATEGORY_MESSAGES, isOldDefault } = await import("../src/messages.js");
+  const row = (district) => ({ name: "Smile Care", district, state: "Uttar Pradesh", category: "clinics", mobile: "9876543210" });
+  for (const d of ["Kanpur", "Lucknow", "Bokaro"]) {
+    const en = filledMessage(row(d), CATEGORY_MESSAGES.clinics, "en");
+    assert.match(en, new RegExp(`websites for clinics and hospitals in ${d}, and all over India and in other countries too`));
+    assert.match(filledMessage(row(d), CATEGORY_MESSAGES.clinics, "hi"), new RegExp(`हम ${d} में, पूरे भारत में और दूसरे देशों में भी`));
+    assert.match(planMessage(row(d), planFor({ ...row(d), type: "Dental clinic" }), tierByKey("basic"), "en"), new RegExp(`websites in ${d}, and all over India`));
+  }
+  const en = filledMessage(row("Kanpur"), CATEGORY_MESSAGES.clinics, "en");
+  const hi = filledMessage(row("Kanpur"), CATEGORY_MESSAGES.clinics, "hi");
+  const plan = planMessage(row("Kanpur"), planFor({ ...row("Kanpur"), type: "Dental clinic" }), tierByKey("basic"), "en");
   for (const t of [en, hi, plan]) assert.ok(t.includes("https://aman-0402.github.io/freelancer/") && t.includes("https://arxinfotech.in/"));
   assert.match(en, /all our work legally, and many customers trust us/);
   assert.match(hi, /कानूनी तरीके से/);
-  assert.ok(!/Kanpur|Uttar Pradesh/.test(plan));
+  assert.ok(isOldDefault("Namaste, I build websites for businesses in Kanpur. May I show you a sample website for MADHAV CLINIC?"));
+  assert.ok(isOldDefault("Namaste, I build websites for businesses in {district}. May I show you a sample website for {name}?"));
+  assert.ok(!isOldDefault("Namaste, my own text for {name}"));
 });
 
 test("the owner can choose which samples go in the message, and send the links alone", async () => {
@@ -183,8 +186,7 @@ test("UP pharmacy pitch and rules list: only for UP chemists, one language each,
   assert.ok(!isUpPharmacy({ ...up, state: "Jharkhand" }, planFor(up)));
   assert.ok(!isUpPharmacy(up, planByKey("clinic")));
   const en = upPharmacyPitch(up, "en");
-  assert.match(en, /all over India and in other countries too/);
-  assert.ok(!/Unnao|Uttar Pradesh/.test(en.replace(/UP rule[^\n]*/, "")));
+  assert.match(en, /medical stores in Unnao, and all over India and in other countries too/);
   assert.match(en, /Business, ₹22,000/);
   assert.match(en, /ArogyaMedico/);
   assert.ok(!/[\u0900-\u097F]/.test(en) && !/approved|certified by/i.test(en));

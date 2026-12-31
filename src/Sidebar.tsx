@@ -1,4 +1,5 @@
 import UpdateControls from "./UpdateControls";
+import { PanelLeftClose } from "lucide-react";
 import { Fragment, type ChangeEvent } from "react";
 import {
   BarChart3, Ban, Braces, ClipboardCheck, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, CircleSlash, Download, HardDriveDownload,
@@ -16,6 +17,8 @@ export const STATUS_ICONS: Record<string, LucideIcon> = {
 };
 
 type Props = {
+  /** Desktop only: hides the sidebar. The phone menu has no such button. */
+  onCollapse?: () => void;
   all: Row[];
   /** Leads in the chosen state, district and category: what the pipeline counts. */
   scope: Row[];
@@ -35,7 +38,7 @@ type Props = {
   onReload?: () => void;
 };
 
-export default function Sidebar({ all, scope, placed, filter, apply, screen, onScreen, onImport, onExport, onBackup, onReload, filteredCount, locked }: Props) {
+export default function Sidebar({ all, scope, placed, filter, apply, screen, onScreen, onImport, onExport, onBackup, onReload, filteredCount, locked, onCollapse }: Props) {
   const leads = screen === "leads";
   const go = (next: Partial<Filter>) => { onScreen("leads"); apply(next); };
   const counts = new Map<string, number>();
@@ -50,7 +53,7 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
   const item = (label: string, count: number, active: boolean, onClick: () => void, Icon?: LucideIcon) => (
     <button key={label} className="side-item" aria-pressed={active} onClick={onClick}>
       {Icon && <Icon size={16} aria-hidden />}
-      <span className="truncate">{label}</span>
+      <span className="min-w-0 break-words">{label}</span>
       {count >= 0 && <span className="ml-auto tabular-nums text-side-muted">{count}</span>}
     </button>
   );
@@ -59,10 +62,15 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
     <div className="flex min-h-full flex-col gap-6 p-4">
       <div className="flex items-center gap-3 px-2">
         <img src={`${import.meta.env.BASE_URL}icon-192.png`} alt="" width={40} height={40} className="size-10 rounded-xl" />
-        <div>
+        <div className="min-w-0 flex-1">
           <p className="text-lg font-semibold leading-tight">Business Leads</p>
           <p className="text-sm text-side-muted">Website sales tracker</p>
         </div>
+        {onCollapse && (
+          <button type="button" className="grid size-9 flex-none place-items-center rounded-lg hover:bg-side-line/60" aria-label="Hide the menu" title="Hide the menu" onClick={onCollapse}>
+            <PanelLeftClose size={18} aria-hidden />
+          </button>
+        )}
       </div>
 
       <div className="grid gap-1">
@@ -86,7 +94,7 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
             <details key={title + filter.status} open={keys.includes(filter.status)} className="group">
               <summary className="side-item list-none [&::-webkit-details-marker]:hidden">
                 <ChevronDown size={16} aria-hidden className="-rotate-90 transition-transform group-open:rotate-0" />
-                <span className="truncate">{title}</span>
+                <span className="min-w-0 break-words">{title}</span>
                 <span className="ml-auto tabular-nums text-side-muted">{scope.filter((r) => keys.includes(r.status)).length}</span>
               </summary>
               <div className="grid gap-1 pl-4">{rows}</div>
@@ -104,7 +112,7 @@ export default function Sidebar({ all, scope, placed, filter, apply, screen, onS
             <details key={g.title + filter.category} open={g.keys.includes(filter.category)} className="group">
               <summary className="side-item list-none [&::-webkit-details-marker]:hidden">
                 <ChevronDown size={16} aria-hidden className="-rotate-90 transition-transform group-open:rotate-0" />
-                <span className="truncate">{g.title}</span>
+                <span className="min-w-0 break-words">{g.title}</span>
                 <span className="ml-auto tabular-nums text-side-muted">{g.keys.reduce((n, k) => n + (counts.get(k) ?? 0), 0)}</span>
               </summary>
               <div className="grid gap-1 pl-4">

@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { ChevronLeft, ChevronRight, Menu, Moon, PhoneCall, RefreshCw, Send, Share2, Sun, Upload } from "lucide-react";
+import { ChevronLeft, ChevronRight, Menu, Moon, PanelLeftOpen, PhoneCall, RefreshCw, Send, Share2, Sun, Upload } from "lucide-react";
 import {
   DEFAULT_MESSAGE, EMPTY, WEBSITE, UNREACHABLE, bulkChange, countByDistrict, districtFile, importInto, inCategories, isDue, mergeLeads, removeLead, selectRows, toCsv, toJson, toRows, today as today_,
 } from "./data.js";
@@ -98,6 +98,12 @@ export default function App() {
   const [report, setReport] = useState<Report[]>([]);
   const [page, setPage] = useState(0);
   const drawer = useRef<HTMLDialogElement>(null);
+  // Wide screens: the menu can be hidden to give the list the whole width. Remembered in this browser.
+  const [menuHidden, setMenuHidden] = useState(() => localStorage.getItem("business-leads-menu-hidden") === "1");
+  const hideMenu = (hide: boolean) => {
+    setMenuHidden(hide);
+    try { localStorage.setItem("business-leads-menu-hidden", hide ? "1" : "0"); } catch { /* it just resets next visit */ }
+  };
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? "light");
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -417,8 +423,8 @@ export default function App() {
     setNotice({ text: `${lead.name} added to your list.`, bad: false });
   };
 
-  const sidebar = (
-    <Sidebar all={all} scope={scope} placed={placed} filter={filter} apply={apply} filteredCount={rows.length}
+  const sidebar = (collapsible: boolean) => (
+    <Sidebar onCollapse={collapsible ? () => hideMenu(true) : undefined} all={all} scope={scope} placed={placed} filter={filter} apply={apply} filteredCount={rows.length}
       locked={locked} screen={screen} onScreen={(next) => { setScreen(next); drawer.current?.close(); }}
       onImport={importFromInput}
       onExport={(kind, scope) => void exportLeads(kind, scope)}
@@ -429,7 +435,7 @@ export default function App() {
   if (!ready) return <Skeleton error={notice.bad ? notice.text : undefined} onReload={() => location.reload()} />;
 
   return (
-    <div className="mx-auto max-w-[1600px] lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <div className={`mx-auto max-w-[1760px] lg:grid ${menuHidden ? "lg:grid-cols-[minmax(0,1fr)]" : "lg:grid-cols-[clamp(18rem,22vw,22rem)_minmax(0,1fr)]"}`}>
       {busy && (
         <div role="status" className="fixed inset-x-0 top-0 z-50">
           <div className="busy-bar" />
@@ -443,16 +449,20 @@ export default function App() {
           <button className="btn" onClick={() => setUpdateReady(false)}>Later</button>
         </div>
       )}
-      <aside className="sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-side text-side-ink lg:block">{sidebar}</aside>
+      {!menuHidden && <aside className="sticky top-3 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] overflow-x-hidden overflow-y-auto rounded-2xl bg-side text-side-ink lg:block">{sidebar(true)}</aside>}
       <dialog ref={drawer} className="drawer lg:hidden" aria-label="Menu"
         onClick={(e) => e.target === drawer.current && drawer.current.close()}>
-        {sidebar}
+        {sidebar(false)}
       </dialog>
 
       <main className="grid min-w-0 content-start gap-4 px-4 pb-8 lg:px-6">
         <header className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-b border-line bg-bg px-4 py-3 lg:-mx-6 lg:px-6">
           <button className="btn size-11 px-0 lg:hidden" aria-label="Open menu"
             onClick={() => drawer.current?.showModal()}><Menu size={18} aria-hidden /></button>
+          {menuHidden && (
+            <button className="btn hidden size-11 px-0 lg:inline-flex" aria-label="Show the menu" title="Show the menu"
+              onClick={() => hideMenu(false)}><PanelLeftOpen size={18} aria-hidden /></button>
+          )}
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold leading-tight">{title}</h1>
             <p className="hidden text-sm text-muted sm:block">

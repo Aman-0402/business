@@ -10,7 +10,7 @@ export default function Skeleton({ error, onReload }: { error?: string; onReload
     );
   }
   return (
-    <div role="status" aria-busy="true" className="mx-auto max-w-[1600px] lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <div role="status" aria-busy="true" className="mx-auto max-w-[1760px] lg:grid lg:grid-cols-[clamp(18rem,22vw,22rem)_minmax(0,1fr)]">
       <span className="sr-only">Loading leads</span>
       <div className="m-3 hidden h-[calc(100dvh-1.5rem)] rounded-2xl bg-side p-4 lg:block" aria-hidden>
         <div className="flex items-center gap-3 px-2">

@@ -68,7 +68,8 @@ What to do instead: flat colour planes, one hard-edged shadow or a border, real 
 4. Walk the pages at phone size by scrolling screen by screen (full-page captures leave scroll reveals blank).
 5. Lighthouse (mobile) on the deployed address, three runs, because one run can be 10 points off from Total Blocking Time: performance, accessibility and best practices near 100. SEO is lower on purpose because every demo is `noindex`.
 6. Look at every photo at 2x for readable brands.
-7. Commit and push each repo after each change, with no co-author line, then check the Pages run went green.
+7. The footer ends with the domain line ("On a real site you buy your own domain, in your own name and with your own ID, for the years you choose. The domain, its renewals and any legal matter about it are yours, not ours."), with its Hindi entry in `src/hi.js` on the bilingual sites.
+8. Commit and push each repo after each change, with no co-author line, then check the Pages run went green.
 
 ## What the freelancer repo must stay in step with
 

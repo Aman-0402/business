@@ -198,3 +198,24 @@ test("UP pharmacy pitch and rules list: only for UP chemists, one language each,
   assert.match(upRulesList(up, "hi"), /ड्रग इंस्पेक्टर/);
   assert.ok(upRulesList(up, "both").includes("────────"));
 });
+
+test("an intern can sign messages with their own name and only the name changes", async () => {
+  const { setSender, CATEGORY_MESSAGES, inLanguage } = await import("../src/messages.js");
+  const { filledMessage } = await import("../src/data.js");
+  const row = { name: "Smile Care", district: "Kanpur", state: "Uttar Pradesh", category: "clinics", mobile: "9876543210" };
+  const base = filledMessage(row, CATEGORY_MESSAGES.clinics, "en");
+  const baseHi = filledMessage(row, CATEGORY_MESSAGES.clinics, "hi");
+  setSender("Riya Sen");
+  try {
+    const en = filledMessage(row, CATEGORY_MESSAGES.clinics, "en");
+    assert.equal(en, base.replaceAll("*Aman Raj*", "*Riya Sen*"));
+    assert.equal(filledMessage(row, CATEGORY_MESSAGES.clinics, "hi"), baseHi.replaceAll("*अमन राज*", "*Riya Sen*"));
+    assert.match(en, /I am \*Riya Sen\*, a website developer from \*ARX Infotech\*/);
+    assert.match(en, /- \*Riya Sen\*, ARX Infotech/);
+    assert.ok(!en.includes("Aman Raj"));
+    assert.equal(inLanguage("my own text", "en"), "my own text");
+  } finally {
+    setSender("");
+  }
+  assert.equal(filledMessage(row, CATEGORY_MESSAGES.clinics, "en"), base, "empty means Aman Raj again");
+});

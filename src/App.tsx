@@ -9,7 +9,7 @@ import { BRAND, logoPng } from "./brand.js";
 import CallMode from "./CallMode";
 import DataView, { type Report } from "./DataView";
 import FilterBar from "./FilterBar";
-import { isOldDefault } from "./messages.js";
+import { isOldDefault, setSender } from "./messages.js";
 import InternBar from "./InternBar";
 import { UpGuideView, UpNotice, noticeSeen, useGuidePage } from "./UpGuide";
 import LeadPanel from "./LeadPanel";
@@ -36,6 +36,7 @@ const CALL_QUEUE = 200;
 const CONFIRM_ABOVE = 10;
 
 const KEY = "bokaro-leads";
+const SENDER_KEY = "business-leads-sender";
 const MESSAGE_KEY = "bokaro-leads-message";
 const PAGE = 25;
 
@@ -75,6 +76,9 @@ export default function App() {
   const [intern, setIntern] = useState<Intern | null>(null);
   const [dialog, setDialog] = useState<"" | "assign" | "send" | "add">("");
   const locked = intern !== null;
+  // An intern can sign their messages with a name of their own. Empty means Aman Raj.
+  const [senderName, setSenderName] = useState(() => localStorage.getItem(SENDER_KEY) ?? "");
+  setSender(locked ? senderName : "");
   const [guide, setGuide] = useGuidePage();
   const [upNotice, setUpNotice] = useState(false);
   // What the app is working on right now, so a long import or export never looks frozen.
@@ -469,6 +473,7 @@ export default function App() {
 
         {locked && meta && all.length > 0 && !reports && !(guide && upIntern) && (
           <InternBar meta={meta} total={all.length} updated={updated} unsent={unsent} onGuide={upIntern ? () => setGuide(true) : undefined}
+            senderName={senderName} onSender={(v) => { setSenderName(v); try { localStorage.setItem(SENDER_KEY, v); } catch { /* the name just resets next visit */ } }}
             onSend={() => setDialog("send")} onAdd={() => setDialog("add")} onLoad={importFromInput} />
         )}
 

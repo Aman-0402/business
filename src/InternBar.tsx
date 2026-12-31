@@ -4,16 +4,21 @@ import type { Intern } from "./types";
 
 type Props = {
   meta: Intern; total: number; updated: number; unsent: number;
-  onSend: () => void; onAdd: () => void; onGuide?: () => void; onLoad: (e: ChangeEvent<HTMLInputElement>) => void;
+  onSend: () => void; onAdd: () => void; onGuide?: () => void; senderName: string; onSender: (name: string) => void; onLoad: (e: ChangeEvent<HTMLInputElement>) => void;
 };
 
 /** Intern: whose list this is, how far they are, and the two things they do: add a lead, send the report. */
-export default function InternBar({ meta, total, updated, unsent, onSend, onAdd, onGuide, onLoad }: Props) {
+export default function InternBar({ meta, total, updated, unsent, onSend, onAdd, onGuide, senderName, onSender, onLoad }: Props) {
   const share = total ? Math.round((updated / total) * 100) : 0;
   const finished = total > 0 && updated >= total;
   return (
     <div className="grid gap-3">
     <section className="panel grid gap-3 p-4" aria-label="Your list">
+      <label className="grid gap-1 text-sm font-medium sm:max-w-sm">Your name in WhatsApp messages
+        <input className="control" value={senderName} placeholder="Aman Raj" maxLength={40} autoComplete="name"
+          onChange={(e) => onSender(e.target.value.replace(/[*_~\n]/g, ""))} />
+        <span className="text-sm font-normal text-muted">Messages are signed with this name. Leave it empty to use Aman Raj.</span>
+      </label>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm text-muted">List for {meta.intern}</p>

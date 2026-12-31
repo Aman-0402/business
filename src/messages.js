@@ -86,7 +86,21 @@ export const FOLLOW_UP =
  * One language of a text that holds English, a divider and Hindi. "both" keeps it whole. A text without the divider
  * (one the owner typed) is returned as it is. The signature is in the Hindi half only, so English gets it added.
  */
-export function inLanguage(text, lang = "both") {
+let sender = "";
+/**
+ * The name an intern sends under. While it is set, only the name changes: "I am *Aman Raj*, ..." becomes "I am *Riya*, ..." in the
+ * opening and in the signature. Nothing else in a text changes. Empty means the owner's own name.
+ */
+export const setSender = (name) => { sender = String(name ?? "").trim(); };
+const asSender = (text) =>
+  !sender ? text
+    : text
+      .replaceAll("*Aman Raj*", () => `*${sender}*`)
+      .replaceAll("*अमन राज*", () => `*${sender}*`);
+
+export const inLanguage = (text, lang = "both") => asSender(pickLanguage(text, lang));
+
+function pickLanguage(text, lang = "both") {
   if (lang === "both") return text;
   const [en, hi] = text.split(DIVIDER);
   if (hi === undefined) return text;

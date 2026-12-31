@@ -30,12 +30,12 @@ export function givenToOthers(assigned, name) {
 }
 
 /** Notes that these leads went to this intern. Returns the new memory. */
-export function recordAssigned(assigned, name, ids, title, now = new Date()) {
+export function recordAssigned(assigned, name, ids, title, now = new Date(), taskName = "") {
   const key = find(assigned, name) ?? name.trim();
   const old = assigned[key] ?? { ids: [], files: [] };
   return {
     ...assigned,
-    [key]: { ids: [...new Set([...old.ids, ...ids])], files: [...old.files, { at: now.toISOString(), count: ids.length, title, ids }] },
+    [key]: { ids: [...new Set([...old.ids, ...ids])], files: [...old.files, { at: now.toISOString(), count: ids.length, title, ids, no: old.files.length + 1, taskName }] },
   };
 }
 
@@ -49,3 +49,6 @@ export function forgetIntern(assigned, name) {
   const { [key]: _gone, ...rest } = assigned;
   return rest;
 }
+
+/** The number the next file for this intern will carry: Task 1, Task 2... */
+export const nextTaskNo = (assigned, name) => (assigned[find(assigned, name) ?? ""]?.files.length ?? 0) + 1;

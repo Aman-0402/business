@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EMPTY, mergeLeads, toRows } from "../src/data.js";
-import { applyReport, cleanUpdate, isAssignment, isReport, makeAssignment, makeReport, mergeAssignment, reviewReport, sentSnapshot, startAssignment, unsentCount, updatedCount } from "../src/intern.js";
+import { applyReport, cleanUpdate, isAssignment, isReport, makeAssignment, makeReport, mergeAssignment, reviewReport, sentSnapshot, taskIdOf, taskStats, tasksOf, taskLabel, startAssignment, unsentCount, updatedCount } from "../src/intern.js";
 
 const admin = {
   ...mergeLeads(EMPTY, [
@@ -100,4 +100,30 @@ test("a second file for the same intern adds new leads and keeps their work", ()
   assert.equal(updatedCount(merged.store, merged.meta), 1, "the new lead counts as untouched");
   assert.deepEqual(Object.keys(makeReport(merged.store, merged.meta).updates), ["b"]);
   assert.equal(mergeAssignment(merged.store, merged.meta, more).added, 0);
+});
+
+test("a second file becomes Task 2, work stays with its task, and the report names the task", () => {
+  const first = startAssignment(makeAssignment(admin, ["a"], "Riya", "First", new Date(1), { no: 1, name: "Chemists" }));
+  assert.deepEqual(first.meta.tasks.map((t) => [t.no, t.name, t.ids]), [[1, "Chemists", ["a"]]]);
+  first.store.crm = { ...first.store.crm, a: { status: "interested", notes: "yes" } };
+  const second = makeAssignment(admin, ["a", "b"], "Riya", "Second", new Date(2), { no: 2, name: "Clinics" });
+  const merged = mergeAssignment(first.store, first.meta, second);
+  assert.equal(merged.added, 1);
+  assert.deepEqual(merged.meta.tasks.map((t) => [t.no, t.name, t.ids]), [[1, "Chemists", ["a"]], [2, "Clinics", ["b"]]]);
+  const stats = taskStats(merged.store, merged.meta);
+  assert.deepEqual(stats.map((t) => [t.total, t.updated]), [[1, 1], [1, 0]]);
+  assert.equal(taskLabel(stats[1]), "Task 2: Clinics");
+  merged.store.crm = { ...merged.store.crm, b: { status: "contacted" } };
+  const report = makeReport(merged.store, merged.meta);
+  assert.deepEqual(report.taskOf, { a: first.meta.tasks[0].id, b: second.id });
+  const review = reviewReport(admin, report);
+  assert.deepEqual(review.rows.map((r) => r.task).sort(), ["Task 1: Chemists", "Task 2: Clinics"]);
+});
+
+test("a list from before tasks is Task 1, and an added business joins the last task", () => {
+  const { store, meta } = startAssignment(makeAssignment(admin, ["a", "b"], "Riya", "Old"));
+  delete meta.tasks;
+  assert.deepEqual(tasksOf(meta, store).map((t) => [t.no, t.ids]), [[1, ["a", "b"]]]);
+  store.leads["new-1"] = { id: "new-1", name: "Mine" };
+  assert.equal(taskIdOf(meta, store)["new-1"], meta.id);
 });

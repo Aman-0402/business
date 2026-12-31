@@ -77,6 +77,8 @@ export default function ReportsView({ store, onApply }: Props) {
       {items.map((it) => {
         const { stats, rows } = it.review;
         const shown = rows.filter((r: Row2) => r.known);
+        const byTask = new Map<string, number>();
+        for (const r of rows as Row2[]) if (r.known && !r.same && r.task) byTask.set(r.task, (byTask.get(r.task) ?? 0) + 1);
         const status = (Object.entries(stats.byStatus) as [string, number][]).sort((a, b) => b[1] - a[1]);
         return (
           <section key={it.key} className="panel grid gap-4 p-5" aria-label={`Report from ${it.report.intern}`}>
@@ -94,6 +96,9 @@ export default function ReportsView({ store, onApply }: Props) {
                 <div key={k} className="rounded-lg border border-line p-3"><dt className="text-muted">{k}</dt><dd className="text-xl font-semibold tabular-nums">{v}</dd></div>
               ))}
             </dl>
+            {byTask.size > 0 && (
+              <p className="text-sm">By task: {[...byTask].map(([t, n]) => `${t} (${n})`).join(", ")}.</p>
+            )}
             {status.length > 0 && (
               <p className="text-sm">Outcomes: {status.map(([s, n]) => `${label(s)} ${n}`).join(", ")}.</p>
             )}
@@ -125,7 +130,7 @@ export default function ReportsView({ store, onApply }: Props) {
                           checked={it.ticked.has(r.id)} onChange={() => toggle(it.key, r.id)} />
                       </td>
                       <td className="py-2 pr-3">
-                        <p className="font-medium">{r.name}{r.isNew && <span className="ml-2 rounded bg-line px-1.5 text-xs">new</span>}</p>
+                        <p className="font-medium">{r.name}{r.isNew && <span className="ml-2 rounded bg-line px-1.5 text-xs">new</span>}{r.task && <span className="ml-2 rounded bg-line px-1.5 text-xs">{r.task}</span>}</p>
                         <p className="text-muted">{[r.area, r.phone].filter(Boolean).join(", ")}</p>
                         {r.edit && <p className="text-muted">Fixed: {Object.entries(r.edit).map(([k, v]) => `${k} ${v}`).join(", ")}</p>}
                         {r.conflict && <p className="flex items-center gap-1 text-warn"><AlertTriangle size={14} aria-hidden />You changed this too (now {label(r.before.status)})</p>}

@@ -14,6 +14,8 @@ export type Crm = {
 export type Intern = {
   id: string; intern: string; title: string; createdAt: string;
   base: Record<string, Crm>; sent: Record<string, Crm>; reportedAt?: string;
+  /** The files given to this intern, in order. Missing on lists from before tasks: that list is Task 1. */
+  tasks?: { id: string; no: number; name: string; createdAt: string; ids: string[] }[];
 };
 export type Store = { leads: Record<string, Lead>; crm: Record<string, Crm>; removed: Record<string, boolean> };
 /** A lead as shown: its scraped details, its call notes, and the demo site that fits it (derived, never saved). */

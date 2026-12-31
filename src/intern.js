@@ -39,7 +39,7 @@ export function cleanUpdate(u = {}) {
 }
 
 /** The admin's side: a file with exactly these leads, and the notes already on them. */
-export function makeAssignment(store, ids, internName, title, now = new Date()) {
+export function makeAssignment(store, ids, internName, title, now = new Date(), task = {}) {
   const leads = {};
   const crm = {};
   for (const id of ids) {
@@ -47,10 +47,46 @@ export function makeAssignment(store, ids, internName, title, now = new Date()) 
     leads[id] = store.leads[id];
     if (store.crm[id]) crm[id] = store.crm[id];
   }
+  const id = `${slug(internName)}-${now.getTime().toString(36)}`;
   return {
-    type: "assignment", version: 1, id: `${slug(internName)}-${now.getTime().toString(36)}`,
+    type: "assignment", version: 1, id,
     intern: String(internName).trim(), title, createdAt: now.toISOString(), leads, crm,
+    task: { id, no: Number.isInteger(task.no) && task.no > 0 ? task.no : 1, name: String(task.name ?? "").trim().slice(0, 60) },
   };
+}
+
+/** The task a file carries, with safe values. Older files have none: they are Task 1. */
+const taskOfFile = (file, fallbackNo) => ({
+  id: String(file.id),
+  no: Number.isInteger(file.task?.no) && file.task.no > 0 ? file.task.no : fallbackNo,
+  name: typeof file.task?.name === "string" ? file.task.name.slice(0, 60) : "",
+  createdAt: String(file.createdAt ?? ""),
+});
+
+/** Every task of an intern's list. A list from before tasks existed is one task holding all its leads. */
+export function tasksOf(meta, store) {
+  if (Array.isArray(meta.tasks) && meta.tasks.length) return meta.tasks;
+  return [{ id: meta.id, no: 1, name: "", createdAt: meta.createdAt, ids: Object.keys(store.leads) }];
+}
+
+/** The words for a task tab: "Task 2" or "Task 2: Kanpur chemists". */
+export const taskLabel = (t) => `Task ${t.no}${t.name ? `: ${t.name}` : ""}`;
+
+/** Per task: how many leads, and how many the intern has updated. */
+export function taskStats(store, meta) {
+  return tasksOf(meta, store).map((t) => {
+    const ids = t.ids.filter((id) => store.leads[id]);
+    return { ...t, total: ids.length, updated: ids.filter((id) => !same(store.crm[id], meta.base[id])).length };
+  });
+}
+
+/** Which task each lead belongs to. A lead the intern added themselves goes to the last task. */
+export function taskIdOf(meta, store) {
+  const tasks = tasksOf(meta, store);
+  const map = {};
+  for (const t of tasks) for (const id of t.ids) map[id] = t.id;
+  for (const id of Object.keys(store.leads)) if (!map[id]) map[id] = tasks.at(-1).id;
+  return map;
 }
 
 /** The intern's side: the store and the remembered facts for a freshly opened assignment. */
@@ -60,7 +96,10 @@ export function startAssignment(file) {
   for (const id of Object.keys(store.leads)) if (file.crm?.[id]) crm[id] = cleanUpdate(file.crm[id]);
   return {
     store: { leads: store.leads, crm, removed: {} },
-    meta: { id: String(file.id), intern: String(file.intern ?? ""), title: String(file.title ?? ""), createdAt: String(file.createdAt ?? ""), base: crm, sent: {} },
+    meta: {
+      id: String(file.id), intern: String(file.intern ?? ""), title: String(file.title ?? ""), createdAt: String(file.createdAt ?? ""), base: crm, sent: {},
+      tasks: [{ ...taskOfFile(file, 1), ids: Object.keys(store.leads) }],
+    },
   };
 }
 
@@ -73,17 +112,21 @@ export function mergeAssignment(store, meta, file) {
   const leads = { ...store.leads };
   const crm = { ...store.crm };
   const base = { ...meta.base };
+  const tasks = tasksOf(meta, store).map((t) => ({ ...t }));
+  const fresh = [];
   let added = 0;
   for (const [id, lead] of Object.entries(incoming.leads)) {
     if (leads[id]) continue;
     leads[id] = lead;
+    fresh.push(id);
     added++;
     if (incoming.crm[id]) {
       crm[id] = incoming.crm[id];
       base[id] = incoming.crm[id];
     }
   }
-  return { store: { ...store, leads, crm }, meta: { ...meta, base, title: String(file.title ?? meta.title) }, added };
+  if (fresh.length) tasks.push({ ...taskOfFile(file, Math.max(0, ...tasks.map((t) => t.no)) + 1), ids: fresh });
+  return { store: { ...store, leads, crm }, meta: { ...meta, base, tasks, title: String(file.title ?? meta.title) }, added };
 }
 
 /** Leads whose notes differ from what was last sent (or what they were given). */
@@ -110,9 +153,12 @@ export function makeReport(store, meta, now = new Date()) {
     if (meta.sent[id]) previous[id] = tracked(meta.sent[id]);
   }
   const newLeads = Object.values(store.leads).filter((l) => l.id.startsWith("new-"));
+  const where = taskIdOf(meta, store);
+  const taskOf = Object.fromEntries([...Object.keys(updates), ...newLeads.map((l) => l.id)].map((id) => [id, where[id]]));
+  const tasks = tasksOf(meta, store).map(({ id, no, name }) => ({ id, no, name }));
   return {
     type: "report", version: 1, assignmentId: meta.id, intern: meta.intern, title: meta.title,
-    startedAt: meta.createdAt, createdAt: now.toISOString(), updates, base, previous, newLeads,
+    startedAt: meta.createdAt, createdAt: now.toISOString(), updates, base, previous, newLeads, tasks, taskOf,
   };
 }
 
@@ -126,6 +172,7 @@ const view = (c = {}) => tracked(c);
  * Each row is one lead. conflict: the admin changed it since the assignment. same: already there.
  */
 export function reviewReport(store, report) {
+  const taskName = new Map((report.tasks ?? []).map((t) => [t.id, taskLabel({ no: Number.isInteger(t.no) ? t.no : 1, name: typeof t.name === "string" ? t.name.slice(0, 60) : "" })]));
   const newById = new Map((report.newLeads ?? []).filter((l) => l && typeof l.id === "string").map((l) => [l.id, l]));
   const ids = new Set([...Object.keys(report.updates), ...newById.keys()]);
   const rows = [];
@@ -138,7 +185,7 @@ export function reviewReport(store, report) {
     const alreadyThere = known && same(now, { ...now, ...after });
     const untouched = known && !isNew && (same(now, report.base?.[id]) || same(now, report.previous?.[id]));
     rows.push({
-      id, isNew, known, same: alreadyThere && !isNew,
+      id, isNew, known, same: alreadyThere && !isNew, task: taskName.get(report.taskOf?.[id]) ?? "",
       conflict: known && !isNew && !alreadyThere && !untouched,
       name: String(lead?.name ?? id), phone: String(lead?.phone ?? ""), area: String(lead?.area ?? ""),
       before: view(now), after: { ...view(now), ...after }, edit: after.edit ?? null, at: after.at ?? "",

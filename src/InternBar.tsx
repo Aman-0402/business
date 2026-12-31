@@ -2,13 +2,15 @@ import type { ChangeEvent } from "react";
 import { BookOpen, FilePlus2, PartyPopper, Plus, Send } from "lucide-react";
 import type { Intern } from "./types";
 
+type TaskTab = { id: string; no: number; name: string; total: number; updated: number };
 type Props = {
   meta: Intern; total: number; updated: number; unsent: number;
+  tasks: TaskTab[]; taskSel: string; onTask: (id: string) => void;
   onSend: () => void; onAdd: () => void; onGuide?: () => void; senderName: string; onSender: (name: string) => void; onLoad: (e: ChangeEvent<HTMLInputElement>) => void;
 };
 
 /** Intern: whose list this is, how far they are, and the two things they do: add a lead, send the report. */
-export default function InternBar({ meta, total, updated, unsent, onSend, onAdd, onGuide, senderName, onSender, onLoad }: Props) {
+export default function InternBar({ meta, total, updated, unsent, tasks, taskSel, onTask, onSend, onAdd, onGuide, senderName, onSender, onLoad }: Props) {
   const share = total ? Math.round((updated / total) * 100) : 0;
   const finished = total > 0 && updated >= total;
   return (
@@ -32,6 +34,18 @@ export default function InternBar({ meta, total, updated, unsent, onSend, onAdd,
           </button>
         </div>
       </div>
+      {tasks.length > 1 && (
+        <div role="tablist" aria-label="Your tasks" className="flex gap-1 overflow-x-auto rounded-lg bg-bg p-1 text-sm font-medium">
+          {[{ id: "all", label: "All tasks", total: tasks.reduce((n, t) => n + t.total, 0), updated: tasks.reduce((n, t) => n + t.updated, 0) },
+            ...tasks.map((t) => ({ id: t.id, label: `Task ${t.no}${t.name ? `: ${t.name}` : ""}`, total: t.total, updated: t.updated }))].map((t) => (
+            <button key={t.id} role="tab" type="button" aria-selected={taskSel === t.id} onClick={() => onTask(t.id)}
+              className={`min-h-11 flex-none rounded-md px-3 text-left ${taskSel === t.id ? "bg-surface text-ink shadow-sm" : "text-muted"}`}>
+              <span className="block max-w-48 truncate">{t.label}</span>
+              <span className="block text-xs font-normal tabular-nums">{t.updated} of {t.total} done</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div>
         <div className="h-2 overflow-hidden rounded-full bg-line" role="progressbar" aria-label="Leads updated" aria-valuemin={0} aria-valuemax={total} aria-valuenow={updated}>
           <div className="h-full bg-accent" style={{ width: `${share}%` }} />

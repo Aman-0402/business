@@ -9,7 +9,7 @@ type Props = {
   onAssign: () => void;
 };
 
-type File = { at: string; count: number; title: string; ids?: string[] };
+type File = { at: string; count: number; title: string; ids?: string[]; no?: number; taskName?: string };
 
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -76,7 +76,7 @@ export default function InternsView({ rows, onAssign }: Props) {
                 const p = f.ids ? progress(f.ids) : null;
                 return (
                   <li key={f.at + i} className="flex flex-wrap items-baseline justify-between gap-x-3 rounded-md px-2 py-1.5 odd:bg-bg">
-                    <span><b>{date(f.at)}</b>: {f.title || "No filter, all leads"}</span>
+                    <span><b>{f.no ? `Task ${f.no}${f.taskName ? `: ${f.taskName}` : ""}` : date(f.at)}</b>, {date(f.at)}: {f.title || "No filter, all leads"}</span>
                     <span className="text-muted">{f.count.toLocaleString("en-IN")} leads{p ? `, ${p.worked} worked on` : ""}</span>
                   </li>
                 );

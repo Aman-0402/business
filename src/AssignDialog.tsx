@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download, Share2 } from "lucide-react";
 import { UNREACHABLE, today } from "./data.js";
 import { makeAssignment, slug } from "./intern.js";
-import { givenTo, givenToOthers, internNames, readAssigned, recordAssigned, writeAssigned } from "./assigned.js";
+import { givenTo, givenToOthers, internNames, nextTaskNo, readAssigned, recordAssigned, writeAssigned } from "./assigned.js";
 import { canShareFiles, shareFile } from "./share.js";
 import type { Row, Store } from "./types";
 
@@ -15,12 +15,18 @@ type Props = {
 /** Admin: turn the filtered leads into one file for one intern. */
 export default function AssignDialog({ rows, store, title, onDownload, onDone, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [name, setName] = useState("");
+  const [typed, setTyped] = useState("");
+  const [picked, setPicked] = useState("");
+  const [taskName, setTaskName] = useState("");
   useEffect(() => { ref.current?.showModal(); }, []);
   const [assigned, setAssigned] = useState(() => readAssigned());
   const [skipMine, setSkipMine] = useState(true);
   const [skipOthers, setSkipOthers] = useState(true);
   const names = internNames(assigned) as string[];
+  // Old intern (pick from the list) or new intern (type a name). With nobody yet, only "new" makes sense.
+  const [mode, setMode] = useState<"old" | "new">(names.length > 0 ? "old" : "new");
+  const name = mode === "old" ? picked : typed;
+  const taskNo = nextTaskNo(assigned, name) as number;
   const reachable = rows.filter((r) => !UNREACHABLE.includes(r.status));
   const left = rows.length - reachable.length;
   const mine = givenTo(assigned, name) as Set<string>;
@@ -29,15 +35,16 @@ export default function AssignDialog({ rows, store, title, onDownload, onDone, o
   const alreadyMine = reachable.filter((r) => mine.has(r.id)).length;
   const alreadyOthers = reachable.filter((r) => !mine.has(r.id) && others.has(r.id)).length;
   const known = names.some((n) => n.toLowerCase() === name.trim().toLowerCase());
+  const typedKnown = mode === "new" && known;
   const ready = name.trim().length > 0 && callable.length > 0;
   const remember = () => {
-    const next = recordAssigned(assigned, name, callable.map((r) => r.id), title);
+    const next = recordAssigned(assigned, name, callable.map((r) => r.id), title, new Date(), taskName.trim());
     writeAssigned(next);
     setAssigned(next);
   };
 
   const build = () => {
-    const file = makeAssignment(store, callable.map((r) => r.id), name, title);
+    const file = makeAssignment(store, callable.map((r) => r.id), name, title, new Date(), { no: taskNo, name: taskName });
     return { file, text: JSON.stringify(file), fileName: `assignment-${slug(name)}-${today()}.json` };
   };
   const download = () => {
@@ -68,13 +75,35 @@ export default function AssignDialog({ rows, store, title, onDownload, onDone, o
             {left > 0 && ` ${left} marked do not contact, wrong number or closed are left out.`}
           </p>
         </div>
-        <label className="grid gap-1 text-sm font-medium">Intern name
-          <input className="control" list="intern-names" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" placeholder="Pick an intern or type a new name" />
-          <datalist id="intern-names">{names.map((n) => <option key={n} value={n} />)}</datalist>
+        <div className="grid gap-2">
+          <div role="tablist" aria-label="Which intern" className="grid grid-cols-2 gap-1 rounded-lg bg-bg p-1 text-sm font-medium">
+            {([["old", `Old intern${names.length ? ` (${names.length})` : ""}`], ["new", "New intern"]] as const).map(([key, text]) => (
+              <button key={key} role="tab" type="button" aria-selected={mode === key} disabled={key === "old" && names.length === 0}
+                className={`min-h-11 rounded-md px-3 disabled:opacity-40 ${mode === key ? "bg-surface text-ink shadow-sm" : "text-muted"}`}
+                onClick={() => setMode(key)}>{text}</button>
+            ))}
+          </div>
+          {mode === "old" ? (
+            <label className="grid gap-1 text-sm font-medium">Choose the intern
+              <select className="control" value={picked} onChange={(e) => setPicked(e.target.value)}>
+                <option value="">Pick a name</option>
+                {names.map((n) => <option key={n} value={n}>{n} ({assigned[n].files.length} {assigned[n].files.length === 1 ? "task" : "tasks"}, {assigned[n].ids.length.toLocaleString("en-IN")} leads)</option>)}
+              </select>
+            </label>
+          ) : (
+            <label className="grid gap-1 text-sm font-medium">New intern name
+              <input className="control" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" placeholder="For example Riya Sen" />
+            </label>
+          )}
+        </div>
+        {typedKnown && <p className="text-sm text-warn">{name.trim()} is already an intern. This file will be their Task {taskNo}. Use the Old intern tab to be sure.</p>}
+        <label className="grid gap-1 text-sm font-medium">Name for this task (optional)
+          <input className="control" value={taskName} onChange={(e) => setTaskName(e.target.value.slice(0, 60))} autoComplete="off" placeholder="For example Kanpur chemists" />
+          <span className="text-sm font-normal text-muted">{name.trim() ? `This will be Task ${taskNo} for ${name.trim()}.` : "The intern sees it on a tab: Task 1, Task 2 and so on."}</span>
         </label>
         {known && (
           <p className="text-sm text-muted">
-            {name.trim()} already has {mine.size.toLocaleString("en-IN")} leads from you. This file adds new ones to the same list on their phone, and their earlier work stays.
+            {name.trim()} already has {mine.size.toLocaleString("en-IN")} leads from you. This file is added as a new task on their phone, and their earlier work stays.
           </p>
         )}
         {(alreadyMine > 0 || alreadyOthers > 0) && (

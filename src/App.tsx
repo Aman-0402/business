@@ -22,7 +22,7 @@ import SendDialog from "./SendDialog";
 import Skeleton from "./Skeleton";
 import Sidebar from "./Sidebar";
 import TodayView from "./TodayView";
-import { isAssignment, isReport, mergeAssignment, sentSnapshot, startAssignment, unsentCount, updatedCount } from "./intern.js";
+import { isAssignment, isReport, mergeAssignment, sentSnapshot, startAssignment, taskStats, tasksOf, unsentCount, updatedCount } from "./intern.js";
 import { canShareFiles, shareFile } from "./share.js";
 import { readIntern, readStore, writeIntern, writeStore } from "./storage.js";
 import type { Crm, Intern, Lead, Row, Store } from "./types";
@@ -281,7 +281,14 @@ export default function App() {
     drawer.current?.close();
   };
 
-  const all = useMemo(() => toRows(store) as Row[], [store]);
+  // An intern with several tasks can look at one task, or all of them.
+  const [taskSel, setTaskSel] = useState("all");
+  const allRows = useMemo(() => toRows(store) as Row[], [store]);
+  const all = useMemo(() => {
+    if (!intern || taskSel === "all") return allRows;
+    const ids = new Set(tasksOf(intern, store).find((t: { id: string }) => t.id === taskSel)?.ids ?? []);
+    return ids.size ? allRows.filter((r) => ids.has(r.id)) : allRows;
+  }, [allRows, intern, store, taskSel]);
   // Typing in the search box stays smooth with 30,000 leads: the list catches up a moment later.
   const lazyFilter = useDeferredValue(filter);
   const lazySort = useDeferredValue(sort);
@@ -384,7 +391,9 @@ export default function App() {
   // Intern with Uttar Pradesh clinic or chemist leads: a notice once per visit, and a guide page.
   const upIntern = locked && all.some((r) => r.state === "Uttar Pradesh" && (r.category === "medical" || r.category === "optical"));
   useEffect(() => { if (upIntern && !guide && !noticeSeen()) setUpNotice(true); }, [upIntern]);
-  const updated = meta ? updatedCount(store, meta) : 0;
+  const taskList = meta ? (taskStats(store, meta) as { id: string; no: number; name: string; total: number; updated: number }[]) : [];
+  const shownTask = taskList.find((t) => t.id === taskSel);
+  const updated = shownTask ? shownTask.updated : meta ? updatedCount(store, meta) : 0;
   const unsent = meta ? unsentCount(store, meta) : 0;
   const sentNow = () => {
     if (!meta) return;
@@ -393,6 +402,17 @@ export default function App() {
     void writeIntern(next);
   };
   const addBusiness = (lead: Lead) => {
+    // A business the intern adds joins the task they are looking at (the newest one when they look at all).
+    if (meta) {
+      const tasks = tasksOf(meta, store).map((t: { id: string; ids: string[] }) => ({ ...t }));
+      const into = tasks.find((t: { id: string }) => t.id === taskSel) ?? tasks.at(-1);
+      if (into) {
+        into.ids = [...into.ids, lead.id];
+        const next = { ...meta, tasks } as Intern;
+        setIntern(next);
+        void writeIntern(next);
+      }
+    }
     setStore((s) => ({ ...s, leads: { ...s.leads, [lead.id]: lead }, crm: { ...s.crm, [lead.id]: stamp({ notes: `Added by ${meta?.intern ?? "intern"}` }) } }));
     setNotice({ text: `${lead.name} added to your list.`, bad: false });
   };
@@ -472,7 +492,7 @@ export default function App() {
         {!locked && ready && <BackupReminder crm={store.crm} onBackup={backupNow} />}
 
         {locked && meta && all.length > 0 && !reports && !(guide && upIntern) && (
-          <InternBar meta={meta} total={all.length} updated={updated} unsent={unsent} onGuide={upIntern ? () => setGuide(true) : undefined}
+          <InternBar meta={meta} total={all.length} updated={updated} tasks={taskList} taskSel={taskSel} onTask={(id) => { setTaskSel(id); setPage(0); }} unsent={unsent} onGuide={upIntern ? () => setGuide(true) : undefined}
             senderName={senderName} onSender={(v) => { setSenderName(v); try { localStorage.setItem(SENDER_KEY, v); } catch { /* the name just resets next visit */ } }}
             onSend={() => setDialog("send")} onAdd={() => setDialog("add")} onLoad={importFromInput} />
         )}

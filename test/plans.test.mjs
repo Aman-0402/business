@@ -128,15 +128,19 @@ test("a message can go out in English only, Hindi only, or both, never mixed", a
   assert.equal(inLanguage("my own text", "hi"), "my own text", "a text the owner typed is left alone");
 });
 
-test("the opening names the district and state and says we work all over India", async () => {
+test("the opening names no area: all over India and other countries", async () => {
   const { filledMessage } = await import("../src/data.js");
   const { CATEGORY_MESSAGES } = await import("../src/messages.js");
   const row = { name: "Smile Care", district: "Kanpur", state: "Uttar Pradesh", category: "clinics", mobile: "9876543210" };
   const en = filledMessage(row, CATEGORY_MESSAGES.clinics, "en");
-  assert.match(en, /in Kanpur, Uttar Pradesh, and for businesses all over India\. We have many ready samples and many happy customers/);
-  assert.match(filledMessage(row, CATEGORY_MESSAGES.clinics, "hi"), /Kanpur, Uttar Pradesh में और पूरे भारत में/);
-  assert.ok(!filledMessage({ ...row, state: "" }, CATEGORY_MESSAGES.clinics, "en").includes("{state}"));
-  assert.match(planMessage(row, planFor({ ...row, type: "Dental clinic" }), tierByKey("basic"), "en"), /websites in Kanpur, Uttar Pradesh and all over India/);
+  assert.match(en, /a website developer from \*ARX Infotech\*\. We build websites for clinics and hospitals all over India and in other countries too/);
+  assert.ok(!/Kanpur|Uttar Pradesh/.test(en));
+  const hi = filledMessage(row, CATEGORY_MESSAGES.clinics, "hi");
+  assert.match(hi, /पूरे भारत में और दूसरे देशों में भी/);
+  assert.ok(!/Kanpur|Uttar Pradesh/.test(hi));
+  const plan = planMessage(row, planFor({ ...row, type: "Dental clinic" }), tierByKey("basic"), "en");
+  assert.match(plan, /all over India and in other countries too/);
+  assert.ok(!/Kanpur|Uttar Pradesh/.test(plan));
 });
 
 test("the owner can choose which samples go in the message, and send the links alone", async () => {
@@ -176,7 +180,8 @@ test("UP pharmacy pitch and rules list: only for UP chemists, one language each,
   assert.ok(!isUpPharmacy({ ...up, state: "Jharkhand" }, planFor(up)));
   assert.ok(!isUpPharmacy(up, planByKey("clinic")));
   const en = upPharmacyPitch(up, "en");
-  assert.match(en, /Unnao, Uttar Pradesh/);
+  assert.match(en, /all over India and in other countries too/);
+  assert.ok(!/Unnao|Uttar Pradesh/.test(en.replace(/UP rule[^\n]*/, "")));
   assert.match(en, /Business, ₹22,000/);
   assert.match(en, /ArogyaMedico/);
   assert.ok(!/[\u0900-\u097F]/.test(en) && !/approved|certified by/i.test(en));

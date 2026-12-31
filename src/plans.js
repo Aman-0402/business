@@ -2,7 +2,7 @@
 // (https://aman-0402.github.io/freelancer/pdf/packages/). They carry the logo, a watermark and the prices.
 // This file picks the right one for a lead and builds the WhatsApp text that goes with it.
 
-import { DIVIDER, SIGN, inLanguage, upRuleFor } from "./messages.js";
+import { DIVIDER, PORTFOLIO, SIGN, inLanguage, upRuleFor } from "./messages.js";
 
 export const PLAN_BASE = "https://aman-0402.github.io/freelancer/pdf/packages/";
 const SITE = "https://aman-0402.github.io/";
@@ -116,7 +116,7 @@ const planMessageBoth = (row, plan, tier, samples) => {
   const listHi = samples.map((s, i) => `*सैंपल ${i + 1}: ${s.label}*\n${demoUrl(s)}`).join("\n\n");
   return (
     `Namaste *${row.name}* 🙏\n\n` +
-    `I am *Aman Raj*, a website developer from *ARX Infotech*. We build websites all over India and in other countries too, with many samples and many happy customers. Here are our website plans for you.\n\n` +
+    `I am *Aman Raj*, a website developer from *ARX Infotech*. We build websites all over India and in other countries too, with many samples and many happy customers.\n🔗 See my work: ${PORTFOLIO}\n\nHere are our website plans for you.\n\n` +
     (many
       ? `🌐 *See ${samples.length} live samples, look at each one and pick the style you like*\n\n${list}\n\n`
       : `🌐 *${general ? "Sample websites for 25 kinds of business" : "See a live sample"}*\n${sample}\n\n`) +
@@ -133,7 +133,7 @@ const planMessageBoth = (row, plan, tier, samples) => {
       : `Which plan suits you? Reply 1, 2, 3 or 4, or we can talk on a call.`) +
     DIVIDER +
     `नमस्ते *${row.name}* 🙏\n\n` +
-    `मैं *अमन राज* हूँ, *ARX Infotech* से, वेबसाइट डेवलपर। हम पूरे भारत में और दूसरे देशों में भी वेबसाइट बनाते हैं, हमारे पास कई सैंपल हैं और बहुत से खुश ग्राहक हैं। आपके लिए हमारे वेबसाइट प्लान:\n\n` +
+    `मैं *अमन राज* हूँ, *ARX Infotech* से, वेबसाइट डेवलपर। हम पूरे भारत में और दूसरे देशों में भी वेबसाइट बनाते हैं, हमारे पास कई सैंपल हैं और बहुत से खुश ग्राहक हैं।\n🔗 मेरा काम देखें: ${PORTFOLIO}\n\nआपके लिए हमारे वेबसाइट प्लान:\n\n` +
     (many
       ? `🌐 *${samples.length} लाइव सैंपल देखिए, हर एक देखकर अपना पसंदीदा स्टाइल चुनिए*\n\n${listHi}\n\n`
       : `🌐 *${general ? "25 तरह के बिज़नेस की सैंपल वेबसाइट" : "लाइव सैंपल देखें"}*\n${sample}\n\n`) +
@@ -165,7 +165,7 @@ export const isUpPharmacy = (row, plan) => row.state === "Uttar Pradesh" && plan
 export const upPharmacyPitch = (row, lang = "both") => {
   const sample = demoUrl(planByKey("medical-store"));
   return inLanguage(
-    `Namaste *${row.name}* 🙏\n\nI am *Aman Raj*, a website developer from *ARX Infotech*. We build websites for medical stores all over India and in other countries too.\n\n` +
+    `Namaste *${row.name}* 🙏\n\nI am *Aman Raj*, a website developer from *ARX Infotech*. We build websites for medical stores all over India and in other countries too.\n🔗 See my work: ${PORTFOLIO}\n\n` +
       `📋 *UP rule for pharmacies:* the Uttar Pradesh FSDA has asked every retail pharmacy to run its own website with its licence, pharmacist details and a weekly stock list, and a QR code at the counter.\n\n` +
       `If you do not have a website yet, we can make it. We have a ready sample built around exactly these points:\n${sample}\n\n` +
       `✅ *Best plan for you: Business, ₹22,000*\n• Every point of the rule on your site, ready in about 16 days\n• A dashboard where *you* update the stock list each week, with the date shown on the site\n• QR code for your counter\n• Works on phone\n\n` +
@@ -173,7 +173,7 @@ export const upPharmacyPitch = (row, lang = "both") => {
       `• Hosting: first year free • Free support 2 months • Payment: 50% to start, 50% on delivery\n• Domain: you buy your own, in your own name and with your own ID. It and its renewals are yours.\n_Price is negotiable._\n\n` +
       `_I can send you the full list of what the site covers. May I send it?_` +
       DIVIDER +
-      `नमस्ते *${row.name}* 🙏\n\nमैं *अमन राज* हूँ, *ARX Infotech* से, वेबसाइट डेवलपर। हम पूरे भारत में और दूसरे देशों में भी मेडिकल स्टोर के लिए वेबसाइट बनाते हैं।\n\n` +
+      `नमस्ते *${row.name}* 🙏\n\nमैं *अमन राज* हूँ, *ARX Infotech* से, वेबसाइट डेवलपर। हम पूरे भारत में और दूसरे देशों में भी मेडिकल स्टोर के लिए वेबसाइट बनाते हैं।\n🔗 मेरा काम देखें: ${PORTFOLIO}\n\n` +
       `📋 *यूपी फार्मेसी नियम:* उत्तर प्रदेश FSDA ने हर रिटेल फार्मेसी को अपनी वेबसाइट रखने को कहा है, जिसमें लाइसेंस, फार्मासिस्ट की जानकारी और हर हफ़्ते का स्टॉक हो, और काउंटर पर QR कोड लगे।\n\n` +
       `अगर अभी आपकी वेबसाइट नहीं है, तो हम बना देंगे। इन्हीं बातों पर बना सैंपल तैयार है:\n${sample}\n\n` +
       `✅ *आपके लिए सबसे अच्छा प्लान: Business, ₹22,000*\n• नियम की हर बात आपकी साइट पर, लगभग 16 दिन में तैयार\n• डैशबोर्ड, जहाँ *आप खुद* हर हफ़्ते स्टॉक लिस्ट अपडेट करें, तारीख साइट पर दिखे\n• काउंटर के लिए QR कोड\n• फ़ोन पर चलती है\n\n` +

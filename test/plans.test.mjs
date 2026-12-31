@@ -140,6 +140,7 @@ test("the opening names no area: all over India and other countries", async () =
   assert.ok(!/Kanpur|Uttar Pradesh/.test(hi));
   const plan = planMessage(row, planFor({ ...row, type: "Dental clinic" }), tierByKey("basic"), "en");
   assert.match(plan, /all over India and in other countries too/);
+  for (const t of [en, hi, plan]) assert.ok(t.includes("https://aman-0402.github.io/freelancer/"));
   assert.ok(!/Kanpur|Uttar Pradesh/.test(plan));
 });
 

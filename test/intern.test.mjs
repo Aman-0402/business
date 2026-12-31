@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EMPTY, mergeLeads, toRows } from "../src/data.js";
-import { applyReport, cleanUpdate, isAssignment, isReport, makeAssignment, makeReport, mergeAssignment, reviewReport, sentSnapshot, taskIdOf, taskStats, tasksOf, taskLabel, startAssignment, unsentCount, updatedCount } from "../src/intern.js";
+import { applyReport, cleanUpdate, isAssignment, isReport, makeAssignment, makeReport, mergeAssignment, reviewReport, sentSnapshot, isBackup, reportFromBackup, applyRemovals, taskIdOf, taskStats, tasksOf, taskLabel, startAssignment, unsentCount, updatedCount } from "../src/intern.js";
 
 const admin = {
   ...mergeLeads(EMPTY, [
@@ -130,4 +130,32 @@ test("a list from before tasks is Task 1, and an added business joins the last t
 
 test("Number not available is a status an intern can report", () => {
   assert.equal(cleanUpdate({ status: "no number" }).status, "no number");
+});
+
+test("a student's full backup is reviewed like a report: untouched leads add, ones you also changed are conflicts, her deletions are optional", () => {
+  const hers = {
+    leads: { a: admin.leads.a, b: admin.leads.b, c: admin.leads.c, "new-9": { id: "new-9", name: "Hers", phone: "5" }, zzz: { id: "zzz", name: "Unknown" } },
+    crm: { a: { status: "contacted", notes: "old" }, b: { status: "interested", notes: "hot", edit: { phone: "999" } }, c: { status: "no answer", attempts: 2 }, zzz: { status: "paid" } },
+    removed: { c: true, gone: true },
+  };
+  assert.ok(isBackup(hers));
+  assert.ok(!isBackup(makeAssignment(admin, ["a"], "R", "T")));
+  const mine = { ...admin, crm: { a: { status: "contacted", notes: "old" }, c: { status: "interested" } } };
+  const report = reportFromBackup(mine, hers, " Priya ");
+  assert.ok(isReport(report));
+  assert.equal(report.intern, "Priya");
+  assert.deepEqual(report.removedIds, ["c"]);
+  assert.deepEqual(report.newLeads.map((l) => l.id), ["new-9"]);
+  assert.ok(!("zzz" in report.updates));
+  const { rows } = reviewReport(mine, report);
+  const by = Object.fromEntries(rows.map((r) => [r.id, r]));
+  assert.ok(by.a.same);
+  assert.ok(!by.b.conflict && by.b.edit.phone === "999");
+  assert.ok(by.c.conflict);
+  const next = applyReport(mine, report, new Set(["b", "new-9"]));
+  assert.equal(next.crm.b.status, "interested");
+  assert.ok(next.leads["new-9"]);
+  assert.equal(next.crm.c.status, "interested");
+  const cut = applyRemovals(next, report.removedIds);
+  assert.ok(!cut.leads.c && cut.removed.c);
 });

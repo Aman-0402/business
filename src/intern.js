@@ -210,6 +210,43 @@ export function reviewReport(store, report) {
   };
 }
 
+/** A dashboard backup (not an intern file): the whole store of someone who used the full dashboard. */
+export const isBackup = (f) => Boolean(f) && !Array.isArray(f) && !f.type && typeof f.leads === "object" && f.leads !== null && typeof f.crm === "object" && f.crm !== null;
+
+/**
+ * The admin's side: a backup from a student who worked in the full dashboard, shaped like an intern report so the same
+ * review applies. There is no starting point to compare with, so a lead the admin also changed shows as a conflict.
+ * removedIds are the leads she deleted that the admin still has.
+ */
+export function reportFromBackup(store, backup, name = "", now = new Date()) {
+  const updates = {};
+  for (const [id, c] of Object.entries(backup.crm)) {
+    if (!store.leads[id] && !(id.startsWith("new-") && backup.leads[id])) continue;
+    updates[id] = cleanUpdate(c);
+  }
+  const newLeads = Object.values(backup.leads).filter((l) => l && typeof l.id === "string" && l.id.startsWith("new-") && !store.leads[l.id]);
+  const removedIds = Object.keys(backup.removed ?? {}).filter((id) => store.leads[id] && !id.startsWith("new-"));
+  const who = String(name).trim().slice(0, 40) || "Backup";
+  return {
+    type: "report", version: 1, assignmentId: `backup-${now.getTime().toString(36)}`, intern: who, title: `Full backup from ${who}`,
+    startedAt: "", createdAt: now.toISOString(), updates, base: {}, previous: {}, newLeads, tasks: [], taskOf: {}, removedIds,
+  };
+}
+
+/** The admin's side: deletes the leads a backup's owner deleted. */
+export function applyRemovals(store, ids) {
+  let next = store;
+  for (const id of ids) {
+    if (!next.leads[id]) continue;
+    const leads = { ...next.leads };
+    const crm = { ...next.crm };
+    delete leads[id];
+    delete crm[id];
+    next = { ...next, leads, crm, removed: { ...next.removed, [id]: true } };
+  }
+  return next;
+}
+
 /** The admin's side: adds the ticked leads of a report to the data. */
 export function applyReport(store, report, accepted) {
   let next = store;

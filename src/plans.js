@@ -155,6 +155,51 @@ const planMessageBoth = (row, plan, tier, samples) => {
 export const planWhatsappUrl = (row, plan, tier, lang = "both", samples = samplesFor(plan)) =>
   `https://wa.me/91${String(row.mobile).replace(/\D/g, "")}?text=${encodeURIComponent(planMessage(row, plan, tier, lang, samples))}`;
 
+/**
+ * UP pharmacy messages. Only for a chemist in Uttar Pradesh. The rules are what has been reported of the FSDA order (not the order itself),
+ * so the text says "asked" and "reported", never approved or certified, and tells the shop to confirm with the drug inspector.
+ * Business is the plan that fits: the shop updates its stock list itself in the dashboard. Basic shows the same pages, we upload the list.
+ */
+export const isUpPharmacy = (row, plan) => row.state === "Uttar Pradesh" && plan?.key === "medical-store";
+
+export const upPharmacyPitch = (row, lang = "both") => {
+  const sample = demoUrl(planByKey("medical-store"));
+  return inLanguage(
+    `Namaste *${row.name}* 🙏\n\nI am *Aman Raj* from *ARX Infotech*. We build websites for medical stores in ${place(row)} and all over India.\n\n` +
+      `📋 *UP rule for pharmacies:* the Uttar Pradesh FSDA has asked every retail pharmacy to run its own website with its licence, pharmacist details and a weekly stock list, and a QR code at the counter.\n\n` +
+      `If you do not have a website yet, we can make it. We have a ready sample built around exactly these points:\n${sample}\n\n` +
+      `✅ *Best plan for you: Business, ₹22,000*\n• Every point of the rule on your site, ready in about 16 days\n• A dashboard where *you* update the stock list each week, with the date shown on the site\n• QR code for your counter\n• Works on phone\n\n` +
+      `Budget plan: *Basic, ₹12,000*. Same pages, you send me the stock list each week and I upload it.\n\n` +
+      `• Hosting: first year free • Free support 2 months • Payment: 50% to start, 50% on delivery\n• Domain: you buy your own, in your own name and with your own ID. It and its renewals are yours.\n_Price is negotiable._\n\n` +
+      `_I can send you the full list of what the site covers. May I send it?_` +
+      DIVIDER +
+      `नमस्ते *${row.name}* 🙏\n\nमैं *अमन राज* हूँ, *ARX Infotech* से। हम ${place(row)} और पूरे भारत में मेडिकल स्टोर के लिए वेबसाइट बनाते हैं।\n\n` +
+      `📋 *यूपी फार्मेसी नियम:* उत्तर प्रदेश FSDA ने हर रिटेल फार्मेसी को अपनी वेबसाइट रखने को कहा है, जिसमें लाइसेंस, फार्मासिस्ट की जानकारी और हर हफ़्ते का स्टॉक हो, और काउंटर पर QR कोड लगे।\n\n` +
+      `अगर अभी आपकी वेबसाइट नहीं है, तो हम बना देंगे। इन्हीं बातों पर बना सैंपल तैयार है:\n${sample}\n\n` +
+      `✅ *आपके लिए सबसे अच्छा प्लान: Business, ₹22,000*\n• नियम की हर बात आपकी साइट पर, लगभग 16 दिन में तैयार\n• डैशबोर्ड, जहाँ *आप खुद* हर हफ़्ते स्टॉक लिस्ट अपडेट करें, तारीख साइट पर दिखे\n• काउंटर के लिए QR कोड\n• फ़ोन पर चलती है\n\n` +
+      `कम बजट के लिए: *Basic, ₹12,000*। पेज वही, आप हर हफ़्ते मुझे स्टॉक लिस्ट भेजें, मैं अपलोड कर दूँगा।\n\n` +
+      `• होस्टिंग: पहला साल फ्री • 2 महीने मुफ़्त सपोर्ट • भुगतान: 50% शुरू में, 50% डिलीवरी पर\n• डोमेन: आप खुद अपने नाम और अपनी आईडी से खरीदेंगे। वह और उसका रिन्यूअल आपका है।\n_दाम पर बात हो सकती है।_\n\n` +
+      `_वेबसाइट में क्या-क्या शामिल है, उसकी पूरी लिस्ट मैं भेज सकता हूँ। भेज दूँ?_\n\n${SIGN}`,
+    lang,
+  );
+};
+
+export const upRulesList = (row, lang = "both") =>
+  inLanguage(
+    `📋 *UP pharmacy website: what it covers*\n\n_As reported of the Uttar Pradesh FSDA order for retail pharmacies. Our site shows each point:_\n\n` +
+      `1. *Shop and premises:* shop name and the address of the premises\n2. *Licence:* drug licence number and the licence holder's name\n3. *Pharmacist:* name, registration number and photo\n` +
+      `4. *Stock list:* updated every week, with the date shown\n5. *QR code:* for your billing counter, opens your website\n6. *Own website:* on your own domain, on phone and computer\n\n` +
+      `*How we do it*\n• Business plan: you update the stock list yourself in your dashboard, any day\n• Basic plan: you send the list, we upload it\n• You give us: licence copy, pharmacist details and photo, stock list\n\n` +
+      `⚠️ _Please note: these points come from reports of the order. The exact rules and whether your shop is covered are decided by the FSDA, so please confirm with your district drug inspector. A website does not give any approval or certificate. The licence and the stock list must be correct and kept up to date by you._` +
+      DIVIDER +
+      `📋 *यूपी फार्मेसी वेबसाइट: क्या-क्या शामिल है*\n\n_रिटेल फार्मेसी के लिए उत्तर प्रदेश FSDA के आदेश की रिपोर्ट के अनुसार। हमारी साइट हर बात दिखाती है:_\n\n` +
+      `1. *दुकान और परिसर:* दुकान का नाम और परिसर का पता\n2. *लाइसेंस:* ड्रग लाइसेंस नंबर और लाइसेंस धारक का नाम\n3. *फार्मासिस्ट:* नाम, रजिस्ट्रेशन नंबर और फ़ोटो\n` +
+      `4. *स्टॉक लिस्ट:* हर हफ़्ते अपडेट, तारीख के साथ\n5. *QR कोड:* आपके बिलिंग काउंटर के लिए, वेबसाइट खोलता है\n6. *अपनी वेबसाइट:* अपने डोमेन पर, फ़ोन और कंप्यूटर पर चलने वाली\n\n` +
+      `*हम कैसे करते हैं*\n• Business प्लान: स्टॉक लिस्ट आप खुद डैशबोर्ड में, किसी भी दिन अपडेट करें\n• Basic प्लान: आप लिस्ट भेजें, हम अपलोड करें\n• आपसे चाहिए: लाइसेंस की कॉपी, फार्मासिस्ट की जानकारी और फ़ोटो, स्टॉक लिस्ट\n\n` +
+      `⚠️ _ध्यान दें: ये बातें आदेश की रिपोर्ट से ली गई हैं। सही नियम और आपकी दुकान पर यह लागू होता है या नहीं, यह FSDA तय करता है, इसलिए अपने ज़िला ड्रग इंस्पेक्टर से पूछकर पक्का कर लें। वेबसाइट कोई मंज़ूरी या सर्टिफ़िकेट नहीं देती। लाइसेंस और स्टॉक लिस्ट सही और अपडेट रखना आपकी ज़िम्मेदारी है।_\n\n${SIGN}`,
+    lang,
+  );
+
 /** Just the chosen sample sites, numbered, in one short message with no prices: to send first, so they can look and pick. */
 export const samplesMessage = (row, samples, lang = "both") => {
   const en = samples.map((s, i) => `*Sample ${i + 1}: ${s.label}*\n${demoUrl(s)}`).join("\n\n");

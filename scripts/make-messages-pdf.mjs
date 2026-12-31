@@ -4,7 +4,7 @@
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import { CATEGORY_MESSAGES, DEFAULT_MESSAGE, FOLLOW_UP, UP_RULE } from "../src/messages.js";
-import { PLANS, planMessage, tierByKey } from "../src/plans.js";
+import { PLANS, planMessage, tierByKey, upPharmacyPitch, upRulesList } from "../src/plans.js";
 
 const LABELS = {
   coaching: "Coaching and schools", clinics: "Clinics and hospitals", hotels: "Hotels and events", shops: "Shops and showrooms",
@@ -57,6 +57,9 @@ ${box("No matching sample (general plans)", generalText, "The sample link opens 
 
 <h2>3. Follow-up (they want to go ahead)</h2>
 ${box("Plans, needs and what they get", FOLLOW_UP, "In the dashboard: Copy follow-up, in the plan section of a lead.")}
+<h2 class="pb">4. Uttar Pradesh chemists (pharmacy rule)</h2>
+${box("UP pharmacy pitch (recommends Business, Basic as budget)", upPharmacyPitch({ name: "{name}", district: "Unnao", state: "Uttar Pradesh" }), "In the dashboard: Copy UP pharmacy pitch, in the plan section of a UP lead with the Medical store plan.")}
+${box("UP rules list (what the site covers)", upRulesList({ name: "{name}" }), "Send after they reply. The rules come from news reports of the FSDA order. Read the order or ask the district drug inspector before relying on it. Never say approved or certified.")}
 <div class="key"><b>Not in any message:</b> payment terms (say them on the call) and the cost of a domain name, which the client pays.</div>
 </body></html>`;
 

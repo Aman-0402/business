@@ -168,3 +168,23 @@ test("the UP pharmacy rule line shows only for Uttar Pradesh pharmacies, as what
   assert.ok(!/FSDA/.test(planMessage(jh, planFor(jh), tierByKey("basic"), "en")));
   assert.ok(!/approved|certified/i.test(filledMessage(up, CATEGORY_MESSAGES.pharmacy, "en")));
 });
+
+test("UP pharmacy pitch and rules list: only for UP chemists, one language each, never approved or certified", async () => {
+  const { isUpPharmacy, upPharmacyPitch, upRulesList, planByKey } = await import("../src/plans.js");
+  const up = { name: "Shree Medicos", district: "Unnao", state: "Uttar Pradesh", category: "pharmacy", type: "Medical store", mobile: "9876543210" };
+  assert.ok(isUpPharmacy(up, planFor(up)));
+  assert.ok(!isUpPharmacy({ ...up, state: "Jharkhand" }, planFor(up)));
+  assert.ok(!isUpPharmacy(up, planByKey("clinic")));
+  const en = upPharmacyPitch(up, "en");
+  assert.match(en, /Unnao, Uttar Pradesh/);
+  assert.match(en, /Business, ₹22,000/);
+  assert.match(en, /ArogyaMedico/);
+  assert.ok(!/[\u0900-\u097F]/.test(en) && !/approved|certified by/i.test(en));
+  assert.match(upPharmacyPitch(up, "hi"), /यूपी फार्मेसी नियम/);
+  const rules = upRulesList(up, "en");
+  assert.match(rules, /drug inspector/);
+  assert.match(rules, /Stock list/);
+  assert.ok(!/[\u0900-\u097F]/.test(rules));
+  assert.match(upRulesList(up, "hi"), /ड्रग इंस्पेक्टर/);
+  assert.ok(upRulesList(up, "both").includes("────────"));
+});

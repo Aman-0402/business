@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Download, ExternalLink, FileText, MessageCircle, Share2 } from "lucide-react";
 import ChoicePicker from "./ChoicePicker";
 import CopyButton from "./CopyButton";
-import { PLANS, TIERS, imageChoices, imageUrl, planByKey, planFor, planMessage, planWhatsappUrl, samplesFor, samplesMessage, tierByKey, tierFileName, tierUrl } from "./plans.js";
+import { PLANS, TIERS, imageChoices, imageUrl, isUpPharmacy, planByKey, planFor, planMessage, planWhatsappUrl, samplesFor, samplesMessage, tierByKey, tierFileName, tierUrl, upPharmacyPitch, upRulesList } from "./plans.js";
 import { FOLLOW_UP, inLanguage } from "./messages.js";
 import LanguagePicker from "./LanguagePicker";
 import { useLanguage } from "./language";
@@ -108,6 +108,8 @@ export default function PlanPdf({ row }: Props) {
           <CopyButton text={planMessage(row, plan, tier, lang, samples)} label="Copy message" />
           <CopyButton text={samplesMessage(row, samples, lang)} label={`Copy ${samples.length} sample link${samples.length === 1 ? "" : "s"} only`} />
           <CopyButton text={inLanguage(FOLLOW_UP, lang).replaceAll("{name}", () => row.name)} label="Copy follow-up" />
+          {isUpPharmacy(row, plan) && <CopyButton text={upPharmacyPitch(row, lang)} label="Copy UP pharmacy pitch" />}
+          {isUpPharmacy(row, plan) && <CopyButton text={upRulesList(row, lang)} label="Copy UP rules list" />}
           <button className="btn" disabled={busy} onClick={() => void run("download")}><Download size={16} aria-hidden />Download</button>
           <a className="btn" href={tierUrl(tier, lang)} target="_blank" rel="noreferrer"><ExternalLink size={16} aria-hidden />Open</a>
         </div>

@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { ChevronLeft, ChevronRight, Menu, Moon, PhoneCall, RefreshCw, Send, Share2, Sun, Upload } from "lucide-react";
 import {
-  DEFAULT_MESSAGE, EMPTY, WEBSITE, UNREACHABLE, bulkChange, countByDistrict, districtFile, importInto, isDue, mergeLeads, removeLead, selectRows, toCsv, toJson, toRows, today as today_,
+  DEFAULT_MESSAGE, EMPTY, WEBSITE, UNREACHABLE, bulkChange, countByDistrict, districtFile, importInto, inCategories, isDue, mergeLeads, removeLead, selectRows, toCsv, toJson, toRows, today as today_,
 } from "./data.js";
 import AssignDialog from "./AssignDialog";
 import BulkBar from "./BulkBar";
@@ -25,7 +25,7 @@ import { isAssignment, isReport, mergeAssignment, sentSnapshot, startAssignment,
 import { canShareFiles, shareFile } from "./share.js";
 import { readIntern, readStore, writeIntern, writeStore } from "./storage.js";
 import type { Crm, Intern, Lead, Row, Store } from "./types";
-import { CATEGORY_LABELS, exportName, filterTitle, NO_FILTER, STATUS_LABELS, type Filter, type Screen } from "./ui";
+import { categoryText, exportName, filterTitle, NO_FILTER, STATUS_LABELS, type Filter, type Screen } from "./ui";
 import BackupReminder, { markBackedUp } from "./BackupReminder";
 import DuplicatesView from "./DuplicatesView";
 import InternsView from "./InternsView";
@@ -285,7 +285,7 @@ export default function App() {
   const districts = [...new Set(all.map((r) => r.district))].sort();
   const placed = all.filter((r) => (!filter.state || r.state === filter.state)
     && (!filter.district || r.district === filter.district));
-  const scope = placed.filter((r) => !filter.category || r.category === filter.category);
+  const scope = placed.filter((r) => inCategories(filter.category, r.category));
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   const current = Math.min(page, pages - 1);
   const today = screen === "today";
@@ -345,7 +345,7 @@ export default function App() {
       // A long list makes a long PDF, and the print window slows down with it.
       if (list.length > 1000 && !window.confirm(`A PDF of ${list.length.toLocaleString("en-IN")} leads is very long. Filter first, or continue?`)) return;
       const { printLeads } = await import("./pdf.js");
-      printLeads(list, scope === "all" ? "All leads" : `Leads: ${[filter.district, filter.category && (CATEGORY_LABELS[filter.category] ?? filter.category)].filter(Boolean).join(", ") || "filtered"}`);
+      printLeads(list, scope === "all" ? "All leads" : `Leads: ${[filter.district, filter.category && categoryText(filter.category)].filter(Boolean).join(", ") || "filtered"}`);
       setNotice({ text: `Print window opened for ${list.length.toLocaleString("en-IN")} leads. Choose Save as PDF as the printer.`, bad: false });
       return;
     }
@@ -372,7 +372,7 @@ export default function App() {
 
   const meta = intern;
   // Intern with Uttar Pradesh clinic or chemist leads: a notice once per visit, and a guide page.
-  const upIntern = locked && all.some((r) => r.state === "Uttar Pradesh" && (r.category === "clinics" || r.category === "pharmacy"));
+  const upIntern = locked && all.some((r) => r.state === "Uttar Pradesh" && (r.category === "medical" || r.category === "optical"));
   useEffect(() => { if (upIntern && !guide && !noticeSeen()) setUpNotice(true); }, [upIntern]);
   const updated = meta ? updatedCount(store, meta) : 0;
   const unsent = meta ? unsentCount(store, meta) : 0;
@@ -426,7 +426,7 @@ export default function App() {
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold leading-tight">{title}</h1>
             <p className="hidden text-sm text-muted sm:block">
-              {dash ? "Where the website gaps are. Tap a bar or a card to open those leads" : interns ? "Which leads and areas each intern has, and how far they got" : dups ? "The same business listed more than once" : reports ? "What your interns did. Review it, then add it to your data" : data ? "One file per district. Add a file to update the website" : today ? "Follow-ups and the next leads to call" : `${filter.category ? CATEGORY_LABELS[filter.category] ?? filter.category : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
+              {dash ? "Where the website gaps are. Tap a bar or a card to open those leads" : interns ? "Which leads and areas each intern has, and how far they got" : dups ? "The same business listed more than once" : reports ? "What your interns did. Review it, then add it to your data" : data ? "One file per district. Add a file to update the website" : today ? "Follow-ups and the next leads to call" : `${filter.category ? categoryText(filter.category) : "All categories"}, ${filter.district || districts.join(" and ") || "Bokaro"}`}
             </p>
           </div>
           <SearchBox value={filter.search} onSearch={(text) => { setScreen("leads"); apply({ search: text }); }} />

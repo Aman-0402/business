@@ -134,11 +134,27 @@ function applyEdit(lead, edit) {
   return out;
 }
 
+/** The Category filter can hold several categories, joined with this. */
+export const CAT_SEP = "|";
+// Before the clinics and pharmacy categories were regrouped, saved views and filters held these keys.
+const LEGACY_CATEGORY = { clinics: "medical", pharmacy: "medical" };
+/** True when a lead's category is one of the chosen ones (several joined with CAT_SEP), or when none is chosen. */
+export const inCategories = (chosen, key) => !chosen || chosen.split(CAT_SEP).some((c) => (LEGACY_CATEGORY[c] ?? c) === key);
+
+const OPTICAL = /optic|eyewear|eye ?glass|spectacle|contact lens|sunglass/i;
+/**
+ * The category the dashboard filters by. Clinics, hospitals, vets and chemists are one group, medical. Opticians (specs, eyewear)
+ * are their own. The scraper's own category stays on the row as kind, because the WhatsApp text and the sample plans follow it.
+ */
+export const groupOf = (l) => (l.category === "clinics" || l.category === "pharmacy" ? (OPTICAL.test(`${l.type ?? ""} ${l.name ?? ""}`) ? "optical" : "medical") : l.category);
+
 export function toRows(store) {
   return Object.values(store.leads).map((base) => {
     const l = store.crm[base.id]?.edit ? applyEdit(base, store.crm[base.id].edit) : base;
     return {
     ...l,
+    kind: l.category,
+    category: groupOf(l),
     state: l.state || "Jharkhand",
     district: l.district || "Bokaro",
     area: betterArea(l.area, l.district || "Bokaro", l.address),
@@ -183,7 +199,7 @@ export function selectRows(rows, { search = "", category = "", state = "", distr
   return rows
     .filter((r) =>
       (!q || `${r.name} ${r.address} ${r.phone} ${r.notes}`.toLowerCase().includes(q)) &&
-      (!category || r.category === category) &&
+      inCategories(category, r.category) &&
       (!state || r.state === state) &&
       (!district || r.district === district) &&
       (!phone || (phone === "none" ? !r.phone : Boolean(r[phone]))) &&

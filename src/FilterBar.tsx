@@ -1,10 +1,10 @@
 import { useRef } from "react";
 import { Braces, Download, Users, FileSpreadsheet, FileText, SlidersHorizontal, X } from "lucide-react";
-import { AREA_SEP, FOOD_TYPE, STATUSES, WEBSITE, isFood } from "./data.js";
+import { AREA_SEP, FOOD_TYPE, STATUSES, WEBSITE, inCategories, isFood } from "./data.js";
 import ChoicePicker from "./ChoicePicker";
 import { PLANS } from "./plans.js";
 import type { Row } from "./types";
-import { CATEGORY_LABELS, NO_FILTER, PHONE_LABELS, PLANNED, RATING_LABELS, STATUS_LABELS, type Filter } from "./ui";
+import { CATEGORY_LABELS, NO_FILTER, categoryText, PHONE_LABELS, PLANNED, RATING_LABELS, STATUS_LABELS, type Filter } from "./ui";
 
 type Props = {
   all: Row[]; filter: Filter; apply: (next: Partial<Filter>) => void;
@@ -39,7 +39,7 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total, onE
   const inDistrict = inState.filter((r) => !filter.district || r.district === filter.district);
   const categoryLabel = (c: string) => CATEGORY_LABELS[c] ?? c;
   // Business types in the chosen place and category, most common first, with food as one choice.
-  const inCategory = inDistrict.filter((r) => !filter.category || r.category === filter.category);
+  const inCategory = inDistrict.filter((r) => inCategories(filter.category, r.category));
   const typeCounts = new Map<string, number>();
   for (const r of inCategory) if (r.type) typeCounts.set(r.type, (typeCounts.get(r.type) ?? 0) + 1);
   const foodCount = inCategory.filter((r) => isFood(r.type)).length;
@@ -70,7 +70,7 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total, onE
     ...[...placeType].sort((a, b) => b[1] - a[1]).map(([t, n]) => ({ label: `${t} (${n})`, apply: { type: t, demo: "", category: "" } as Partial<Filter> })),
   ];
   const categoryNote = filter.category
-    ? `${categoryLabel(filter.category)} includes: ${[...typeCounts].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t, n]) => `${t} (${n})`).join(", ")}`
+    ? `${categoryText(filter.category)} includes: ${[...typeCounts].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t, n]) => `${t} (${n})`).join(", ")}`
     : "";
 
   // Choosing a wider place clears the narrower ones, which may not exist inside it.
@@ -93,7 +93,7 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total, onE
 
   const chips = fields.filter((f) => filter[f.key]).map((f) => ({
     key: f.key,
-    text: `${f.label}: ${f.key === "area" ? String(filter.area).split(AREA_SEP).join(", ") : f.options.find(([v]) => v === filter[f.key])?.[1].replace(/ \(\d+\)$/, "") ?? filter[f.key]}`,
+    text: `${f.label}: ${f.key === "category" ? categoryText(filter.category).split(" + ").join(", ") : f.key === "area" ? String(filter.area).split(AREA_SEP).join(", ") : f.options.find(([v]) => v === filter[f.key])?.[1].replace(/ \(\d+\)$/, "") ?? filter[f.key]}`,
     clear: { [f.key]: "", ...f.reset } as Partial<Filter>,
   }));
   if (filter.due) chips.push({ key: "due", text: "Follow-ups due", clear: { due: false } });
@@ -105,7 +105,7 @@ export default function FilterBar({ all, filter, apply, sort, onSort, total, onE
           options={kindChoices.map((c): [string, string] => [c.label, c.label])} value=""
           onChange={(label) => { const hit = kindChoices.find((c) => c.label === label); if (hit) apply(hit.apply); }} />
         {fields.map((f) => (
-          <ChoicePicker key={f.key} label={f.label} options={f.options} value={String(filter[f.key])} locked={f.locked} multiple={f.key === "area"} copyTitle={f.key === "area" ? `Areas in ${filter.district || "this district"}` : undefined}
+          <ChoicePicker key={f.key} label={f.label} options={f.options} value={String(filter[f.key])} locked={f.locked} multiple={f.key === "area" || f.key === "category"} copyTitle={f.key === "area" ? `Areas in ${filter.district || "this district"}` : undefined}
             onChange={(v) => apply({ [f.key]: v, ...f.reset })} />
         ))}
         {categoryNote && <p className="col-span-full text-sm text-muted">{categoryNote}</p>}

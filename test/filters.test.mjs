@@ -37,3 +37,23 @@ test("type filter matches one type or every food business", () => {
   assert.equal(selectRows(all, { type: "~food" }, "name").map((r) => r.name).join(""), "AB");
   assert.equal(selectRows(all, { type: "Dentist" }, "name").map((r) => r.name).join(""), "D");
 });
+
+test("clinics, hospitals, vets and chemists are one medical category, opticians are their own, and several can be chosen", async () => {
+  const { EMPTY, mergeLeads, toRows, selectRows, groupOf } = await import("../src/data.js");
+  const mk = (id, category, type, name = id) => ({ id, name, category, type, phone: "1", district: "Kanpur", state: "Uttar Pradesh" });
+  const store = mergeLeads(EMPTY, [
+    mk("a", "clinics", "Dental clinic"), mk("b", "clinics", "Hospital"), mk("c", "pharmacy", "Medical store"),
+    mk("d", "pharmacy", "Veterinary clinic"), mk("e", "pharmacy", "Optician"), mk("f", "pharmacy", "Store", "Vision Opticals"),
+    mk("g", "coaching", "Coaching center"),
+  ]);
+  const rows = toRows(store);
+  const cat = (id) => rows.find((r) => r.id === id).category;
+  assert.deepEqual(["a", "b", "c", "d"].map(cat), ["medical", "medical", "medical", "medical"]);
+  assert.deepEqual(["e", "f"].map(cat), ["optical", "optical"]);
+  assert.equal(cat("g"), "coaching");
+  assert.equal(rows.find((r) => r.id === "c").kind, "pharmacy", "the scraper's category stays for messages and plans");
+  assert.equal(selectRows(rows, { category: "medical" }).length, 4);
+  assert.equal(selectRows(rows, { category: "medical|optical" }).length, 6);
+  assert.equal(selectRows(rows, { category: "clinics" }).length, 4, "an old saved filter still works");
+  assert.equal(groupOf({ category: "hotels", type: "Optician" }), "hotels");
+});

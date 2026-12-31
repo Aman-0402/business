@@ -58,7 +58,7 @@ export function planFor(row) {
     const hit = PLANS.find((p) => !p.not?.some((n) => text.includes(n)) && p.words.some((w) => text.includes(w.length <= 3 ? ` ${w} ` : w)));
     if (hit) return hit;
   }
-  const key = BY_CATEGORY[row.category];
+  const key = BY_CATEGORY[row.kind ?? row.category];
   return key ? PLANS.find((p) => p.key === key) : undefined;
 }
 

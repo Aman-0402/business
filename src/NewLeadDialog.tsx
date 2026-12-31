@@ -45,7 +45,7 @@ export default function NewLeadDialog({ defaults, intern, onAdd, onClose }: Prop
           </label>
           <label className="grid gap-1 text-sm font-medium">Category
             <select className="control" value={f.category} onChange={set("category")}>
-              {Object.entries(CATEGORY_LABELS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+              {Object.entries(CATEGORY_LABELS).filter(([k]) => k !== "medical" && k !== "optical").map(([k, label]) => <option key={k} value={k}>{label}</option>)}
             </select>
           </label>
         </div>

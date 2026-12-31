@@ -1,5 +1,7 @@
 export const CATEGORY_LABELS: Record<string, string> = {
   coaching: "Coaching and schools",
+  medical: "Clinics, hospitals, vets and pharmacies",
+  optical: "Opticals and eye care",
   clinics: "Clinics and hospitals",
   hotels: "Hotels and events",
   shops: "Shops and showrooms",
@@ -20,11 +22,14 @@ export const CATEGORY_LABELS: Record<string, string> = {
 /** Sidebar groups for the many categories. A category not listed lands in "Other". */
 export const CATEGORY_GROUPS: [title: string, keys: string[]][] = [
   ["Education", ["coaching"]],
-  ["Health and wellness", ["clinics", "pharmacy", "fitness", "salon"]],
+  ["Health and wellness", ["medical", "optical", "fitness", "salon"]],
   ["Hotels, food and events", ["hotels", "events", "photo", "travel"]],
   ["Retail and vehicles", ["shops", "vehicles", "homesupply"]],
   ["Business and property", ["printing", "property", "professionals", "industry"]],
 ];
+
+/** One or several chosen categories as words, like "Clinics, hospitals, vets and pharmacies + Opticals and eye care". */
+export const categoryText = (chosen: string) => chosen.split("|").map((c) => CATEGORY_LABELS[c] ?? c).join(" + ");
 
 export const STATUS_LABELS: Record<string, string> = {
   new: "New",
@@ -76,7 +81,7 @@ const WEBSITE_WORDS: Record<string, string> = { none: "No website", social: "Soc
 
 export function filterParts(f: Filter): string[] {
   return [
-    f.state, f.district, f.area.split("|").join(" + "), f.category && (CATEGORY_LABELS[f.category] ?? f.category),
+    f.state, f.district, f.area.split("|").join(" + "), f.category && categoryText(f.category),
     f.type === "~food" ? "food" : f.type,
     f.website && (WEBSITE_WORDS[f.website] ?? f.website),
     f.phone && (PHONE_LABELS[f.phone] ?? f.phone), f.rating && `Rating ${RATING_LABELS[f.rating] ?? f.rating}`,

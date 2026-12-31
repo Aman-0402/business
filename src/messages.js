@@ -90,4 +90,4 @@ export function inLanguage(text, lang = "both") {
 
 /** The text for one lead: the category text, unless the owner typed their own. */
 export const messageFor = (row, template) =>
-  template === DEFAULT_MESSAGE ? CATEGORY_MESSAGES[row.category] ?? DEFAULT_MESSAGE : template;
+  template === DEFAULT_MESSAGE ? CATEGORY_MESSAGES[row.kind ?? row.category] ?? DEFAULT_MESSAGE : template;

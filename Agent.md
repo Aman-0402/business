@@ -54,7 +54,7 @@ backend, lead data kept in the browser.
 
 ## Connected repo: freelancer
 
-`Aman-0402/freelancer` (live at https://aman-0402.github.io/freelancer/) holds the 24 demo websites' pages, the plan PDFs and the WhatsApp share images. This dashboard links to and fetches from it (`src/plans.js`: `PLAN_BASE`, `IMAGE_BASE`, the demo addresses). Keep both sides in step:
+`Aman-0402/freelancer` (live at https://aman-0402.github.io/freelancer/) holds the 29 demo websites' pages (the current count is in its `AGENTS.md`), the plan PDFs and the WhatsApp share images. This dashboard links to and fetches from it (`src/plans.js`: `PLAN_BASE`, `IMAGE_BASE`, the demo addresses). Keep both sides in step:
 
 - Prices, days and plan features live in the freelancer repo's `src/content/packages.ts`. When they change, rerun its `scripts/make-package-pdfs.mjs` and `scripts/make-share-images.mjs`, then update the texts in `src/messages.js` and `src/plans.js` here and rebuild `docs/whatsapp-messages.pdf`.
 - The file names the dashboard depends on: `pdf/packages/<starter|basic|business|premium>-plan.pdf` (English page then Hindi page), `-plan-en.pdf` and `-plan-hi.pdf`, `img/share/<plan-tier|all-plans|how-it-works>-<en|hi>.png`. Do not rename them without changing `src/plans.js`.

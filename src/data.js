@@ -8,12 +8,12 @@ export const STATUSES = [
   "new", "no answer", "call later", "contacted",
   "interested", "meeting set", "demo sent", "proposal sent",
   "won", "building", "delivered", "paid",
-  "not interested", "no need", "wrong number", "closed", "do not contact",
+  "not interested", "no need", "no number", "wrong number", "closed", "do not contact",
 ];
 /** Leads to leave alone: no call, no message. */
 export const UNREACHABLE = ["do not contact", "wrong number", "closed"];
 /** Nothing left to follow up. */
-const FINISHED = ["won", "paid", "not interested", "no need", ...UNREACHABLE];
+const FINISHED = ["won", "paid", "not interested", "no need", "no number", ...UNREACHABLE];
 export const WEBSITE = { none: "No website", social: "Social page only", website: "Has website" };
 export { DEFAULT_MESSAGE } from "./messages.js";
 

@@ -127,3 +127,7 @@ test("a list from before tasks is Task 1, and an added business joins the last t
   store.leads["new-1"] = { id: "new-1", name: "Mine" };
   assert.equal(taskIdOf(meta, store)["new-1"], meta.id);
 });
+
+test("Number not available is a status an intern can report", () => {
+  assert.equal(cleanUpdate({ status: "no number" }).status, "no number");
+});

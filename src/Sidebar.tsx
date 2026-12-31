@@ -2,7 +2,7 @@ import UpdateControls from "./UpdateControls";
 import { Fragment, type ChangeEvent } from "react";
 import {
   BarChart3, Ban, Braces, ClipboardCheck, BellRing, CalendarCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, CircleSlash, Download, HardDriveDownload,
-  Clock, Copy, Database, DoorClosed, FileSpreadsheet, FileText, Hammer, Handshake, IndianRupee, LayoutGrid, PackageCheck, PhoneMissed, PhoneOff, PhoneOutgoing, Send, RefreshCw, Star, Upload, Users, type LucideIcon,
+  Clock, Copy, Database, DoorClosed, FileSpreadsheet, FileText, Hammer, Handshake, IndianRupee, LayoutGrid, PackageCheck, PhoneMissed, PhoneOff, PhoneOutgoing, Send, RefreshCw, Star, Unplug, Upload, Users, type LucideIcon,
 } from "lucide-react";
 import { isDue } from "./data.js";
 import type { Row } from "./types";
@@ -12,7 +12,7 @@ export const STATUS_ICONS: Record<string, LucideIcon> = {
   new: CircleDashed, "no answer": PhoneMissed, "call later": Clock, contacted: PhoneOutgoing, interested: Star,
   "meeting set": Handshake, "demo sent": Send, "proposal sent": FileText,
   won: CircleCheck, building: Hammer, delivered: PackageCheck, paid: IndianRupee,
-  "not interested": CircleX, "no need": CircleSlash, "wrong number": PhoneOff, closed: DoorClosed, "do not contact": Ban,
+  "not interested": CircleX, "no need": CircleSlash, "no number": Unplug, "wrong number": PhoneOff, closed: DoorClosed, "do not contact": Ban,
 };
 
 type Props = {

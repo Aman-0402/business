@@ -16,7 +16,7 @@ type Props = {
   onClose: () => void;
 };
 
-const OUTCOMES = ["no answer", "call later", "contacted", "interested", "meeting set", "not interested", "no need", "wrong number", "do not contact"];
+const OUTCOMES = ["no answer", "call later", "contacted", "interested", "meeting set", "not interested", "no need", "no number", "wrong number", "do not contact"];
 /** These two come back tomorrow unless a later date is already set. */
 const RETRY = new Set(["no answer", "call later"]);
 const BIG = "btn h-14 flex-1 flex-col gap-0.5 text-sm";

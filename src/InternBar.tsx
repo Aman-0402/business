@@ -1,14 +1,14 @@
 import type { ChangeEvent } from "react";
-import { FilePlus2, PartyPopper, Plus, Send } from "lucide-react";
+import { BookOpen, FilePlus2, PartyPopper, Plus, Send } from "lucide-react";
 import type { Intern } from "./types";
 
 type Props = {
   meta: Intern; total: number; updated: number; unsent: number;
-  onSend: () => void; onAdd: () => void; onLoad: (e: ChangeEvent<HTMLInputElement>) => void;
+  onSend: () => void; onAdd: () => void; onGuide?: () => void; onLoad: (e: ChangeEvent<HTMLInputElement>) => void;
 };
 
 /** Intern: whose list this is, how far they are, and the two things they do: add a lead, send the report. */
-export default function InternBar({ meta, total, updated, unsent, onSend, onAdd, onLoad }: Props) {
+export default function InternBar({ meta, total, updated, unsent, onSend, onAdd, onGuide, onLoad }: Props) {
   const share = total ? Math.round((updated / total) * 100) : 0;
   const finished = total > 0 && updated >= total;
   return (
@@ -20,6 +20,7 @@ export default function InternBar({ meta, total, updated, unsent, onSend, onAdd,
           <p className="font-semibold text-balance">{meta.title || "Assigned leads"}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {onGuide && <button className="btn" onClick={onGuide}><BookOpen size={16} aria-hidden />UP guide</button>}
           <button className="btn" onClick={onAdd}><Plus size={16} aria-hidden />Add business</button>
           <button className="btn-primary" onClick={onSend}>
             <Send size={16} aria-hidden />Send to admin{unsent > 0 && <span className="tabular-nums">({unsent})</span>}

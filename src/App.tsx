@@ -10,6 +10,7 @@ import CallMode from "./CallMode";
 import DataView, { type Report } from "./DataView";
 import FilterBar from "./FilterBar";
 import InternBar from "./InternBar";
+import { UpGuideView, UpNotice, noticeSeen, useGuidePage } from "./UpGuide";
 import LeadPanel from "./LeadPanel";
 import LeadTable from "./LeadTable";
 import NewLeadDialog from "./NewLeadDialog";
@@ -70,6 +71,8 @@ export default function App() {
   const [intern, setIntern] = useState<Intern | null>(null);
   const [dialog, setDialog] = useState<"" | "assign" | "send" | "add">("");
   const locked = intern !== null;
+  const [guide, setGuide] = useGuidePage();
+  const [upNotice, setUpNotice] = useState(false);
   // What the app is working on right now, so a long import or export never looks frozen.
   const [busy, setBusy] = useState("");
   const [updateReady, setUpdateReady] = useState(false);
@@ -368,6 +371,9 @@ export default function App() {
   }
 
   const meta = intern;
+  // Intern with Uttar Pradesh clinic or chemist leads: a notice once per visit, and a guide page.
+  const upIntern = locked && all.some((r) => r.state === "Uttar Pradesh" && (r.category === "clinics" || r.category === "pharmacy"));
+  useEffect(() => { if (upIntern && !guide && !noticeSeen()) setUpNotice(true); }, [upIntern]);
   const updated = meta ? updatedCount(store, meta) : 0;
   const unsent = meta ? unsentCount(store, meta) : 0;
   const sentNow = () => {
@@ -455,12 +461,14 @@ export default function App() {
 
         {!locked && ready && <BackupReminder crm={store.crm} onBackup={backupNow} />}
 
-        {locked && meta && all.length > 0 && !reports && (
-          <InternBar meta={meta} total={all.length} updated={updated} unsent={unsent}
+        {locked && meta && all.length > 0 && !reports && !(guide && upIntern) && (
+          <InternBar meta={meta} total={all.length} updated={updated} unsent={unsent} onGuide={upIntern ? () => setGuide(true) : undefined}
             onSend={() => setDialog("send")} onAdd={() => setDialog("add")} onLoad={importFromInput} />
         )}
 
-        {all.length === 0 ? (
+        {guide && upIntern ? (
+          <UpGuideView onBack={() => setGuide(false)} />
+        ) : all.length === 0 ? (
           <section className="panel p-8">
             <h2 className="text-lg font-semibold">No leads in this browser yet</h2>
             <p className="mt-2 max-w-prose text-sm text-muted">
@@ -545,6 +553,7 @@ export default function App() {
           onClose={() => setOpenId("")} />
       )}
 
+      {upNotice && upIntern && <UpNotice onOk={() => setUpNotice(false)} onMore={() => { setUpNotice(false); setGuide(true); }} />}
       {dialog === "assign" && (
         <AssignDialog rows={rows} store={store} title={filterTitle(filter)} onDownload={download}
           onDone={(text) => setNotice({ text, bad: false })} onClose={() => setDialog("")} />

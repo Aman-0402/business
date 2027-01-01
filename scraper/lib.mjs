@@ -211,7 +211,7 @@ Object.assign(DISTRICTS, {
   kannauj: upDistrict("Kannauj", ["2097"], /kannauj/i),
   farrukhabad: upDistrict("Farrukhabad", ["2096"], /farrukhabad|fatehgarh/i, ["Fatehgarh Farrukhabad"]),
   etawah: upDistrict("Etawah", ["2060", "2061"], /etawah/i),
-  auraiya: upDistrict("Auraiya", ["2062"], /auraiya|dibiyapur|bidhuna/i),
+  auraiya: upDistrict("Auraiya", ["2062", "206122"], /auraiya|dibiyapur|bidhuna/i),
   "lakhimpur-kheri": upDistrict("Lakhimpur Kheri", ["262"], /lakhimpur|kheri/i),
   sultanpur: upDistrict("Sultanpur", ["228"], /sultanpur/i),
   amethi: upDistrict("Amethi", ["227"], /amethi|gauriganj/i),

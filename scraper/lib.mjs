@@ -137,7 +137,7 @@ export const suratAreaOf = localityIn([
  */
 const inCity = (pinStarts, name) => (address) => {
   const text = String(address ?? "");
-  const pin = text.match(new RegExp(`\\b${pinStarts[0][0]}\\d{5}\\b`))?.[0];
+  const pin = text.match(/\b[1-9]\d{5}\b(?!.*\b[1-9]\d{5}\b)/)?.[0];
   return pin ? pinStarts.some((start) => pin.startsWith(start)) : name.test(text);
 };
 export const inKanpur = inCity(["208"], /kanpur/i);
@@ -209,7 +209,7 @@ Object.assign(DISTRICTS, {
   hardoi: upDistrict("Hardoi", ["241"], /hardoi/i),
   fatehpur: upDistrict("Fatehpur", ["2126"], /fatehpur/i),
   kannauj: upDistrict("Kannauj", ["2097"], /kannauj/i),
-  farrukhabad: upDistrict("Farrukhabad", ["2096"], /farrukhabad|fatehgarh/i, ["Fatehgarh Farrukhabad"]),
+  farrukhabad: upDistrict("Farrukhabad", ["2095", "2096"], /farrukhabad|fatehgarh/i, ["Fatehgarh Farrukhabad"]),
   etawah: upDistrict("Etawah", ["2060", "2061"], /etawah/i),
   auraiya: upDistrict("Auraiya", ["2062", "206122"], /auraiya|dibiyapur|bidhuna/i),
   "lakhimpur-kheri": upDistrict("Lakhimpur Kheri", ["262"], /lakhimpur|kheri/i),

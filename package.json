@@ -10,7 +10,8 @@
     "check": "tsc --noEmit",
     "test": "node --test",
     "eta": "node scraper/eta.mjs",
-    "split": "node scraper/split.mjs"
+    "split": "node scraper/split.mjs",
+    "chunks": "node scraper/chunks.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.4",

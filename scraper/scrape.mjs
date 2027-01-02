@@ -207,4 +207,11 @@ try {
   writeProgress(searchesDone >= terms.length * areas.length);
   if (skippedDone) console.log(`Skipped ${skippedDone} searches finished on an earlier run (--redo to search them again).`);
   console.log(`Saved ${added} this run, ${leads.size} total in data/leads.json`);
+  try {
+    const { run: syncChunkFiles } = await import("./chunks.mjs");
+    const r = syncChunkFiles();
+    console.log(`Chunks: ${r.total} leads in ${r.files} files of up to 5000 (data/chunks/), ${r.districts} district files (data/districts/).`);
+  } catch (error) {
+    console.log(`Could not update the chunk files: ${error.message}`);
+  }
 }
